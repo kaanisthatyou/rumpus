@@ -3,15 +3,15 @@
 // Settings → Profile. An agent's card shows who it is, the login it runs on and that login's quota, and
 // leads to its channel. The card is no modal: the page under it stays in use.
 import type { Agent, RoleTag } from '@lonca/protocol';
-import { Avatar, Button, Chip } from '@lonca/ui';
+import { Button, Chip } from '@lonca/ui';
 import { motion } from 'motion/react';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
-import { specialistIcon } from '../agents/SpecialistDialog';
 import { QuotaBars, QuotaBlock, quotaWindows, useMinuteTick } from '../shell/quota';
 import { useApp } from '../store';
-import { nameStyle, type Person, ProfileAvatar, RoleChip, useFace, usePerson } from './people';
+import { AgentAvatar } from './AgentAvatar';
+import { nameStyle, type Person, PicturePick, ProfileAvatar, RoleChip, useFace, usePerson } from './people';
 
 const NO_ROLES: RoleTag[] = [];
 
@@ -270,12 +270,7 @@ function AgentView({ agent, onClose }: { agent: Agent; onClose: () => void }) {
       <div className="pcard__banner" />
       <div className="pcard__body">
         <div className="pcard__face">
-          <Avatar
-            name=""
-            icon={agent.specialty ? specialistIcon(agent) : 'terminal'}
-            size={72}
-            presence={busy ? 'busy' : 'on'}
-          />
+          <AgentAvatar agent={agent} size={72} presence={busy ? 'busy' : 'on'} play />
         </div>
         <div className="pcard__who">
           <h3>{agent.name}</h3>
@@ -290,6 +285,16 @@ function AgentView({ agent, onClose }: { agent: Agent; onClose: () => void }) {
             <Chip>{`${t('profile.spare')}: ${loginName(agent.spare || undefined)}`}</Chip>
           )}
         </div>
+        {!owner && (
+          <section className="pcard__section">
+            <PicturePick
+              label={t('profile.avatar')}
+              shape="avatar"
+              has={Boolean(agent.avatar)}
+              onPick={(data) => useApp.getState().setAgentPicture(agent.id, data)}
+            />
+          </section>
+        )}
         <section className="pcard__section">
           <h4>{t('profile.quota')}</h4>
           {quotaWindows(own).length > 0 ? (

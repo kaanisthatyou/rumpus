@@ -643,6 +643,7 @@ export class Core {
         return this.workspace().store.search(p.query, Math.min(Number(p.limit) || 50, 200));
       },
       'agents.save': async (p) => this.saveAgent(p),
+      'agents.picture': async (p) => this.setAgentPicture(p?.id, p?.data),
       'agents.delete': async (p) => this.deleteAgent(p?.id),
       'advisors.save': async (p) => this.saveAdvisor(p),
       'advisors.delete': async (p) => this.deleteAdvisor(p?.id),
@@ -2372,7 +2373,8 @@ export class Core {
     this.pushMessages(store, forPhones);
     // A picture is asked for when it is first named, and again when a member says where their app listens (the
     // address may arrive after the profile).
-    if (events.some((e) => e.type === 'profile.saved' || e.type === 'look.saved' || e.type === 'device.endpoint')) {
+    const named = ['profile.saved', 'look.saved', 'agent.saved', 'device.endpoint'];
+    if (events.some((e) => named.includes(e.type))) {
       void this.fetchPictures(ws);
     }
     // A report from another member's agent: its images, and the count of unread reports.
@@ -2715,6 +2717,9 @@ export class Core {
     const out: { blob: string; owner?: string }[] = [];
     for (const [device, p] of Object.entries(store.profiles())) {
       for (const image of [p.avatar, p.banner]) if (image) out.push({ blob: image.blob, owner: device });
+    }
+    for (const a of store.agents()) {
+      if (a.avatar) out.push({ blob: a.avatar.blob, ...(a.owner ? { owner: a.owner } : {}) });
     }
     const look = store.look();
     for (const image of [look?.icon, look?.banner]) if (image) out.push({ blob: image.blob });
@@ -3363,6 +3368,8 @@ export class Core {
       ...(p.nudges ? { nudges: true } : {}),
       instructions: p.instructions,
       ...(traits.length > 0 ? { traits } : {}),
+      // The form does not carry the picture: `agents.picture` sets it, and a save keeps it.
+      ...(existing?.avatar ? { avatar: existing.avatar } : {}),
       owner: existing?.owner ?? this.deviceId,
       ...(p.access ? { access: p.access } : existing?.access ? { access: existing.access } : {}),
       ...(specialty ? { specialty } : {}),
@@ -3379,6 +3386,21 @@ export class Core {
       store.commit({ type: 'channel.renamed', data: { id: own.id, name: agent.handle } });
     }
     if (existing && (existing.kind !== agent.kind || existing.folder !== agent.folder)) jobs.dropAgent(agent.id);
+    this.changed();
+    return agent;
+  }
+
+  /** Gives an agent of this computer a picture, or takes it away (null): shown wherever the agent appears. */
+  private setAgentPicture(id: unknown, data: unknown): Agent {
+    this.requireRole('editor');
+    const { store } = this.workspace();
+    const existing = typeof id === 'string' ? store.agent(id) : undefined;
+    if (!existing) throw new CoreError('not_found');
+    this.requireOwnAgent(existing.id);
+    const picture = data === null ? null : this.faces().savePicture(data);
+    const { avatar: _old, ...rest } = existing;
+    const agent: Agent = picture ? { ...rest, avatar: picture } : rest;
+    store.commit({ type: 'agent.saved', data: agent });
     this.changed();
     return agent;
   }

@@ -588,13 +588,18 @@ export class WorkspaceStore {
       case 'channel.deleted':
         this.db.prepare('UPDATE channels SET deleted = 1 WHERE id = ?').run(e.data.id);
         return;
-      case 'agent.saved':
+      case 'agent.saved': {
+        // Its picture is display data from its owner's computer: kept only when it is a picture reference.
+        const { avatar, ...rest } = e.data;
+        const picture = avatar === undefined ? undefined : ImageRefSchema.safeParse(avatar);
+        const agent: Agent = picture?.success ? { ...rest, avatar: picture.data } : rest;
         this.db
           .prepare(
             'INSERT INTO agents (id, data, created) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET data = excluded.data, deleted = 0',
           )
-          .run(e.data.id, JSON.stringify(e.data), e.data.created);
+          .run(agent.id, JSON.stringify(agent), agent.created);
         return;
+      }
       case 'agent.deleted':
         this.db.prepare('UPDATE agents SET deleted = 1 WHERE id = ?').run(e.data.id);
         return;

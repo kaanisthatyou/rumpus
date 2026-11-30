@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  type Agent,
   type Frame,
   type InviteCheck,
   LIMITS,
@@ -215,6 +216,48 @@ describe('profiles, the look of a workspace and roles between two apps', () => {
       looked.icon,
     );
     await expect(arda.call('blobs.get', { blob: `${'0'.repeat(64)}.png` })).rejects.toThrow('not_found');
+
+    // An agent's picture: set by its owner, kept when the agent is saved again, and carried over like a profile's.
+    const folder = tmp('lonca-prof-agent-');
+    const felix = await kaan.call<Agent>('agents.save', {
+      kind: 'claude-code',
+      name: 'Felix',
+      handle: 'felix',
+      folder,
+      mode: 'read',
+    });
+    expect(felix.avatar).toBeUndefined();
+    await expect(kaan.call('agents.picture', { id: 'nope', data: png('felix') })).rejects.toThrow('not_found');
+    await expect(
+      kaan.call('agents.picture', { id: felix.id, data: 'data:image/png;base64,bm90IGEgcGljdHVyZQ==' }),
+    ).rejects.toThrow('picture_type');
+    const pictured = await kaan.call<Agent>('agents.picture', { id: felix.id, data: png('felix') });
+    expect(pictured.avatar).toMatchObject({ mime: 'image/png' });
+    const resaved = await kaan.call<Agent>('agents.save', {
+      id: felix.id,
+      kind: 'claude-code',
+      name: 'Felix',
+      handle: 'felix',
+      folder,
+      mode: 'edit',
+    });
+    expect(resaved.avatar).toEqual(pictured.avatar);
+    await until(async () => {
+      const a = (await arda.call<WorkspaceState>('workspace.get')).agents.find((x) => x.id === felix.id);
+      if (!a?.avatar) return false;
+      try {
+        return (await arda.call<string>('blobs.get', { blob: a.avatar.blob })) === png('felix');
+      } catch {
+        return false;
+      }
+    }, "felix's picture at arda");
+    // Only its owner's computer gives it one.
+    await expect(arda.call('agents.picture', { id: felix.id, data: png('x') })).rejects.toThrow();
+    await kaan.call('agents.picture', { id: felix.id, data: null });
+    await until(async () => {
+      const a = (await arda.call<WorkspaceState>('workspace.get')).agents.find((x) => x.id === felix.id);
+      return a && !a.avatar;
+    }, "felix's removed picture at arda");
 
     // A new name in Arda's profile reaches Kaan; the name the member joined with is only the fallback.
     await arda.call('settings.update', { profile: { name: 'Arda B.', status: 'çizim' } });

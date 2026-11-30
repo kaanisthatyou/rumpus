@@ -485,6 +485,8 @@ export interface CoreMethods {
   'messages.search': { params: { query: string; limit?: number }; result: Message[] };
   'agents.save': { params: AgentInput; result: Agent };
   'agents.delete': { params: { id: string }; result: { ok: true } };
+  /** Sets or clears (null) the picture of an agent of this computer: a data URL as for `profile.picture`. */
+  'agents.picture': { params: { id: string; data: string | null }; result: Agent };
   /** A specialist's waiting lesson: kept (with the owner's edit) or dropped. */
   'lessons.accept': { params: { id: string; text?: string }; result: { ok: true } };
   'lessons.reject': { params: { id: string }; result: { ok: true } };

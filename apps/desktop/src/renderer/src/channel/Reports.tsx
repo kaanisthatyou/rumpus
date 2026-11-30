@@ -12,12 +12,12 @@ import {
   reportCode,
   reportTitle,
 } from '@lonca/protocol';
-import { Avatar, Button, Icon, IconButton, Spinner } from '@lonca/ui';
+import { Button, Icon, IconButton, Spinner } from '@lonca/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { specialistIcon } from '../agents/SpecialistDialog';
 import { EfficiencyMeter } from '../overview/Meter';
+import { AgentAvatar } from '../people/AgentAvatar';
 import { core } from '../rpc';
 import { useApp } from '../store';
 import { clock, dayKey, dayLabel, elapsed, tokens } from './format';
@@ -288,7 +288,7 @@ function ReportCard({
     >
       <span className="rcard__rail" aria-hidden="true" />
       <header className="rcard__head">
-        <Avatar name={name} size={26} icon={agent?.specialty ? specialistIcon(agent) : 'terminal'} />
+        <AgentAvatar agent={agent} size={26} />
         <span className="rcard__who">
           <b>{name || t('reports.nobody')}</b>
           <span className="rcard__kind">
@@ -747,7 +747,7 @@ export function ReportDialog({ id }: { id: string }) {
         exit={{ opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.15 } }}
       >
         <header className="report__head">
-          <Avatar name={agent?.name ?? ''} size={34} icon={agent?.specialty ? specialistIcon(agent) : 'terminal'} />
+          <AgentAvatar agent={agent} size={34} />
           <div className="report__who">
             <span className="report__meta l-mono">
               {message && `#${reportCode(message.id)}`}

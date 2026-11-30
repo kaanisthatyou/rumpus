@@ -313,6 +313,8 @@ export interface AppState {
   setPicture(slot: PictureSlot, data: string | null): Promise<void>;
   saveLook(patch: { name?: string; about?: string }): Promise<boolean>;
   setWorkspacePicture(slot: WorkspaceSlot, data: string | null): Promise<void>;
+  /** Gives an agent of this computer a picture from a data URL, or takes it away (null). */
+  setAgentPicture(id: string, data: string | null): Promise<void>;
   saveRole(input: RoleInput): Promise<boolean>;
   deleteRole(id: string): Promise<void>;
   assignRoles(device: string, roles: string[]): Promise<void>;
@@ -1360,6 +1362,10 @@ export const useApp = create<AppState>((set, get) => {
     async setWorkspacePicture(slot, data) {
       const workspace = await attempt(() => core.call('workspace.picture', { slot, data }));
       if (workspace) set({ workspace });
+    },
+
+    async setAgentPicture(id, data) {
+      if (await attempt(() => core.call('agents.picture', { id, data }))) await get().loadWorkspace();
     },
 
     async saveRole(input) {

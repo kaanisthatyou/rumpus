@@ -439,6 +439,10 @@ Asked by Kaan on 2026-11-12: more of Discord's feel, with what Discord sells in 
   named in events by the hash of their bytes, asked for from the owner first (`/v1/blob`, signed like the rest
   and answered only for pictures that workspace shows), and kept only when the bytes hash to the name, are the
   image type the name says and fit the limit.
+- **An agent's picture** (Kaan, 2026-11-30): its owner gives it one from the agent's card (`agents.picture`,
+  only on the owner's computer); it stands in for the line icon wherever the agent appears (messages, the crew
+  and the strip, jobs, reports, races, the overview, the mention list). It is part of `agent.saved`, kept when the
+  agent is saved again, cleaned where it is applied, and travels to members like a profile's picture.
 - **The look of a workspace** (admins; the chevron next to its name opens it for everyone): name (a rename
   reaches every member's rail), a description under the name in the channel list, an icon in the rail, a banner
   over the channel list. `look.saved`.

@@ -124,6 +124,8 @@ export interface Agent {
   instructions: string;
   /** Character presets its owner picked (ids of `AGENT_TRAITS`). */
   traits?: string[];
+  /** The picture its owner gave it (`agents.picture`); without one its line icon stands in. Display only. */
+  avatar?: ImageRef;
   /** The device that added it: jobs run there, on that member's CLI login. Missing on agents from before teams. */
   owner?: string;
   /** The owner's extra login of the CLI it runs on, when not the default one. */

@@ -1,10 +1,10 @@
 import type { Agent, Job, JobStep } from '@lonca/protocol';
-import { Avatar, Button, Chip, Icon, LiveDot, popIn, Spinner, Track } from '@lonca/ui';
+import { Button, Chip, Icon, LiveDot, popIn, Spinner, Track } from '@lonca/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
-import { specialistIcon } from '../agents/SpecialistDialog';
+import { AgentAvatar } from '../people/AgentAvatar';
 import { useApp } from '../store';
 import { elapsed, tokens } from './format';
 import { JobChanges } from './JobChanges';
@@ -82,12 +82,7 @@ export function JobCard({ job, agent }: { job: Job; agent: Agent | undefined }) 
       layout="position"
     >
       <div className="job__head">
-        <Avatar
-          name=""
-          icon={agent?.specialty ? specialistIcon(agent) : 'terminal'}
-          size={26}
-          presence={running ? 'busy' : job.state === 'done' ? 'on' : 'off'}
-        />
+        <AgentAvatar agent={agent} size={26} presence={running ? 'busy' : job.state === 'done' ? 'on' : 'off'} />
         <div className="job__who">
           <b>{agent?.name ?? '—'}</b>
           {agent?.specialty && <Chip tone="accent">{t('specialists.one')}</Chip>}

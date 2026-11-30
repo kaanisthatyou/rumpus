@@ -6,7 +6,6 @@ import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RUNNABLE } from '../agents/AgentDialog';
 import { remoteOwner, runsHere } from '../agents/owner';
-import { specialistIcon } from '../agents/SpecialistDialog';
 import { Board } from '../board/Board';
 import { ChannelView } from '../channel/ChannelView';
 import { LiveView } from '../channel/LiveView';
@@ -15,6 +14,7 @@ import { GoalsView } from '../goals/GoalsView';
 import { useMedia } from '../media';
 import { MemoryView } from '../memory/MemoryView';
 import { OverviewView } from '../overview/OverviewView';
+import { AgentAvatar } from '../people/AgentAvatar';
 import {
   nameStyle,
   openAgentCard,
@@ -478,12 +478,7 @@ function CrewStrip({ covered }: { covered: boolean }) {
                     openAgentCard(a.id, e);
                   }}
                 >
-                  <Avatar
-                    name=""
-                    icon={a.specialty ? specialistIcon(a) : 'terminal'}
-                    size={32}
-                    presence={missing ? 'off' : busy.has(a.id) ? 'busy' : 'on'}
-                  />
+                  <AgentAvatar agent={a} size={32} presence={missing ? 'off' : busy.has(a.id) ? 'busy' : 'on'} />
                 </button>
               </li>
             );
@@ -654,7 +649,7 @@ function Crew({ over = false }: { over?: boolean }) {
                   openAgentCard(a.id, e);
                 }}
               >
-                <Avatar name="" icon="terminal" size={28} presence={missing ? 'off' : busy.has(a.id) ? 'busy' : 'on'} />
+                <AgentAvatar agent={a} size={28} presence={missing ? 'off' : busy.has(a.id) ? 'busy' : 'on'} />
                 <div className="who__text">
                   <b>
                     {a.name} <span className="l-mono">@{a.handle}</span>
@@ -720,12 +715,7 @@ function Crew({ over = false }: { over?: boolean }) {
                     openAgentCard(a.id, e);
                   }}
                 >
-                  <Avatar
-                    name=""
-                    icon={specialistIcon(a)}
-                    size={28}
-                    presence={missing ? 'off' : busy.has(a.id) ? 'busy' : 'on'}
-                  />
+                  <AgentAvatar agent={a} size={28} presence={missing ? 'off' : busy.has(a.id) ? 'busy' : 'on'} />
                   <div className="who__text">
                     <b>
                       {a.name} <span className="l-mono">@{a.handle}</span>

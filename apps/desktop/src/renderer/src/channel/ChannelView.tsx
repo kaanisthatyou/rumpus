@@ -17,8 +17,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
-import { specialistIcon } from '../agents/SpecialistDialog';
 import { GoalCard } from '../goals/GoalCard';
+import { AgentAvatar } from '../people/AgentAvatar';
 import { nameStyle, PersonAvatar, PersonButton, usePerson } from '../people/people';
 import { RaceCard } from '../races/RaceCard';
 import { fillCommand, RefImage, readImage } from '../records/RecordsView';
@@ -162,12 +162,10 @@ function MessageRow({
         <PersonButton id={a.id} name={name} className="msg__face">
           <PersonAvatar id={a.id} name={a.name} size={32} />
         </PersonButton>
+      ) : a.kind === 'agent' ? (
+        <AgentAvatar agent={agent} size={32} />
       ) : (
-        <Avatar
-          name={name}
-          size={32}
-          {...(a.kind === 'agent' ? { icon: agent?.specialty ? specialistIcon(agent) : ('terminal' as const) } : {})}
-        />
+        <Avatar name={name} size={32} />
       )}
       <div className="msg__body">
         <div className="msg__meta">
@@ -347,6 +345,8 @@ interface Suggestion {
   label: string;
   detail: string;
   icon: 'terminal' | 'chevronRight' | 'chat' | 'target' | 'users' | 'bolt';
+  /** An agent to mention: shown with its own face. */
+  agent?: Agent | undefined;
 }
 
 /** What was typed in a channel's box and not sent: it waits there when another channel is opened, and over a restart. */
@@ -469,7 +469,14 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
       ]
         .filter((x) => x.handle.startsWith(mention[2] ?? ''))
         .slice(0, 8)
-        .map((x) => ({ key: x.key, insert: `@${x.handle} `, label: `@${x.handle}`, detail: x.detail, icon: x.icon }))
+        .map((x) => ({
+          key: x.key,
+          insert: `@${x.handle} `,
+          label: `@${x.handle}`,
+          detail: x.detail,
+          icon: x.icon,
+          ...(x.icon === 'terminal' ? { agent: agents.find((a) => a.id === x.key) } : {}),
+        }))
     : command
       ? commands.filter((c) => commandNames(c.key as CommandKey).some((n) => n.startsWith(`/${command[1] ?? ''}`)))
       : [];
@@ -631,7 +638,9 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
             {options.map((o, i) => (
               <li key={o.key} data-selected={i === pick % options.length || undefined}>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => insert(o)}>
-                  {o.icon === 'terminal' ? (
+                  {o.agent ? (
+                    <AgentAvatar agent={o.agent} size={22} />
+                  ) : o.icon === 'terminal' ? (
                     <Avatar name="" icon="terminal" size={22} />
                   ) : (
                     <Icon name={o.icon} size={14} />

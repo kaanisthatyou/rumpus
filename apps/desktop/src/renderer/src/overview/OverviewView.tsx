@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
 import { specialistIcon } from '../agents/SpecialistDialog';
 import { clock, elapsed } from '../channel/format';
+import { AgentAvatar } from '../people/AgentAvatar';
 import { core } from '../rpc';
 import { useApp } from '../store';
 import { Dashboard } from './Dashboard';
@@ -35,7 +36,7 @@ function RunningJob({ job, agent, now }: { job: Job; agent: Agent | undefined; n
   return (
     <motion.li variants={rise}>
       <button type="button" className={`run ${waiting ? 'is-waiting' : ''}`} onClick={() => void openJob(job.id)}>
-        <Avatar name="" icon={agent?.specialty ? specialistIcon(agent) : 'terminal'} size={30} presence="busy" />
+        <AgentAvatar agent={agent} size={30} presence="busy" />
         <span className="run__text">
           <b>
             {agent?.name ?? '—'}

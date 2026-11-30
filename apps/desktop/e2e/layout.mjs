@@ -1,7 +1,8 @@
 // End-to-end test of the adaptive shell and the personal settings in the real app, with the fake Claude Code
 // first on PATH: an agent added without picking a folder (it works in the default one) with character presets
 // that reach its prompt; the look settings (accent, density, time format, text size); a narrow window where the
-// crew is a strip and its panel opens over the page; the channel list hidden and shown; all of it after a restart.
+// crew is a strip and its panel opens over the page; an agent's picture from its card; the channel list hidden and
+// shown; all of it after a restart.
 // Usage: node e2e/layout.mjs   (after electron-vite build; E2E_EXE=release/win-unpacked/<name>.exe for packaged)
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -23,6 +24,15 @@ const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-layout-'));
 // Stands in for the desktop: where an agent works when no folder is picked.
 const desktop = mkdtempSync(join(tmpdir(), 'lonca-e2e-desktop-'));
 const other = mkdtempSync(join(tmpdir(), 'lonca-e2e-other-'));
+// A 1 × 1 PNG for the agent's picture.
+const picture = join(other, 'felix.png');
+writeFileSync(
+  picture,
+  Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+);
 const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-layout-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
@@ -256,6 +266,12 @@ try {
   const stripBox = await strip.boundingBox();
   assert.equal(cardBox.x + cardBox.width <= stripBox.x, true, 'the card lies over the strip');
   await shot(page, 'strip-card');
+  // The agent gets a picture from its card: the card and the strip show it instead of the line icon.
+  await card.getByLabel(`${L.profile.avatar}: ${L.profile.choose}`).setInputFiles(picture);
+  await card.locator('.pcard__face .l-avatar img').waitFor();
+  await strip.getByRole('button', { name: /^Claude · / }).locator('.l-avatar img').waitFor();
+  await card.getByRole('button', { name: L.profile.remove }).waitFor();
+  await shot(page, 'agent-picture');
   await card.getByRole('button', { name: L.profile.openChannel }).click();
   await page.getByRole('textbox', { name: 'Mesaj · @claude' }).waitFor();
   await fits(page, 'the narrow channel');
