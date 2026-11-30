@@ -269,7 +269,10 @@ try {
   // The agent gets a picture from its card: the card and the strip show it instead of the line icon.
   await card.getByLabel(`${L.profile.avatar}: ${L.profile.choose}`).setInputFiles(picture);
   await card.locator('.pcard__face .l-avatar img').waitFor();
-  await strip.getByRole('button', { name: /^Claude · / }).locator('.l-avatar img').waitFor();
+  await strip
+    .getByRole('button', { name: /^Claude · / })
+    .locator('.l-avatar img')
+    .waitFor();
   await card.getByRole('button', { name: L.profile.remove }).waitFor();
   await shot(page, 'agent-picture');
   await card.getByRole('button', { name: L.profile.openChannel }).click();
