@@ -527,6 +527,9 @@
     "instructionsHint": "Given to the agent with every job.",
     "save": "Save",
     "delete": "Delete",
+    "deleteTitle": "Delete @{{handle}}?",
+    "deleteBody": "The agent and its own channel are deleted; its messages in other channels stay.",
+    "deleteAction": "Delete agent",
     "cancel": "Cancel",
     "noCli": "No installed CLI can run jobs. Setup is under Settings → CLI agents.",
     "access": {

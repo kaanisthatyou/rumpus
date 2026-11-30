@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { ErrorLine } from '../parts';
 import { RefImage } from '../records/RecordsView';
 import { useApp } from '../store';
-import { RUNNABLE, slug } from './AgentDialog';
+import { askDeleteAgent, RUNNABLE, slug } from './AgentDialog';
 import { FolderField, ModelField, SpareField, spareOf, TraitPicker } from './fields';
 
 type Tab = 'who' | 'playbook' | 'context' | 'lessons';
@@ -143,7 +143,6 @@ export function SpecialistDialog() {
   const close = useCallback(() => useApp.getState().openSpecialistDialog(undefined), []);
   const clis = useApp((s) => s.clis);
   const saveAgent = useApp((s) => s.saveAgent);
-  const deleteAgent = useApp((s) => s.deleteAgent);
   const team = useApp((s) => s.workspace?.kind === 'team');
   const taken = useApp((s) => s.workspace);
   const records = useApp((s) => s.records ?? NO_RECORDS);
@@ -690,7 +689,7 @@ export function SpecialistDialog() {
 
         <footer className="agentform__foot">
           {existing ? (
-            <Button variant="danger" icon="close" onClick={() => void deleteAgent(existing.id)}>
+            <Button variant="danger" icon="close" onClick={() => askDeleteAgent(existing, t)}>
               {t('agentForm.delete')}
             </Button>
           ) : template ? (

@@ -274,7 +274,7 @@ export interface AppState {
   saveGroups(groups: ChannelGroup[]): Promise<boolean>;
   deleteWorkspace(id: string): Promise<boolean>;
   saveAgent(input: AgentInput): Promise<boolean>;
-  deleteAgent(id: string): Promise<void>;
+  deleteAgent(id: string): Promise<boolean>;
   newSession(agentId: string, channelId: string): Promise<void>;
   stopJob(id: string): Promise<void>;
   /** The button under an agent's reminder: it stops reminding of what waits now. */
@@ -1215,10 +1215,10 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async deleteAgent(id) {
-      if (await attempt(() => core.call('agents.delete', { id }))) {
-        set({ agentDialog: undefined, specialistDialog: undefined });
-        await get().loadWorkspace();
-      }
+      if (!(await attempt(() => core.call('agents.delete', { id })))) return false;
+      set({ agentDialog: undefined, specialistDialog: undefined });
+      await get().loadWorkspace();
+      return true;
     },
 
     async newSession(agentId, channelId) {

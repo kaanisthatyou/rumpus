@@ -225,6 +225,13 @@ try {
   await edit.getByRole('switch', { name: L.agentForm.fresh }).click();
   await edit.getByText(L.agentForm.freshHint).waitFor();
   await shot(page, 'agent-spare');
+  // Deleting asks first: cancelled, the agent and its dialog stay.
+  await edit.getByRole('button', { name: L.agentForm.delete, exact: true }).click();
+  const ask = page.getByRole('alertdialog', { name: L.agentForm.deleteTitle.replace('{{handle}}', 'claude') });
+  await ask.getByRole('button', { name: L.agentForm.deleteAction }).waitFor();
+  await shot(page, 'agent-delete-ask');
+  await ask.getByRole('button', { name: L.common.cancel }).click();
+  await ask.waitFor({ state: 'detached' });
   await edit.getByRole('button', { name: L.agentForm.save }).click();
   await edit.waitFor({ state: 'detached' });
 

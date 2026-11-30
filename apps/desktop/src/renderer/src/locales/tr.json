@@ -527,6 +527,9 @@
     "instructionsHint": "Her işte agenta verilir.",
     "save": "Kaydet",
     "delete": "Sil",
+    "deleteTitle": "@{{handle}} silinsin mi?",
+    "deleteBody": "Agent ve kendi kanalı silinir; başka kanallardaki mesajları kalır.",
+    "deleteAction": "Agentı sil",
     "cancel": "Vazgeç",
     "noCli": "İş çalıştırabilen kurulu bir CLI yok. Kurulum Ayarlar → CLI agentları bölümünde.",
     "access": {

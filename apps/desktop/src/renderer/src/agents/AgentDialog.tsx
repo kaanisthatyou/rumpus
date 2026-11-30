@@ -7,6 +7,7 @@ import {
   DEFAULT_ACCESS,
 } from '@lonca/protocol';
 import { Button, IconButton, Segmented, Switch, TextField } from '@lonca/ui';
+import type { TFunction } from 'i18next';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +17,19 @@ import { FolderField, ModelField, SpareField, spareOf, TraitPicker } from './fie
 
 /** CLIs Rumpus can run jobs with today. */
 export const RUNNABLE: CliKind[] = ['claude-code', 'codex'];
+
+/** Asks before an agent is deleted: one stray click on the dialog's button deleted one once (2026-11-30). */
+export function askDeleteAgent(agent: Agent, t: TFunction): void {
+  useApp.setState({
+    confirm: {
+      title: t('agentForm.deleteTitle', { handle: agent.handle }),
+      body: t('agentForm.deleteBody'),
+      action: t('agentForm.deleteAction'),
+      run: () => useApp.getState().deleteAgent(agent.id),
+    },
+    error: undefined,
+  });
+}
 
 export const slug = (name: string) =>
   name
@@ -35,7 +49,6 @@ export function AgentDialog() {
   const close = useCallback(() => useApp.getState().openAgentDialog(undefined), []);
   const clis = useApp((s) => s.clis);
   const saveAgent = useApp((s) => s.saveAgent);
-  const deleteAgent = useApp((s) => s.deleteAgent);
   const existing: Agent | undefined = target && target !== 'new' && 'id' in target ? target : undefined;
   const available = useMemo(
     () => (clis ?? []).filter((c) => RUNNABLE.includes(c.kind) && c.state !== 'missing').map((c) => c.kind),
@@ -273,7 +286,7 @@ export function AgentDialog() {
         </div>
         <footer className="agentform__foot">
           {existing ? (
-            <Button variant="danger" icon="close" onClick={() => void deleteAgent(existing.id)}>
+            <Button variant="danger" icon="close" onClick={() => askDeleteAgent(existing, t)}>
               {t('agentForm.delete')}
             </Button>
           ) : (
