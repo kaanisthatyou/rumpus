@@ -1138,10 +1138,20 @@ export class Core {
         if (!seen || q.at > seen.at) latest.set(key, q);
       }
     }
+    // Which of this computer's agents run on each login: the login's title names them.
+    const users = new Map<string, Set<string>>();
+    for (const ws of this.open.values()) {
+      for (const a of ws.store.agents()) {
+        if (ws.kind === 'team' && a.owner && a.owner !== this.deviceId) continue;
+        const key = a.account ? `${a.kind}:${a.account}` : a.kind;
+        users.set(key, (users.get(key) ?? new Set()).add(a.name));
+      }
+    }
     const quotas = [...latest.entries()].map(([key, quota]) => {
       const [kind, accountId] = key.split(':') as [CliKind, string | undefined];
       const account = accountId ? accounts.find((a) => a.id === accountId)?.name : undefined;
-      return { kind, ...(account ? { account } : {}), quota };
+      const agents = [...(users.get(key) ?? [])];
+      return { kind, ...(account ? { account } : {}), ...(agents.length ? { agents } : {}), quota };
     });
     return {
       device: this.deviceId,
@@ -1195,6 +1205,9 @@ export class Core {
         .map((q) => ({
           kind: q.kind,
           ...(short(q.account) ? { account: short(q.account) } : {}),
+          ...(Array.isArray(q.agents)
+            ? { agents: q.agents.slice(0, 8).flatMap((n) => (short(n) ? [short(n) as string] : [])) }
+            : {}),
           quota: {
             windows: Object.fromEntries(
               Object.entries(q.quota.windows ?? {})

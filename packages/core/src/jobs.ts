@@ -309,16 +309,8 @@ export class Jobs {
     const rule = this.deps.access?.(target, message) ?? { allow: true };
     if (!rule.allow) return;
     const agent = rule.mode ? { ...target, mode: rule.mode } : target;
-    // A specialist's jobs each run in a session of their own; a message to one that is working steers that job.
-    const live = ownSessions(agent)
-      ? [...this.live.values()].find(
-          (l) =>
-            l.agent.id === agent.id &&
-            l.slot.startsWith(`${channel.id}#${SPEC}`) &&
-            (l.job?.state === 'running' || l.job?.state === 'attention'),
-        )
-      : this.live.get(this.key(agent.id, channel.id));
-    if (live?.job && (live.job.state === 'running' || live.job.state === 'attention')) {
+    const live = this.working(agent, channel.id);
+    if (live) {
       this.steerLive(live, message.text);
     } else if (rule.approveFirst) {
       this.hold(agent, channel, message);
@@ -328,6 +320,20 @@ export class Jobs {
   }
 
   /** Where a job runs: a handed-over part and a specialist's job each get a session of their own. */
+  /**
+   * The agent's live session with a job running (or waiting on a person) in the channel: the channel's own one, or
+   * for an agent with a session per job (a specialist, a fresh one) whichever of its job sessions is working there.
+   */
+  private working(agent: Agent, channelId: string): Live | undefined {
+    const active = (l: Live | undefined) => l?.job?.state === 'running' || l?.job?.state === 'attention';
+    const live = ownSessions(agent)
+      ? [...this.live.values()].find(
+          (l) => l.agent.id === agent.id && l.slot.startsWith(`${channelId}#${SPEC}`) && active(l),
+        )
+      : this.live.get(this.key(agent.id, channelId));
+    return active(live) ? live : undefined;
+  }
+
   private scopeFor(agent: Agent, message: Message): { scope?: string } {
     if (message.handover) return { scope: `${PART}${message.id}` };
     return ownSessions(agent) ? { scope: `${SPEC}${message.id}` } : {};
@@ -723,14 +729,14 @@ export class Jobs {
     const rule = this.deps.access?.(target, request) ?? { allow: true };
     if (!rule.allow || rule.approveFirst) throw new CoreError('not_allowed');
     const agent = rule.mode ? { ...target, mode: rule.mode } : target;
-    if (!ownSessions(agent)) {
-      const live = this.live.get(this.key(agent.id, channel.id));
-      if (live?.job && (live.job.state === 'running' || live.job.state === 'attention')) {
-        this.steerLive(live, request.text);
-        return live.job;
-      }
-      return this.start(agent, channel, request, undefined, { follow: true });
+    // Working in this channel right now (also a turn that a message sent just as the last answer ended started): the
+    // message steers that job. A second session on the same conversation left the first one's job running for good.
+    const live = this.working(agent, channel.id);
+    if (live?.job) {
+      this.steerLive(live, request.text);
+      return live.job;
     }
+    if (!ownSessions(agent)) return this.start(agent, channel, request, undefined, { follow: true });
     const scope = `${SPEC}${request.id}`;
     const session = this.deps.store.session(agent.id, slotOf(channel.id, `${SPEC}${earlier.requestId}`));
     if (session) this.deps.store.setSession(agent.id, slotOf(channel.id, scope), session);
@@ -1357,6 +1363,9 @@ export class Jobs {
       if (this.live.get(key) !== live) return;
       // Its background commands still run: the session stays for the turn their end starts (and ends after it).
       if (live.session.background) return;
+      // A turn started meanwhile (a message that reached the CLI just as the answer ended): closing now killed the
+      // CLI mid-turn and left that job running for good. Its own end closes the session.
+      if (live.job?.state === 'running' || live.job?.state === 'attention') return;
       this.close(live);
       this.live.delete(key);
       if (part) this.deps.store.setSession(live.agent.id, live.slot, undefined);

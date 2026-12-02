@@ -564,6 +564,11 @@
       "seven_day": "Hafta",
       "seven_day_opus": "Hafta · Opus",
       "seven_day_sonnet": "Hafta · Sonnet"
+    },
+    "unit": {
+      "d": "{{n}} g",
+      "h": "{{n}} sa",
+      "m": "{{n}} dk"
     }
   },
   "board": {

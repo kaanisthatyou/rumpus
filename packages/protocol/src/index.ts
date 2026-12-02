@@ -282,7 +282,8 @@ export interface DeviceStatus {
   /** Installed CLIs only. */
   clis: { kind: CliKind; state: CliState; version?: string; plan?: string }[];
   accounts: { name: string; kind: CliKind; state: CliState; plan?: string }[];
-  quotas: { kind: CliKind; account?: string; quota: Quota }[];
+  /** `agents`: names of the device's agents that run on that login, for its title ("Nora, Felix"). */
+  quotas: { kind: CliKind; account?: string; agents?: string[]; quota: Quota }[];
   at: number;
 }
 

@@ -8,7 +8,7 @@ import { motion } from 'motion/react';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
-import { QuotaBars, QuotaBlock, quotaWindows, useMinuteTick } from '../shell/quota';
+import { loginTitle, QuotaBars, QuotaBlock, quotaWindows, useMinuteTick } from '../shell/quota';
 import { useApp } from '../store';
 import { AgentAvatar } from './AgentAvatar';
 import { nameStyle, type Person, PicturePick, ProfileAvatar, RoleChip, useFace, usePerson } from './people';
@@ -229,13 +229,7 @@ function PersonQuota({ id, me }: { id: string; me: boolean }) {
         <QuotaBlock key={key} id={key} quota={q} />
       ))}
       {theirs.map((q) => (
-        <QuotaBars
-          key={`${q.kind}-${q.account ?? ''}`}
-          title={t('quota.title', {
-            cli: q.account ? `${t(`agent.kind.${q.kind}`)} · ${q.account}` : t(`agent.kind.${q.kind}`),
-          })}
-          quota={q.quota}
-        />
+        <QuotaBars key={`${q.kind}-${q.account ?? ''}`} {...loginTitle(t, q.kind, q)} quota={q.quota} />
       ))}
     </section>
   );

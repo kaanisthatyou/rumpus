@@ -6,7 +6,7 @@ import { motion } from 'motion/react';
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../store';
-import { QuotaBars } from './quota';
+import { loginTitle, QuotaBars } from './quota';
 
 const tone = (state: string) =>
   state === 'ready' ? 'ok' : state === 'signed-out' || state === 'needs-key' ? 'warn' : undefined;
@@ -51,13 +51,7 @@ function Device({ s }: { s: DeviceStatus }) {
         </ul>
       )}
       {s.quotas.map((q) => (
-        <QuotaBars
-          key={`${q.kind}-${q.account ?? ''}`}
-          title={t('quota.title', {
-            cli: q.account ? `${t(`agent.kind.${q.kind}`)} · ${q.account}` : t(`agent.kind.${q.kind}`),
-          })}
-          quota={q.quota}
-        />
+        <QuotaBars key={`${q.kind}-${q.account ?? ''}`} {...loginTitle(t, q.kind, q)} quota={q.quota} />
       ))}
     </motion.section>
   );

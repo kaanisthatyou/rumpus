@@ -213,6 +213,12 @@ try {
   // The quota from the CLI's rate-limit events; bookkeeping windows get no bar.
   await page.getByText(L.quota.window.five_hour).waitFor();
   assert.equal(await page.getByText('seven_day_overage_included').count(), 0);
+  // The login is called by the agents on it, the CLI beside it in parentheses; a window shows the time to its reset.
+  const loginQuota = page.getByRole('complementary', { name: L.shell.crew }).locator('.quota').first();
+  await loginQuota.locator('.quota__cli', { hasText: `(${L.agent.kind['claude-code']})` }).waitFor();
+  const hours = L.quota.unit.h.replace('{{n}}', '2');
+  assert.match(await loginQuota.locator('.quota__reset').first().textContent(), new RegExp(hours));
+  await shot(page, 'quota');
 
   // A click on an agent in the crew opens its card, beside the panel and never over it: its login and that
   // login's quota.

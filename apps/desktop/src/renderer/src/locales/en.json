@@ -564,6 +564,11 @@
       "seven_day": "Week",
       "seven_day_opus": "Week · Opus",
       "seven_day_sonnet": "Week · Sonnet"
+    },
+    "unit": {
+      "d": "{{n}}d",
+      "h": "{{n}}h",
+      "m": "{{n}}m"
     }
   },
   "board": {

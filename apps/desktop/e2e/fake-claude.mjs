@@ -486,7 +486,13 @@ async function run() {
     }
     out({
       type: 'rate_limit_event',
-      rate_limit_info: { status: 'allowed', rateLimitType: 'five_hour', utilization: 0.37 },
+      rate_limit_info: {
+        status: 'allowed',
+        rateLimitType: 'five_hour',
+        utilization: 0.37,
+        // Two hours and a half from now: the bar shows the time left.
+        resetsAt: Math.floor(Date.now() / 1000) + 9000,
+      },
     });
     out({
       type: 'rate_limit_event',

@@ -1,4 +1,4 @@
-import { type Job, MEMBER_ROLES, type MemberRole } from '@lonca/protocol';
+import { type CliKind, type Job, MEMBER_ROLES, type MemberRole } from '@lonca/protocol';
 import { Avatar, Button, Icon, IconButton, type IconName, Kbd, Mark, popIn, stagger } from '@lonca/ui';
 import type { TFunction } from 'i18next';
 import { AnimatePresence, motion } from 'motion/react';
@@ -31,7 +31,7 @@ import { PHONE, useApp, type View, WIDE } from '../store';
 import { enablePush, pushState } from '../web';
 import { ChannelList, NavButton } from './ChannelList';
 import { FriendAvatar } from './FriendsDialog';
-import { QuotaBlock, quotaWindows, useMinuteTick } from './quota';
+import { loginAgents, loginTitle, QuotaBlock, quotaWindows, useMinuteTick, windowText } from './quota';
 import { useTaskbar } from './taskbar';
 import { askDeleteWorkspace } from './WorkspaceDialog';
 
@@ -416,6 +416,7 @@ function CrewStrip({ covered }: { covered: boolean }) {
   const clis = useApp((s) => s.clis);
   const jobs = useApp((s) => s.jobs);
   const quota = useApp((s) => s.quota);
+  const accounts = useApp((s) => s.accounts);
   useMinuteTick();
   const typing = useApp((s) => s.typing);
   const openChannel = useApp((s) => s.openChannel);
@@ -524,9 +525,10 @@ function CrewStrip({ covered }: { covered: boolean }) {
         const windows = quotaWindows(q);
         if (windows.length === 0) return null;
         const top = Math.min(1, Math.max(...windows.map(([, w]) => w.used)));
-        const label = `${t('quota.title', { cli: t(`agent.kind.${id.split(':')[0]}`) })} · ${windows
-          .map(([name, w]) => `${t(`quota.window.${name}`, name)} %${Math.round(w.used * 100)}`)
-          .join(' · ')}`;
+        const [kind, accountId] = id.split(':') as [CliKind, string | undefined];
+        const account = accountId ? accounts.find((a) => a.id === accountId)?.name : undefined;
+        const { title, cli } = loginTitle(t, kind, { agents: loginAgents(workspace, id), account });
+        const label = `${title}${cli ? ` (${cli})` : ''} · ${windows.map(([name, w]) => windowText(name, w, t)).join(' · ')}`;
         return (
           <span
             key={id}

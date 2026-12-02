@@ -924,26 +924,33 @@ button.jobfile__path:hover {
   font-weight: 500;
   font-size: 12.5px;
 }
+.quota__cli {
+  font-weight: 400;
+  color: var(--meta);
+}
 .quota__row {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   font-size: 11.5px;
   color: var(--meta);
 }
+.quota__line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
 .quota__name {
-  width: 92px;
-  flex: none;
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.quota__row .l-track {
-  flex: 1;
-  min-width: 24px;
+.quota__reset {
+  opacity: 0.75;
 }
 .quota__pct {
-  width: 36px;
   flex: none;
   text-align: right;
 }
