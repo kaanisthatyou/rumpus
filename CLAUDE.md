@@ -118,5 +118,8 @@ purpose; never change roblox-factory for it.
   installers into a draft and publishes it only once every installer and update file is in it (an installed app
   once checked a release that had no `latest.yml` yet); installed apps update from them (the repository is public
   since 2026-11-13).
+- Every release has a `## [<version>] - <date>` section in `CHANGELOG.md` (Added / Changed / Fixed, written for
+  the people who use the app, not a list of commits): the workflow refuses a tag without one and publishes it as the
+  release's page with the installers (`scripts/release-notes.mjs`). Write it in the commit that bumps the version.
 - Commits here carry GitHub's private address (`git config user.email` in this clone), not a personal one: the
   history was rewritten once for that before the repository went public. A fresh clone needs the same setting.

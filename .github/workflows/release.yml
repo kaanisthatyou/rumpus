@@ -28,6 +28,9 @@ jobs:
       - name: Tag matches the app version
         shell: bash
         run: test "v$(node -p "require('./apps/desktop/package.json').version")" = "$GITHUB_REF_NAME"
+      - name: CHANGELOG.md has notes for the tag
+        shell: bash
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" --check
       - run: pnpm check
       # Every build uploads into one draft: a published release without its update files made installed apps
       # find a release with no latest.yml for the minutes between the Linux and the Windows build (v0.9.0-alpha.1).
@@ -43,7 +46,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: Publish the draft
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish the draft with its notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
@@ -59,5 +63,10 @@ jobs:
             grep -qx "$f" <<<"$assets" || { echo "missing $f"; exit 1; }
           done
           grep -q '\.exe$' <<<"$assets" || { echo "missing the Windows installer"; exit 1; }
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=true >/dev/null
+          # The page shows the version's section of CHANGELOG.md, the installers and the compare link.
+          node scripts/release-notes.mjs "$GITHUB_REF_NAME" > notes.md
+          pre=false; latest=true
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then pre=true; latest=false; fi
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -F prerelease=$pre \
+            -f make_latest=$latest -f name="Rumpus $GITHUB_REF_NAME" -F body=@notes.md >/dev/null
           echo "published $GITHUB_REF_NAME"

@@ -5,7 +5,7 @@
 An open-source desktop hub where people and the CLI coding agents they already have work together.
 
 [rumpus.lol](https://rumpus.lol) · [Releases](https://github.com/kaanisthatyou/rumpus/releases) ·
-[Plan](PLAN.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) · [Plan](PLAN.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 Rumpus does not ship an agent of its own. It drives the CLIs installed and signed in on each computer (Claude Code
 and Codex today; OpenCode and others are planned), shows their work live, and puts channels, a task board, goals,
