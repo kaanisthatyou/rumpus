@@ -3913,7 +3913,7 @@ export class Core {
       {
         name: 'update_status',
         description:
-          'Updates the status page of the project you work in, after work that changes where it stands. Each field you give replaces the old one: left_off is a short current paragraph (rewrite it, do not append a log), milestones the whole checklist, next the whole ordered list.',
+          'Updates the status page of the project you work in, when the person or the workspace asks for it. Each field you give replaces the old one: left_off is a short current paragraph (rewrite it, do not append a log), milestones the whole checklist, next the whole ordered list.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -4168,7 +4168,7 @@ export class Core {
       {
         name: 'post_report',
         description:
-          "Posts a report into the workspace's reports (the board's Reports page), shown as a dated card: a short title, the body in Markdown, images (screenshots, diagrams) by file path, and questions left to the person (decisions). Use it for work worth reporting on its own (a nightly check, a finished study), not for chat. Reports never start work. At most 3 per job.",
+          "Posts a report into the workspace's reports (the board's Reports page), shown as a dated card: a short title, the body in Markdown, images (screenshots, diagrams) by file path, and questions left to the person (decisions). Use it only when the person, the workspace's instructions or the routine ask for a report, not for chat or as a habit after every job. Reports never start work. At most 3 per job.",
         inputSchema: {
           type: 'object',
           properties: {

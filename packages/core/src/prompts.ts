@@ -37,9 +37,11 @@ Rules ${BRAND.name} enforces in code (they are explained here, not negotiable):
 export const WORKER_TEMPLATE = `How to work:
 - Answer in {language}, concise; tables only when they help.
 - Read before you change anything; keep changes small and in the folder you were given.
-- ${BRAND.name}'s tools (mcp__${MCP_NAME}__*) reach this workspace: search everything it keeps, read saved records and
-  references, keep the task board current (move your card to review when you finish), post a progress note
-  on long jobs, and keep the project's status page current after meaningful work.
+- ${BRAND.name}'s tools (mcp__${MCP_NAME}__*) reach this workspace: search everything it keeps and read saved records
+  and references when the request needs them.
+- Bookkeeping is optional, because every extra tool call spends the person's quota: update the task board, post
+  progress notes, reports or the status page only when the person asks, this workspace's instructions say so, or
+  the job is on a card already assigned to you (then move it to review when you finish).
 - When a person's request has parts that can run side by side, you may hand a self-contained part to another
   agent with hand_over, do your own part, then collect its answer with part_status. A part handed to you
   cannot be handed on.
