@@ -592,6 +592,43 @@ agent whose setting is on taps them on the shoulder once, like a colleague would
   at an older card.
 - Not for another member's agent (it runs on their computer) nor a handed-over part (its conversation ends with it).
 
+### 5.25 Tools (2026-12-03, Kaan)
+
+- **Why.** Fabrika's `@gemini` answers in the chat by itself: the app types the prompt into a hidden browser tab,
+  waits for the picture and posts it as Gemini. In Rumpus only agents could post pictures, so the same thing needed a
+  Claude (or a Haiku specialist) in the middle, spending quota on carrying a prompt. Kaan wants such bridges and
+  pipelines added quickly, as their own kind of member: **Tools** ("Araçlar"), next to agents, specialists and
+  advisors.
+- **What a tool is.** A program on this computer with a name and a handle. A message that mentions it (`@gemini
+  draw …`) runs it and its answer (text and images) is posted in the channel under the tool's name. No model call,
+  no CLI, no tokens: Rumpus only starts the program and carries its input and output. Rumpus never signs in to
+  anything for it; whatever the program uses (a browser profile, an API key in its own folder) is the program's.
+- **Contract.** Rumpus starts `command` with `args` (no shell, the tool's folder as working directory, the same
+  environment rules as local connectors), one run per request, and writes one JSON line to its stdin:
+  `{v: 1, text, images: [absolute paths of the message's pictures], channel: {id, name}, from: {name}, thread}`
+  (`text` without the mention; `thread` the channel id, for tools that keep a conversation going). The program may
+  print `{"progress": "…"}` lines (shown on the tool's card) and ends with one line `{"text": "…", "images":
+  [absolute paths]}` or `{"error": "…"}`. A non-zero exit or no final line is an error, shown in one line. Images are
+  copied into the blob store (size and type limits as for `attach_image`). Per tool: a timeout (default 10 minutes,
+  then the process tree is stopped), one run at a time (later requests queue), a stop button on its card.
+- **Adding one quickly.** Tools → New tool: name, handle, icon, command, arguments, folder, timeout. Or pick a folder
+  that has a `rumpus-tool.json` manifest (the same fields, paths relative to it) and the form is filled from it. Or
+  paste a shared tool (Share copies the definition as text, as specialists do).
+- **Pipelines.** A tool can instead be a list of steps, each another tool with a text template (`{text}`, the
+  previous step's text): the images of one step go in as the next step's pictures, the last step's answer is posted.
+  Every step shows on the card. Steps are fixed in the definition; a tool's answer never mentions-starts another tool.
+- **Agents use them too.** The workspace MCP gets `use_tool(handle, text, images?)`, which runs the tool for the
+  agent's current job and returns its text and image paths (to look at, or `attach_image`). Only for tools of this
+  computer, only inside a job a person started (the job's own rules apply), never from a handed-over part.
+- **Who may run one.** Tools run only on their owner's computer. The owner's own messages run them; another
+  member's message waits for the owner's approval like a connector tool on `ask` (per tool: ask, or allow for
+  members). A bot's or an advisor's message never runs a tool.
+- **Where.** A "Tools" group in the crew panel and in Settings (the list, the form, the last runs with their
+  errors). A tool's message carries a small "tool" chip.
+- **Tests.** `e2e/tools.mjs` with a fake tool (a node script that answers with text and a generated PNG, one that
+  fails, one that never ends): mention, queue, timeout and stop, an image in and out, a pipeline of two, `use_tool`
+  from a fake-claude job, another member's request waiting for approval.
+
 ## 6. Architecture
 
 ### 6.1 Stack
