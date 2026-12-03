@@ -4,6 +4,10 @@
 
 An open-source desktop hub where people and the CLI coding agents they already have work together.
 
+Use it to run several Claude Code and Codex agents side by side, see each job live, give one task to several
+agents at once, and work on it with other people and their agents, without an account or a server.
+Questions and answers: [rumpus.lol/faq.html](https://rumpus.lol/faq.html).
+
 [rumpus.lol](https://rumpus.lol) · [Releases](https://github.com/kaanisthatyou/rumpus/releases) ·
 [Changelog](CHANGELOG.md) · [Plan](PLAN.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -12,7 +16,7 @@ and Codex today; OpenCode and others are planned), shows their work live, and pu
 projects, saved ideas and references, memory and advisor bots around them. Alone it needs nothing else; a team connects over Tailscale, with
 no server or account in between.
 
-**Status: 0.9.6** (2026-11-23), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
+**Status: 0.9.10** (2026-12-02), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
 its decisions and every phase's status are in [PLAN.md](PLAN.md).
 
 ## What it refuses

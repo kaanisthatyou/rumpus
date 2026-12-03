@@ -84,6 +84,7 @@ const TR = {
   'foot.legal':
     'Rumpus’un Anthropic, OpenAI, Discord ya da Tailscale ile bir bağı yoktur. Claude Code, Codex, Discord ve Tailscale, sahiplerinin ürün adlarıdır.',
   'foot.plan': 'Plan',
+  'foot.faq': 'SSS',
 };
 
 const EN = { title: document.title };

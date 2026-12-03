@@ -1,0 +1,31 @@
+# Rumpus
+
+> Rumpus is a free, open-source (Apache-2.0) desktop app where people and the CLI coding agents they already use (Claude Code and OpenAI Codex today) work together in one place: channels, live job cards, a task board, goals, races between agents, specialists and advisor bots. It has no agent of its own, no account, no server and no telemetry: it drives the official CLIs installed and signed in on each computer, and a team connects computer to computer over Tailscale.
+
+Status: alpha, version 0.9.10 (2026-12-02), for Windows 10/11 and Linux (x64). No macOS build yet. The Windows installer is not code-signed yet.
+
+## What it is for
+
+- Running several Claude Code and Codex sessions side by side and seeing what each one does, live, instead of juggling terminal windows.
+- Talking to agents like teammates: write in an agent's channel or @mention it in any channel; every job becomes a live card with its steps, tokens, cost, a live view, steering and a stop button.
+- Working with other people and their agents: a shared workspace synced peer to peer over Tailscale; each member's agents run on that member's own computer, on their own subscription and limits.
+- Keeping long work going: `/goal` (plan, approval, step-by-step work until a done check passes, optionally in its own git worktree), `/race` (one task to several agents in separate worktrees, results side by side), a task board where a card runs as a job, routines at set times.
+- Reusable agents for one kind of work ("specialists": reviewer, tester, researcher, 3D modeler, ...) with a playbook, references, a budget and lessons they keep.
+- Advisor bots on the person's own API keys (Groq, Anthropic, Gemini, OpenRouter, local models) that read the conversation and give honest takes.
+- MCP connectors that Rumpus runs and serves only to the agents allowed to use them.
+
+## What it refuses
+
+- An agent of its own, or a "Sign in with Claude/Gemini": it starts the official CLI, which uses its own login; Rumpus never reads or copies a CLI's login files.
+- Accounts, hosted servers, relays and telemetry. A workspace is a file on each member's own disk.
+
+## Links
+
+- [Website](https://rumpus.lol/)
+- [Questions and answers](https://rumpus.lol/faq.html): what Rumpus is, how it compares, install, safety
+- [Source code (GitHub)](https://github.com/kaanisthatyou/rumpus)
+- [Downloads (releases)](https://github.com/kaanisthatyou/rumpus/releases)
+- [README](https://github.com/kaanisthatyou/rumpus/blob/main/README.md): features, install, development
+- [Plan](https://github.com/kaanisthatyou/rumpus/blob/main/PLAN.md): decisions, principles, phases
+- [Changelog](https://github.com/kaanisthatyou/rumpus/blob/main/CHANGELOG.md)
+- [Security](https://github.com/kaanisthatyou/rumpus/blob/main/SECURITY.md): what Rumpus trusts and does not
