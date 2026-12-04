@@ -7,6 +7,9 @@ known-issues list is empty.**
 
 Version under test: v0.9.10 (`Rumpus-Setup-0.9.10.exe`, GitHub Releases, 2026-12-02).
 
+**Result for v0.9.10: passed** (Kaan, 2026-12-04: the install and first run went without trouble). Keep this walk as the
+checklist before each release that changes install, first run or the solo flow.
+
 ## Machine (Kaan picks)
 
 | Way | What it needs | Plus | Minus |
@@ -38,7 +41,7 @@ On 2026-12-05 Sandbox is not installed on the office PC. Suggested: **A**, as cl
 
 | # | Step | What happened | Weight | State |
 |---|---|---|---|---|
-| | | (not tested yet) | | |
+| | | (none for v0.9.10) | | |
 
 Weight: **blocker** (the walk stops) · **rough** (it goes on, but a new user gets stuck) · **cosmetic**.
 For launch, blockers and rough edges must be zero.
