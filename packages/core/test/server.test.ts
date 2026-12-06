@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Frame, Response } from '@lonca/protocol';
+import type { Frame, Response } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { Core, type Peer } from '../src/index.js';
 import { parseTailscaleStatus } from '../src/tailscale.js';
@@ -29,7 +29,7 @@ function fakePeer() {
   return { peer, sent, call };
 }
 
-function newCore(appDir = mkdtempSync(join(tmpdir(), 'lonca-core-'))) {
+function newCore(appDir = mkdtempSync(join(tmpdir(), 'rumpus-core-'))) {
   const opened: string[][] = [];
   const core = new Core({
     appDir,
@@ -81,7 +81,7 @@ describe('Core', () => {
   });
 
   it('survives a damaged settings file', async () => {
-    const appDir = mkdtempSync(join(tmpdir(), 'lonca-core-'));
+    const appDir = mkdtempSync(join(tmpdir(), 'rumpus-core-'));
     writeFileSync(join(appDir, 'settings.json'), '{ not json');
     const { call } = newCore(appDir);
     expect(await call('settings.get')).toMatchObject({ result: { v: 1, language: 'tr' } });

@@ -1,6 +1,6 @@
 // Opt-in, on a computer with Tailscale running: like team.mjs, but Kaan's app listens on its real Tailscale address
 // (port 47640), so the invite carries a 100.x address. Usage: node e2e/tailscale.mjs
-// Two real apps on one computer, talking over loopback instead of Tailscale: Kaan makes a team lonca and invites
+// Two real apps on one computer, talking over loopback instead of Tailscale: Kaan makes a team rumpus and invites
 // Arda as an editor, Arda joins with the code, Kaan approves, and messages travel both ways. Then Kaan's agent (a
 // fake Claude Code on Kaan's PATH only) is opened to editors, and Arda's mention runs it on Kaan's computer.
 // Usage: node e2e/team.mjs   (after electron-vite build; E2E_EXE=release/win-unpacked/Rumpus.exe for packaged)
@@ -21,7 +21,7 @@ const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
 function home(name) {
-  const dir = mkdtempSync(join(tmpdir(), `lonca-e2e-team-${name}-`));
+  const dir = mkdtempSync(join(tmpdir(), `rumpus-e2e-team-${name}-`));
   writeFileSync(
     join(dir, 'settings.json'),
     JSON.stringify({
@@ -39,7 +39,7 @@ function home(name) {
 }
 
 // The fake Claude Code, in npm's shim format, for Kaan's app only.
-const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-team-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-e2e-team-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -49,7 +49,7 @@ if (process.platform === 'win32') {
 } else {
   writeFileSync(join(bin, 'claude'), `#!/bin/sh\nexec node "${join(bin, 'fake-claude.mjs')}" "$@"\n`, { mode: 0o755 });
 }
-const project = mkdtempSync(join(tmpdir(), 'lonca-e2e-team-project-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-e2e-team-project-'));
 writeFileSync(join(project, 'README.md'), '# Fake project\n');
 
 async function launch(name, withClaude = false) {
@@ -62,9 +62,9 @@ async function launch(name, withClaude = false) {
     env: {
       ...process.env,
       ...(withClaude ? { [pathKey]: `${bin}${delimiter}${process.env[pathKey]}` } : {}),
-      LONCA_HOME: dir,
-      LONCA_LANG: 'tr',
-      ...(withClaude ? {} : { LONCA_PEER_HOST: '127.0.0.1', LONCA_PEER_PORT: '0' }),
+      RUMPUS_HOME: dir,
+      RUMPUS_LANG: 'tr',
+      ...(withClaude ? {} : { RUMPUS_PEER_HOST: '127.0.0.1', RUMPUS_PEER_PORT: '0' }),
     },
   });
   await app.evaluate(({ dialog }, folder) => {
@@ -88,7 +88,7 @@ async function launch(name, withClaude = false) {
 const kaan = await launch('Kaan', true);
 const arda = await launch('Arda');
 try {
-  // Kaan: a team lonca and an invite for an editor.
+  // Kaan: a team rumpus and an invite for an editor.
   let p = kaan.page;
   await p.getByRole('button', { name: L.shell.newWorkspace }).click();
   let dialog = p.getByRole('dialog', { name: L.shell.newWorkspace });
@@ -109,7 +109,7 @@ try {
   await kaan.shot('invite');
   await p.keyboard.press('Escape');
 
-  // Arda: join with the code; the lonca waits for approval.
+  // Arda: join with the code; the rumpus waits for approval.
   p = arda.page;
   await p.getByRole('button', { name: L.shell.newWorkspace }).click();
   dialog = p.getByRole('dialog', { name: L.shell.newWorkspace });
@@ -125,7 +125,7 @@ try {
   await kaan.shot('request');
   await requests.getByRole('button', { name: L.invite.approve }).click();
 
-  // Arda: the lonca opens with Kaan's channel; a message goes over.
+  // Arda: the rumpus opens with Kaan's channel; a message goes over.
   p = arda.page;
   const ekip = p.getByRole('button', { name: 'Ekip', exact: true });
   await ekip.waitFor({ timeout: 30_000 });

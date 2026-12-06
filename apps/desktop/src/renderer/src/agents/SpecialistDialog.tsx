@@ -13,8 +13,8 @@ import {
   SPECIALIST_HISTORY_MAX,
   SPECIALIST_TEMPLATES,
   type SpecialistTemplate,
-} from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton, type IconName, Segmented, Switch, TextField } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton, type IconName, Segmented, Switch, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -256,7 +256,7 @@ export function SpecialistDialog() {
       result,
       ...(template ? { template } : {}),
     };
-    await window.lonca.shell.copy(JSON.stringify(out, null, 2));
+    await window.rumpus.shell.copy(JSON.stringify(out, null, 2));
     setShared(true);
   };
 

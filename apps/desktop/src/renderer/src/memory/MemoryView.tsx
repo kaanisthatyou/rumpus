@@ -5,8 +5,8 @@ import {
   type MemorySuggestion,
   PERSONAL_SECTIONS,
   WORKSPACE_SECTIONS,
-} from '@lonca/protocol';
-import { Button, Chip, Icon } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Chip, Icon } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

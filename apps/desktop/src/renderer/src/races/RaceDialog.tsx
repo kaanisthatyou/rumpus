@@ -1,5 +1,5 @@
 // `/yarış` (`/race`): one task for several of this computer's agents at once, each in a git worktree of its own.
-import { Button, Chip, IconButton } from '@lonca/ui';
+import { Button, Chip, IconButton } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

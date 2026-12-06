@@ -1,5 +1,5 @@
 {
-  "name": "lonca",
+  "name": "rumpus",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,12 +8,12 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter @lonca/desktop dev",
-    "build": "pnpm --filter @lonca/desktop build",
-    "dist": "pnpm --filter @lonca/desktop dist",
+    "dev": "pnpm --filter @rumpus/desktop dev",
+    "build": "pnpm --filter @rumpus/desktop build",
+    "dist": "pnpm --filter @rumpus/desktop dist",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
-    "e2e": "pnpm --filter @lonca/desktop e2e",
+    "e2e": "pnpm --filter @rumpus/desktop e2e",
     "lint": "biome check .",
     "format": "biome check --write .",
     "check:copy": "node scripts/check-copy.mjs",

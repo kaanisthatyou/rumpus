@@ -41,6 +41,6 @@ export function useTaskbar(): void {
   const waiting = useApp((s) => count(s, 'attention'));
   useEffect(() => {
     const picture = waiting > 0 ? badge(waiting) : undefined;
-    void window.lonca.shell.setActivity({ running, waiting, ...(picture ? { badge: picture } : {}) });
+    void window.rumpus.shell.setActivity({ running, waiting, ...(picture ? { badge: picture } : {}) });
   }, [running, waiting]);
 }

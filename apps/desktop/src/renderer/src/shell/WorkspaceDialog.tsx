@@ -1,7 +1,7 @@
 // A team workspace as it presents itself: its name, a line about it, an icon for the rail, a banner, and its
 // roles (names with a color that admins give to members). Everyone sees it; admins change it.
-import { LIMITS, type RoleTag } from '@lonca/protocol';
-import { Button, Counter, IconButton, TextField } from '@lonca/ui';
+import { LIMITS, type RoleTag } from '@rumpus/protocol';
+import { Button, Counter, IconButton, TextField } from '@rumpus/ui';
 import type { TFunction } from 'i18next';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';

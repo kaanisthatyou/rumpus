@@ -11,7 +11,7 @@ import {
   type MemoryState,
   type MemorySuggestion,
   PERSONAL_SECTIONS,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { newId } from './ids.js';
 import type { WorkspaceStore } from './store.js';
 

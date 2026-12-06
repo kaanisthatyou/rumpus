@@ -4,7 +4,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Advisor, Channel, LlmRequest, LlmTool } from '@lonca/protocol';
+import type { Advisor, Channel, LlmRequest, LlmTool } from '@rumpus/protocol';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Advisors, localDay } from '../src/advisors.js';
 import { type Llm, LlmError } from '../src/llm.js';
@@ -16,7 +16,7 @@ import { WorkspaceStore } from '../src/store.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function project(): string {
-  const dir = tmp('lonca-tools-');
+  const dir = tmp('rumpus-tools-');
   const git = (...args: string[]) => execFileSync('git', ['-C', dir, ...args], { stdio: 'pipe' });
   mkdirSync(join(dir, 'src'));
   writeFileSync(join(dir, 'README.md'), '# Kumbara\n\nBütçe uygulaması.\n');
@@ -44,7 +44,7 @@ describe('read tools', () => {
 
   it('refuses paths outside the folder, symlinks out of it, bad refs and binary files', async () => {
     const dir = project();
-    const outside = tmp('lonca-outside-');
+    const outside = tmp('rumpus-outside-');
     writeFileSync(join(outside, 'secret.txt'), 'gizli');
     const call = (name: string, args: Record<string, unknown>) => runReadTool(dir, { id: '1', name, args }, run);
     expect(await call('read_file', { path: '../secret.txt' })).toMatch(/^Refused/);
@@ -62,7 +62,7 @@ describe('read tools', () => {
     expect(await call('read_file', { path: 'blob.bin' })).toBe('Refused: binary file');
     expect(await call('nope', {})).toBe('Unknown tool: nope');
     // Outside a repository, search still works by walking the folder.
-    const plain = tmp('lonca-plain-');
+    const plain = tmp('rumpus-plain-');
     writeFileSync(join(plain, 'a.txt'), 'bir\niki merhaba\n');
     expect(await runReadTool(plain, { id: '1', name: 'search', args: { text: 'MERHABA' } }, run)).toBe(
       'a.txt:2:iki merhaba',
@@ -206,7 +206,7 @@ function advisorSetup(
     req: LlmRequest,
   ) => { text: string; calls?: { id: string; name: string; args: Record<string, unknown> }[] } | Error,
 ) {
-  const store = new WorkspaceStore(join(tmp('lonca-advtools-'), 'lonca.db'), 'dev');
+  const store = new WorkspaceStore(join(tmp('rumpus-advtools-'), 'rumpus.db'), 'dev');
   const channel: Channel = { id: 'c1', name: 'genel', kind: 'channel', topic: '', created: 1 };
   store.commit({ type: 'channel.created', data: channel });
   const folder = project();

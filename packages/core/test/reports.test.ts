@@ -15,7 +15,7 @@ import {
   reportCode,
   reportTitle,
   type WorkspaceState,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, Attachment, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -33,7 +33,7 @@ interface Fake {
 }
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: Fake[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -49,7 +49,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-rep-'),
+    appDir: tmp('rumpus-rep-'),
     language: 'tr',
     env: { PATH: bin },
     platform: 'linux',
@@ -109,7 +109,7 @@ function toolOf(session: Fake) {
 describe('reports', () => {
   it('takes routines and agents only, carries images, and hands a cited report to the next job', async () => {
     const { call, sessions } = setup();
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     writeFileSync(join(folder, 'shot.png'), PNG);
     writeFileSync(join(folder, 'notes.txt'), 'not an image');
     await call('agents.save', { kind: 'claude-code', name: 'Nora', handle: 'nora', folder, mode: 'read' });
@@ -230,7 +230,7 @@ describe('reports', () => {
 
   it('lets a note give way to the answer when the job ends on a tool call', async () => {
     const { call, sessions } = setup();
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     await call('agents.save', { kind: 'claude-code', name: 'Nora', handle: 'nora', folder, mode: 'read' });
     const ws = await call<WorkspaceState>('workspace.get');
     const genel = (ws.channels.find((c) => c.kind === 'channel') as Channel).id;

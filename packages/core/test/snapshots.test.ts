@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Job, JobFileChange, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Job, JobFileChange, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { OpenSession } from '../src/drivers/types.js';
 import { run } from '../src/proc.js';
@@ -13,7 +13,7 @@ const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 /** A repository with two committed files, one staged change and one new file git does not know yet. */
 function repo() {
-  const root = tmp('lonca-snap-');
+  const root = tmp('rumpus-snap-');
   const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'pipe' }).toString();
   git('init', '-q');
   git('config', 'user.email', 'test@example.com');
@@ -29,7 +29,7 @@ function repo() {
   writeFileSync(join(root, 'src', 'b.txt'), 'kept\nstaged by the person\n');
   git('add', 'src/b.txt');
   writeFileSync(join(root, 'notes.md'), 'a note the person has not added\n');
-  const snapshots = new Snapshots(run, join(tmp('lonca-snap-data-'), 'jobs'));
+  const snapshots = new Snapshots(run, join(tmp('rumpus-snap-data-'), 'jobs'));
   const state = () => `${git('status', '--porcelain')}|${git('diff', '--cached', '--name-only')}`;
   const refs = () => git('for-each-ref', '--format=%(refname)', 'refs/rumpus').trim().split('\n').filter(Boolean);
   return { root, git, snapshots, state, refs };
@@ -117,7 +117,7 @@ describe('what a job changed', () => {
     expect(refs()).toEqual([]);
     await expect(snapshots.diff('job4', 'src/a.txt')).rejects.toMatchObject({ code: 'no_snapshot' });
 
-    const plain = tmp('lonca-snap-plain-');
+    const plain = tmp('rumpus-snap-plain-');
     writeFileSync(join(plain, 'a.txt'), 'x');
     await snapshots.before('job5', plain);
     writeFileSync(join(plain, 'a.txt'), 'y');
@@ -144,10 +144,10 @@ describe('what a job changed', () => {
   });
 
   it('works in a repository without a commit yet', async () => {
-    const root = tmp('lonca-snap-new-');
+    const root = tmp('rumpus-snap-new-');
     execFileSync('git', ['-C', root, 'init', '-q']);
     writeFileSync(join(root, 'a.txt'), 'first\n');
-    const snapshots = new Snapshots(run, join(tmp('lonca-snap-data-'), 'jobs'));
+    const snapshots = new Snapshots(run, join(tmp('rumpus-snap-data-'), 'jobs'));
     await snapshots.before('job6', root);
     writeFileSync(join(root, 'a.txt'), 'first\nsecond\n');
     const changes = await snapshots.after('job6');
@@ -162,7 +162,7 @@ describe('what a job changed', () => {
 describe('a job’s changes through the core', () => {
   it('puts what the agent changed on the job, shows a file’s diff and takes it back', async () => {
     const { root } = repo();
-    const bin = tmp('lonca-bin-');
+    const bin = tmp('rumpus-bin-');
     writeFileSync(join(bin, 'claude'), '');
     const sent: Frame[] = [];
     const open: OpenSession = (_opts, emit) => ({
@@ -178,7 +178,7 @@ describe('a job’s changes through the core', () => {
       dispose: () => {},
     });
     const core = new Core({
-      appDir: tmp('lonca-snap-core-'),
+      appDir: tmp('rumpus-snap-core-'),
       language: 'en',
       env: { PATH: bin },
       platform: 'linux',

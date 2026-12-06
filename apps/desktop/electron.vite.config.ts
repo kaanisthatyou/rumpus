@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'electron-vite';
 
 // Workspace packages are TypeScript sources: bundle them instead of loading them from node_modules.
-const WORKSPACE = ['@lonca/core', '@lonca/protocol', '@lonca/ui'];
+const WORKSPACE = ['@rumpus/core', '@rumpus/protocol', '@rumpus/ui'];
 
 export default defineConfig({
   main: {

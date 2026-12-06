@@ -3,7 +3,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Frame, FriendsState, Message, Response, WorkspaceState, WorkspaceSummary } from '@lonca/protocol';
+import type { Frame, FriendsState, Message, Response, WorkspaceState, WorkspaceSummary } from '@rumpus/protocol';
 import { afterAll, describe, expect, it } from 'vitest';
 import { makeFriendCode, readFriendCode } from '../src/friends.js';
 import { LocalSigner } from '../src/identity.js';
@@ -15,7 +15,7 @@ afterAll(() => {
   for (const c of cores) c.shutdown();
 });
 
-function app(appDir = tmp('lonca-friends-')) {
+function app(appDir = tmp('rumpus-friends-')) {
   const core = new Core({
     appDir,
     language: 'tr',

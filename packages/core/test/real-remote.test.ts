@@ -1,6 +1,6 @@
 // Opt-in: Rumpus's MCP client against the catalog's remote servers that need no key (they are free and public;
-// nothing is called but initialize and tools/list). LONCA_REAL_REMOTE=1.
-import { CATALOG, catalogPlans, connectorFromPlan } from '@lonca/protocol';
+// nothing is called but initialize and tools/list). RUMPUS_REAL_REMOTE=1.
+import { CATALOG, catalogPlans, connectorFromPlan } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { connectorEnv, McpClient } from '../src/mcp.js';
 import { discover, probeChallenge } from '../src/oauth.js';
@@ -11,7 +11,7 @@ const signIn = CATALOG.filter((entry) => entry.signIn).flatMap((entry) =>
   catalogPlans(entry).map((p) => ({ id: `${entry.id} ${p.id}`, url: p.url ?? '' })),
 );
 
-describe.skipIf(!process.env.LONCA_REAL_REMOTE)('real remote connectors that sign in', () => {
+describe.skipIf(!process.env.RUMPUS_REAL_REMOTE)('real remote connectors that sign in', () => {
   it.each(signIn)(
     '$id asks for a sign-in, names its authorization server, and registers apps itself',
     async ({ url }) => {
@@ -34,7 +34,7 @@ const keyless = CATALOG.filter((entry) => !entry.signIn)
   )
   .filter((e) => !e.url.includes('{'));
 
-describe.skipIf(!process.env.LONCA_REAL_REMOTE)('real remote connectors', () => {
+describe.skipIf(!process.env.RUMPUS_REAL_REMOTE)('real remote connectors', () => {
   it.each(keyless)(
     '$id answers initialize and lists its tools',
     async ({ url }) => {
@@ -57,7 +57,7 @@ describe.skipIf(!process.env.LONCA_REAL_REMOTE)('real remote connectors', () => 
 });
 
 // Opt-in: the catalog's npm entries that need no key, started through npx the way Rumpus starts them (the first
-// run downloads the pinned package). LONCA_REAL_NPX=1.
+// run downloads the pinned package). RUMPUS_REAL_NPX=1.
 const npxKeyless = CATALOG.flatMap((entry) =>
   catalogPlans(entry)
     .filter((p) => p.via === 'npm' && p.fields.every((f) => !f.required))
@@ -67,7 +67,7 @@ const npxKeyless = CATALOG.flatMap((entry) =>
     })),
 );
 
-describe.skipIf(!process.env.LONCA_REAL_NPX)('real npx connectors', () => {
+describe.skipIf(!process.env.RUMPUS_REAL_NPX)('real npx connectors', () => {
   it.each(npxKeyless)(
     '$id starts and lists its tools',
     async ({ input }) => {

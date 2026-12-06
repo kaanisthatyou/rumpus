@@ -3,7 +3,7 @@
 // status page (`games/*/progress.md`), and returns them in Rumpus's shapes. Nothing in the folder is changed.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
-import type { IdeaStatus } from '@lonca/protocol';
+import type { IdeaStatus } from '@rumpus/protocol';
 
 export interface FabrikaIdea {
   title: string;

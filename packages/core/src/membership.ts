@@ -2,7 +2,7 @@
 // itself: a valid signature by a device with a membership certificate valid at the event's time, and a role that
 // allows the event. Certificates are events too, written by admins; the workspace's first event names the root admin.
 
-import { REPORTS_CHANNEL } from '@lonca/protocol';
+import { REPORTS_CHANNEL } from '@rumpus/protocol';
 import { eventPayload, type SignedEvent, verifySignature } from './identity.js';
 import type { WorkspaceStore } from './store.js';
 

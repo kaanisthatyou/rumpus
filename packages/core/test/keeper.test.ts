@@ -5,7 +5,7 @@ import { mkdtempSync } from 'node:fs';
 import { type AddressInfo, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Message, Response, WorkspaceState, WorkspaceSummary } from '@lonca/protocol';
+import type { Channel, Frame, Message, Response, WorkspaceState, WorkspaceSummary } from '@rumpus/protocol';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { FileSigner } from '../src/identity.js';
 import { Core } from '../src/server.js';
@@ -90,7 +90,7 @@ const texts = async (a: App, channelId: string) =>
 
 describe('an always-on member', () => {
   it('passes on what was written while the others were closed', async () => {
-    const dirs = { kaan: tmp('lonca-k-kaan-'), arda: tmp('lonca-k-arda-'), keeper: tmp('lonca-k-keeper-') };
+    const dirs = { kaan: tmp('rumpus-k-kaan-'), arda: tmp('rumpus-k-arda-'), keeper: tmp('rumpus-k-keeper-') };
     let kaan = app(dirs.kaan);
     let arda = app(dirs.arda);
     const keeper = app(dirs.keeper);
@@ -164,7 +164,7 @@ describe('a team nobody opened for more than a month', () => {
   afterEach(() => vi.useRealTimers());
 
   it("renews the members' certificates that ran out, and they sync once more", async () => {
-    const dirs = { kaan: tmp('lonca-r-kaan-'), arda: tmp('lonca-r-arda-') };
+    const dirs = { kaan: tmp('rumpus-r-kaan-'), arda: tmp('rumpus-r-arda-') };
     // Fixed ports, as installed apps have (47640): two apps that both restart find each other again.
     const ports = { kaan: await freePort(), arda: await freePort() };
     let kaan = app(dirs.kaan, ports.kaan);

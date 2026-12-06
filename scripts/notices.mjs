@@ -24,7 +24,7 @@ const TOOLS = [
   /^playwright-core$/,
   /^@resvg\//,
 ];
-const isTool = (name) => TOOLS.some((t) => t.test(name)) || name.startsWith('@lonca/');
+const isTool = (name) => TOOLS.some((t) => t.test(name)) || name.startsWith('@rumpus/');
 
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 

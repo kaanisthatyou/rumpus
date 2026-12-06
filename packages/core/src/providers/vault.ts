@@ -13,7 +13,7 @@ import {
   type ProvidersState,
   presetOf,
   providerUrlAllowed,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { newId } from '../ids.js';
 import { complete, type Endpoint, listModels, ProviderError } from './client.js';
 

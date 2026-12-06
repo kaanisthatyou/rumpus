@@ -2,7 +2,7 @@
 // example "@test run the suite" every morning. It is that person's standing request, so it follows the rule that
 // only a person starts work: the message is posted as its owner, on its owner's computer, while the app runs
 // there, and agents treat it like any message that person writes.
-import type { Routine } from '@lonca/protocol';
+import type { Routine } from '@rumpus/protocol';
 import type { WorkspaceStore } from './store.js';
 
 /** How long after its time a routine still runs (the app was closed, or the computer asleep). */

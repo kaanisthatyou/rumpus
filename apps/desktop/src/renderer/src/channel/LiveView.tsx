@@ -1,6 +1,6 @@
 // The whole transcript of one job, as it happens: every tool call with its result, the agent's text, steers.
-import type { TranscriptEntry } from '@lonca/protocol';
-import { Icon, IconButton, softSpring } from '@lonca/ui';
+import type { TranscriptEntry } from '@rumpus/protocol';
+import { Icon, IconButton, softSpring } from '@rumpus/ui';
 import { animate, usePresence, useReducedMotionConfig } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -1,7 +1,7 @@
 // Routines (PLAN.md 5.16): messages posted for a person at set times, as their standing request. The list shows
 // everyone's; a routine is changed and run only by the person who made it, on whose computer it posts.
-import { REPORTS_CHANNEL, type RoutineView } from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton, Switch } from '@lonca/ui';
+import { REPORTS_CHANNEL, type RoutineView } from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton, Switch } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';

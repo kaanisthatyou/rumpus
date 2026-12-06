@@ -1,5 +1,5 @@
-import { BRAND, LIMITS } from '@lonca/protocol';
-import { Avatar, Button, Icon, Mark, slide, TextField } from '@lonca/ui';
+import { BRAND, LIMITS } from '@rumpus/protocol';
+import { Avatar, Button, Icon, Mark, slide, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';

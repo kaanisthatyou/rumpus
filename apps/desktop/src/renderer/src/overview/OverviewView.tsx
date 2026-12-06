@@ -1,7 +1,7 @@
 // The workspace at a glance: what runs now, who is here with which agents, where the projects stand, what
 // finished lately, today's numbers, and (until it is done or hidden) the steps of setting a workspace up.
-import type { Agent, Job } from '@lonca/protocol';
-import { Avatar, Bub, Button, Chip, Icon, IconButton, type IconName, LiveDot, Track } from '@lonca/ui';
+import type { Agent, Job } from '@rumpus/protocol';
+import { Avatar, Bub, Button, Chip, Icon, IconButton, type IconName, LiveDot, Track } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,7 @@ import { core } from '../rpc';
 import { useApp } from '../store';
 import { Dashboard } from './Dashboard';
 
-const HIDDEN = 'lonca.setup.hidden';
+const HIDDEN = 'rumpus.setup.hidden';
 const rise = { hidden: { opacity: 0, y: 8 }, shown: { opacity: 1, y: 0 } };
 
 function useNow(active: boolean): number {

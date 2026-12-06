@@ -1,5 +1,5 @@
 // The goals of the workspace: open ones first, each with its channel and progress.
-import { Button, Icon } from '@lonca/ui';
+import { Button, Icon } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../store';

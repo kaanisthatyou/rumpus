@@ -16,8 +16,8 @@ import type {
   LlmResult,
   Message,
   RecordItem,
-} from '@lonca/protocol';
-import { BRAND } from '@lonca/protocol';
+} from '@rumpus/protocol';
+import { BRAND } from '@rumpus/protocol';
 import { newId } from './ids.js';
 import { mentions } from './jobs.js';
 import { type Llm, LlmError } from './llm.js';

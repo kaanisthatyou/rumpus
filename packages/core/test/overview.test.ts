@@ -1,7 +1,14 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type Channel, type Frame, handleOf, type Overview, type Response, type WorkspaceState } from '@lonca/protocol';
+import {
+  type Channel,
+  type Frame,
+  handleOf,
+  type Overview,
+  type Response,
+  type WorkspaceState,
+} from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -9,7 +16,7 @@ import { Core } from '../src/server.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { emit: (e: DriverEvent) => void }[] = [];
   const open: OpenSession = (_opts, emit) => {
@@ -18,7 +25,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-overview-'),
+    appDir: tmp('rumpus-overview-'),
     language: 'tr',
     env: { PATH: bin },
     platform: 'linux',
@@ -79,7 +86,7 @@ describe('unread messages and the overview', () => {
       kind: 'claude-code',
       name: 'Claude',
       handle: 'claude',
-      folder: tmp('lonca-a-'),
+      folder: tmp('rumpus-a-'),
       mode: 'read',
     });
     const state = () => call<WorkspaceState>('workspace.get');

@@ -4,7 +4,7 @@
 // shows a notification of it (Kaan, 2026-11-23: a reminder every few minutes was a thousand messages). Off unless the
 // agent's setting turns it on. The lines are put together from pieces here (no model call, no tokens), in the
 // person's language.
-import type { Agent, Message } from '@lonca/protocol';
+import type { Agent, Message } from '@rumpus/protocol';
 import { inQuietHours } from './advisors.js';
 import { newId } from './ids.js';
 

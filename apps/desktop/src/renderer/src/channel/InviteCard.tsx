@@ -1,8 +1,8 @@
 // An invite written in a message, shown as a card: the workspace it is for (its icon, its name, a line about it,
 // how many members it has and how many are there now) and one button. The inviter's app is asked about the
 // invite when the card first shows; nothing is used up by looking.
-import type { InviteCheck } from '@lonca/protocol';
-import { Button, Icon, Spinner } from '@lonca/ui';
+import type { InviteCheck } from '@rumpus/protocol';
+import { Button, Icon, Spinner } from '@rumpus/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { core } from '../rpc';

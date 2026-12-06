@@ -46,9 +46,9 @@ import type {
   WorkspaceSlot,
   WorkspaceState,
   WorkspaceSummary,
-} from '@lonca/protocol';
-import { BRAND, ERROR_CODES, handleOf, reportCode, reportTitle } from '@lonca/protocol';
-import type { IconName } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { BRAND, ERROR_CODES, handleOf, reportCode, reportTitle } from '@rumpus/protocol';
+import type { IconName } from '@rumpus/ui';
 import { create } from 'zustand';
 import type { AppInfo, UpdateState } from '../../shared/bridge';
 import { agentLabel, concernsMe, runsHere, senderOf } from './agents/owner';
@@ -372,14 +372,14 @@ const codeOf = (err: unknown): string => {
 const lastChannel = {
   get(ws = 'personal'): string | undefined {
     try {
-      return localStorage.getItem(ws === 'personal' ? 'lonca.lastChannel' : `lonca.lastChannel.${ws}`) ?? undefined;
+      return localStorage.getItem(ws === 'personal' ? 'rumpus.lastChannel' : `rumpus.lastChannel.${ws}`) ?? undefined;
     } catch {
       return undefined;
     }
   },
   set(id: string, ws = 'personal'): void {
     try {
-      localStorage.setItem(ws === 'personal' ? 'lonca.lastChannel' : `lonca.lastChannel.${ws}`, id);
+      localStorage.setItem(ws === 'personal' ? 'rumpus.lastChannel' : `rumpus.lastChannel.${ws}`, id);
     } catch {
       // nothing to remember then
     }
@@ -424,7 +424,7 @@ export const useApp = create<AppState>((set, get) => {
   /** An OS notification, unless they are turned off in Settings; silent when the app plays its own sound. */
   function notify(title: string, body: string): void {
     if (get().settings?.notifications === false) return;
-    void window.lonca.shell.notify(title, body, get().settings?.sounds !== false);
+    void window.rumpus.shell.notify(title, body, get().settings?.sounds !== false);
   }
 
   /**
@@ -519,7 +519,7 @@ export const useApp = create<AppState>((set, get) => {
           ? 'light'
           : 'dark';
       const decisions = last.decisions?.length ?? 0;
-      void window.lonca.toast.show({
+      void window.rumpus.toast.show({
         id: last.id,
         title: reportTitle(last, asked) || i18n.t('reports.untitled'),
         by:
@@ -584,7 +584,7 @@ export const useApp = create<AppState>((set, get) => {
     async init() {
       // The window comes back from the tray: what arrived in the channel on screen meanwhile is read now, under the
       // line that marks it new.
-      window.lonca.shell.onShown((shown) => {
+      window.rumpus.shell.onShown((shown) => {
         windowShown = shown;
         if (!shown) return;
         const { view, channelId, unread } = get();
@@ -598,8 +598,8 @@ export const useApp = create<AppState>((set, get) => {
       });
       // An invite link the app was opened with (or handed by a second copy of it): the join dialog, filled in.
       const join = (link: string | null) => link && set({ newWorkspaceOpen: true, joinCode: link, error: undefined });
-      window.lonca.links.onJoin(join);
-      void window.lonca.links.pending().then(join);
+      window.rumpus.links.onJoin(join);
+      void window.rumpus.links.pending().then(join);
       core.on('settings.changed', (settings) => {
         // While this window's own changes are on their way, their last answer is what the settings are.
         if (patchesInFlight > 0) return;
@@ -694,7 +694,7 @@ export const useApp = create<AppState>((set, get) => {
       core.on('blob.added', ({ blob }) => void get().loadFace(blob));
       core.on('reports.images', () => set((s) => ({ imagesEpoch: s.imagesEpoch + 1 })));
       // The toast over the screen was clicked: the report, on its page.
-      window.lonca.toast.onOpen((id) => {
+      window.rumpus.toast.onOpen((id) => {
         get().setView('reports');
         get().openReport(id);
       });
@@ -833,24 +833,24 @@ export const useApp = create<AppState>((set, get) => {
         const name = get().workspace?.advisors.find((a) => a.id === advisorId)?.name ?? '';
         get().flash(`${name}: ${i18n.t(`errors.${code}`, i18n.t('errors.internal'))}`);
       });
-      window.lonca.updates.onChange((update) => set({ update }));
+      window.rumpus.updates.onChange((update) => set({ update }));
       core.on('workspaces.changed', (workspaces) => set({ workspaces }));
       void core.call('workspaces.list').then((workspaces) => set({ workspaces }));
       void get().loadFriends();
-      window.lonca.providers.onChange((providers) => set({ providers }));
-      void window.lonca.providers.state().then((providers) => set({ providers }));
+      window.rumpus.providers.onChange((providers) => set({ providers }));
+      void window.rumpus.providers.state().then((providers) => set({ providers }));
 
       const [settings, app, update] = await Promise.all([
         core.call('settings.get'),
-        window.lonca.shell.appInfo(),
-        window.lonca.updates.state(),
+        window.rumpus.shell.appInfo(),
+        window.rumpus.updates.state(),
       ]);
       await i18n.changeLanguage(settings.language);
       // The start page: the overview, or (the default) the channel that was open last.
       set({ settings, app, update, ...(settings.startView === 'home' ? { view: 'home' as const } : {}) });
       // The quick-entry key lives in settings; the main process registers it for the whole system.
       const quickKey = settings.shortcuts.quickEntry;
-      if (quickKey) void window.lonca.quick.setKey(quickKey);
+      if (quickKey) void window.rumpus.quick.setKey(quickKey);
       // Running without a window: the main process hears it now and whenever these settings or the language change.
       let sentBackground = '';
       const sendBackground = (s: Settings | undefined) => {
@@ -868,7 +868,7 @@ export const useApp = create<AppState>((set, get) => {
         const key = JSON.stringify(background);
         if (key === sentBackground) return;
         sentBackground = key;
-        void window.lonca.shell.setBackground(background);
+        void window.rumpus.shell.setBackground(background);
       };
       sendBackground(settings);
       useApp.subscribe((s, prev) => {
@@ -1609,16 +1609,16 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async saveProvider(input) {
-      return attempt(() => window.lonca.providers.save(input));
+      return attempt(() => window.rumpus.providers.save(input));
     },
     async removeProvider(id) {
-      await attempt(() => window.lonca.providers.remove(id));
+      await attempt(() => window.rumpus.providers.remove(id));
     },
     async removeProviderKey(id, keyId) {
-      await attempt(() => window.lonca.providers.removeKey(id, keyId));
+      await attempt(() => window.rumpus.providers.removeKey(id, keyId));
     },
     async fetchModels(id) {
-      const info = await attempt(() => window.lonca.providers.models(id));
+      const info = await attempt(() => window.rumpus.providers.models(id));
       if (info) get().flash(i18n.t('providers.fetched', { count: info.models.length }));
     },
 

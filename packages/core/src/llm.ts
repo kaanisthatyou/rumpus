@@ -1,5 +1,5 @@
 // The core's view of model providers. In the app the main process answers (it holds the keys); tests pass a fake.
-import type { LlmRequest, LlmResult, ProvidersState } from '@lonca/protocol';
+import type { LlmRequest, LlmResult, ProvidersState } from '@rumpus/protocol';
 
 export interface Llm {
   state(): ProvidersState;

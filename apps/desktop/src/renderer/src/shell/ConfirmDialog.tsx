@@ -1,6 +1,6 @@
 // The question before something that cannot be undone: what goes, and one button that does it. Esc, the overlay
 // and "Cancel" leave everything as it was.
-import { Button, Icon, IconButton } from '@lonca/ui';
+import { Button, Icon, IconButton } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

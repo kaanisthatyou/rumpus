@@ -1,8 +1,8 @@
 // What a job changed in its agent's folder (PLAN.md 5.3): the files with their counts of lines, each one's diff, and
 // taking a file or the whole job back. The diff and the undo happen on the computer that ran the job, so another
 // member's job shows the list only.
-import type { Job, JobFileChange } from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton } from '@lonca/ui';
+import type { Job, JobFileChange } from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

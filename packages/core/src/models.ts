@@ -4,7 +4,7 @@
 // Rumpus only starts the CLI, asks, and stops it; nothing is sent to a model.
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import type { CliKind, CliModel, CliModels } from '@lonca/protocol';
+import type { CliKind, CliModel, CliModels } from '@rumpus/protocol';
 import { LineReader } from './drivers/types.js';
 import { killTree, type Launch } from './proc.js';
 

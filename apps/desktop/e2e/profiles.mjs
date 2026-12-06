@@ -23,7 +23,7 @@ mkdirSync(shots, { recursive: true });
 const picture = join(appDir, 'build', 'icon.png');
 
 function home(name) {
-  const dir = mkdtempSync(join(tmpdir(), `lonca-e2e-prof-${name}-`));
+  const dir = mkdtempSync(join(tmpdir(), `rumpus-e2e-prof-${name}-`));
   writeFileSync(
     join(dir, 'settings.json'),
     JSON.stringify({
@@ -46,7 +46,7 @@ async function launch(name) {
   const app = await electron.launch({
     executablePath: packaged ?? electronPath,
     args: packaged ? [] : [appDir],
-    env: { ...process.env, LONCA_HOME: dir, LONCA_LANG: 'tr', LONCA_PEER_HOST: '127.0.0.1', LONCA_PEER_PORT: '0' },
+    env: { ...process.env, RUMPUS_HOME: dir, RUMPUS_LANG: 'tr', RUMPUS_PEER_HOST: '127.0.0.1', RUMPUS_PEER_PORT: '0' },
   });
   const page = await app.firstWindow();
   const errors = [];

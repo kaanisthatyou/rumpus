@@ -1,6 +1,6 @@
 // The one interface every CLI agent is driven through. Drivers turn a CLI's own output into these events.
 import { relative } from 'node:path';
-import type { AgentMode, Quota, Usage } from '@lonca/protocol';
+import type { AgentMode, Quota, Usage } from '@rumpus/protocol';
 import type { Launch } from '../proc.js';
 
 export type DriverEvent =

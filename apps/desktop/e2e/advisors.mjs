@@ -19,7 +19,7 @@ const L = locale('tr');
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-adv-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-adv-'));
 writeFileSync(
   join(home, 'settings.json'),
   JSON.stringify({
@@ -46,7 +46,7 @@ const provider = await startFakeProvider((body) => {
   return `Login akışında hata durumu yok.${quote ? ` README: ${quote}` : ''}\n/todo Login hatalarını göster`;
 });
 // The critic's project folder (read through its tools).
-const project = mkdtempSync(join(tmpdir(), 'lonca-e2e-adv-project-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-e2e-adv-project-'));
 writeFileSync(join(project, 'README.md'), '# Kumbara projesi\n\nBütçe uygulaması.\n');
 
 let n = 0;
@@ -65,7 +65,7 @@ async function launch() {
   const app = await electron.launch({
     executablePath: packaged ?? electronPath,
     args: packaged ? [] : [appDir],
-    env: { ...process.env, LONCA_HOME: home, LONCA_LANG: 'tr' },
+    env: { ...process.env, RUMPUS_HOME: home, RUMPUS_LANG: 'tr' },
   });
   current = app;
   const page = await app.firstWindow();

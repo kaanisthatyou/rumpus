@@ -17,7 +17,7 @@ const electronPath = createRequire(import.meta.url)('electron');
 const L = locale('tr');
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-phone-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-phone-'));
 writeFileSync(
   join(home, 'settings.json'),
   JSON.stringify({
@@ -36,7 +36,7 @@ const packaged = process.env.E2E_EXE ? join(appDir, process.env.E2E_EXE) : undef
 const app = await electron.launch({
   executablePath: packaged ?? electronPath,
   args: packaged ? [] : [appDir],
-  env: { ...process.env, LONCA_HOME: home, LONCA_LANG: 'tr', LONCA_PHONE_PORT: '0' },
+  env: { ...process.env, RUMPUS_HOME: home, RUMPUS_LANG: 'tr', RUMPUS_PHONE_PORT: '0' },
 });
 const errors = [];
 const desk = await app.firstWindow();
@@ -168,7 +168,7 @@ try {
       (
         await fetch('/api/frame', {
           method: 'POST',
-          headers: { 'x-lonca': '1' },
+          headers: { 'x-rumpus': '1' },
           body: '{"id":1,"method":"settings.get"}',
         })
       ).status,

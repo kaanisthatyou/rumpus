@@ -1,5 +1,5 @@
 // Pieces shared by the launcher and the settings dialog.
-import { ACCENTS, type CliInfo, type CliKind, LANGUAGES } from '@lonca/protocol';
+import { ACCENTS, type CliInfo, type CliKind, LANGUAGES } from '@rumpus/protocol';
 import {
   ACCENT_SWATCHES,
   Avatar,
@@ -12,7 +12,7 @@ import {
   Segmented,
   stagger,
   Track,
-} from '@lonca/ui';
+} from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -166,7 +166,7 @@ export function DataFolder() {
   const patch = useApp((s) => s.patch);
   if (!system || !settings) return null;
   const pick = async () => {
-    const dir = await window.lonca.shell.pickFolder();
+    const dir = await window.rumpus.shell.pickFolder();
     if (dir) await patch({ dataDir: dir });
   };
   return (
@@ -200,7 +200,7 @@ function CopyLine({ text }: { text: string }) {
         size="sm"
         icon={copied ? 'check' : 'copy'}
         onClick={() => {
-          void window.lonca.shell.copy(text);
+          void window.rumpus.shell.copy(text);
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
@@ -250,7 +250,7 @@ function AgentRow({ agent }: { agent: CliInfo }) {
           size="sm"
           icon="external"
           label={t('common.docs')}
-          onClick={() => void window.lonca.shell.openExternal(agent.install.docs)}
+          onClick={() => void window.rumpus.shell.openExternal(agent.install.docs)}
         />
       </div>
       {agent.state === 'missing' && command && <CopyLine text={command} />}
@@ -349,7 +349,7 @@ function Accounts() {
             title={folder || undefined}
             onClick={async () => {
               if (folder) return setFolder('');
-              const dir = await window.lonca.shell.pickFolder();
+              const dir = await window.rumpus.shell.pickFolder();
               if (dir) setFolder(dir);
             }}
           >
@@ -469,7 +469,7 @@ export function TailscaleRow() {
           <Button
             size="sm"
             icon="download"
-            onClick={() => void window.lonca.shell.openExternal('https://tailscale.com/download')}
+            onClick={() => void window.rumpus.shell.openExternal('https://tailscale.com/download')}
           >
             {t('tailscale.download')}
           </Button>
@@ -479,7 +479,7 @@ export function TailscaleRow() {
               variant="quiet"
               icon={copied ? 'check' : 'copy'}
               onClick={async () => {
-                await window.lonca.shell.copy('winget install tailscale.tailscale');
+                await window.rumpus.shell.copy('winget install tailscale.tailscale');
                 setCopied(true);
               }}
             >

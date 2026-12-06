@@ -6,8 +6,8 @@ purpose; never change roblox-factory for it.
 
 - Reply to the user in **Turkish**. Everything in the repo is **English**. The UI has both languages
   (`apps/desktop/src/renderer/src/locales/tr.json` and `en.json`, always both).
-- The product's name is **Rumpus** (`packages/protocol/src/brand.ts`, and `{{app}}` in the locale files); `lonca` is
-  the code name and stays in package names (`@lonca/*`), environment variables (`LONCA_*`), `window.lonca`, wire
+- The product's name is **Rumpus** (`packages/protocol/src/brand.ts`, and `{{app}}` in the locale files); the slug
+  `rumpus` is written out in package names (`@rumpus/*`), environment variables (`RUMPUS_*`), `window.rumpus`, wire
   headers and file names. Never write the product's name into UI strings or prompts by hand.
 - **Read `PLAN.md` first**: decisions, principles, phases, and what the current phase contains. Research behind it
   is in `docs/research/`.
@@ -24,7 +24,7 @@ purpose; never change roblox-factory for it.
 | Design system "Grafit & tek vurgu": tokens, base CSS, components, line icons, motion presets | `packages/ui` |
 | Electron main process: window, security, updater, IPC for what only main can do | `apps/desktop/src/main` |
 | The core as an Electron utility process (one MessagePort per window) | `apps/desktop/src/core` |
-| Preload bridge (`window.lonca`) | `apps/desktop/src/preload`, types in `src/shared/bridge.ts` |
+| Preload bridge (`window.rumpus`) | `apps/desktop/src/preload`, types in `src/shared/bridge.ts` |
 | The keeper: the core without a window, an always-on member for a server (`rumpus-keeper`) | `apps/keeper` |
 | The UI: launcher, shell, settings, store, RPC client | `apps/desktop/src/renderer` |
 | Real-app tests (launcher, shell, settings, restart; update from a local feed) | `apps/desktop/e2e` |
@@ -43,29 +43,29 @@ purpose; never change roblox-factory for it.
   (`<button>`, `<input type="radio">` in a `<label>`) over ARIA roles on divs.
 - Motion explains state changes, stays short, and respects `prefers-reduced-motion` and the Motion setting.
 - Renderer: sandboxed, context-isolated; it talks to the core over the MessagePort and to main only through
-  `window.lonca`. Main checks that IPC comes from the app's own page. Keep it that way.
+  `window.rumpus`. Main checks that IPC comes from the app's own page. Keep it that way.
 - Supply chain: pnpm installs only versions older than 7 days (`minimumReleaseAge`) and pins them exactly. Install
   scripts run only for packages in `allowBuilds` (`pnpm-workspace.yaml`).
 
 ## After a change
 
 1. `pnpm check` (Biome, TypeScript, Vitest, copy rules).
-2. `pnpm e2e`: the real app with a temporary `LONCA_HOME`: `e2e/smoke.mjs` (launcher, shell, settings, restart)
+2. `pnpm e2e`: the real app with a temporary `RUMPUS_HOME`: `e2e/smoke.mjs` (launcher, shell, settings, restart)
    and `e2e/channel.mjs` (agents, jobs, live view, steer and stop, a background command that wakes the agent, board, palette, projects, a job's changes and undo, a race, restart) against
    `e2e/fake-claude.mjs`, a stand-in for Claude Code that costs no quota; `e2e/specialists.mjs` (a specialist from a template, its lesson and RESULT, the overview, unread marks, a
    routine); `e2e/reports.mjs` (the board's Reports page, a routine's report cards with images, the toast, a pin, answering a report and its decisions, the dashboard);
    `e2e/nudges.mjs` (an agent's reminders of a waiting approval, typing first, the button that stops them, the setting, with
-   `LONCA_NUDGE_SCALE` shortening the minutes); `e2e/advisors.mjs` (providers, advisors)
+   `RUMPUS_NUDGE_SCALE` shortening the minutes); `e2e/advisors.mjs` (providers, advisors)
    against `e2e/fake-provider.mjs`, a stand-in OpenAI-compatible server; `e2e/team.mjs` (two apps, invite, join,
    sync) and `e2e/profiles.mjs` (two apps: a profile with a picture, a workspace's look and roles, friends, the
-   invite card) with `LONCA_PEER_HOST=127.0.0.1` instead of Tailscale; `e2e/phone.mjs` (pairing a narrow window as a
-   phone) with `LONCA_PHONE_PORT=0` instead of `tailscale serve`; `e2e/layout.mjs` (an agent without a folder,
+   invite card) with `RUMPUS_PEER_HOST=127.0.0.1` instead of Tailscale; `e2e/phone.mjs` (pairing a narrow window as a
+   phone) with `RUMPUS_PHONE_PORT=0` instead of `tailscale serve`; `e2e/layout.mjs` (an agent without a folder,
    character presets, the look settings, the crew strip and the hidden channel list in a 960 px window) with
-   `LONCA_DESKTOP_DIR=<folder>` instead of the real desktop. For a layout change also run `node e2e/tour.mjs`
+   `RUMPUS_DESKTOP_DIR=<folder>` instead of the real desktop. For a layout change also run `node e2e/tour.mjs`
    (after a build; not part of `pnpm e2e`): it walks every page at 960, 1280 and 1440 px and only takes
    screenshots (`test-results/tour-<width>-<page>.png`). Look at the screenshots in
    `apps/desktop/test-results/` before saying a UI change works. Spend real CLI quota only for a short probe: `e2e/real-specialist.mjs` (one Haiku job) for changes to specialists;
-   `e2e/real-claude.mjs` (two Haiku turns) for driver changes, `LONCA_REAL_CODEX=<folder> vitest run
+   `e2e/real-claude.mjs` (two Haiku turns) for driver changes, `RUMPUS_REAL_CODEX=<folder> vitest run
    packages/core/test/real-cli.test.ts` for Codex (no login needed, no tokens).
 3. Packaging changes: `pnpm dist`, then `E2E_EXE=release/win-unpacked/Rumpus.exe node e2e/smoke.mjs` in
    `apps/desktop`. Updater changes: `e2e/update.mjs` (see its header).

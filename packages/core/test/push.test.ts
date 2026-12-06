@@ -42,7 +42,7 @@ describe('web push', () => {
   });
 
   it('sends with a VAPID token the push service can check, and reports gone subscriptions', async () => {
-    const vapid = new Vapid(join(mkdtempSync(join(tmpdir(), 'lonca-vapid-')), 'vapid.json'));
+    const vapid = new Vapid(join(mkdtempSync(join(tmpdir(), 'rumpus-vapid-')), 'vapid.json'));
     const b = browser();
     const got: { auth?: string; body: Buffer; encoding?: string }[] = [];
     const server = createServer(async (req, res) => {

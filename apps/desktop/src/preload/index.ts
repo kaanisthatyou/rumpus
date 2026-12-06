@@ -1,13 +1,13 @@
-import type { ProvidersState } from '@lonca/protocol';
+import type { ProvidersState } from '@rumpus/protocol';
 import { contextBridge, ipcRenderer } from 'electron';
-import type { LoncaBridge, ReportToast, UpdateState } from '../shared/bridge.js';
+import type { ReportToast, RumpusBridge, UpdateState } from '../shared/bridge.js';
 
 // The core's port arrives here; it is handed to the page, which talks to the core directly.
-ipcRenderer.on('lonca:port', (event) => {
-  window.postMessage({ lonca: 'port' }, window.location.origin === 'null' ? '*' : window.location.origin, event.ports);
+ipcRenderer.on('rumpus:port', (event) => {
+  window.postMessage({ rumpus: 'port' }, window.location.origin === 'null' ? '*' : window.location.origin, event.ports);
 });
 
-const bridge: LoncaBridge = {
+const bridge: RumpusBridge = {
   shell: {
     pickFolder: () => ipcRenderer.invoke('shell:pickFolder'),
     openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
@@ -87,4 +87,4 @@ const bridge: LoncaBridge = {
   },
 };
 
-contextBridge.exposeInMainWorld('lonca', bridge);
+contextBridge.exposeInMainWorld('rumpus', bridge);

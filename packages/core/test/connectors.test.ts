@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Channel, ConnectorsState, Frame, Job, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, ConnectorsState, Frame, Job, Response, WorkspaceState } from '@rumpus/protocol';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Connectors, exposedName, noSealer, type Sealer } from '../src/connectors.js';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
@@ -49,7 +49,7 @@ describe('the MCP client', () => {
 
   it('keeps other tools’ secrets and Rumpus’s own variables from a connector’s program', () => {
     const env = connectorEnv(
-      { PATH: '/bin', GITHUB_TOKEN: 'x', OPENAI_API_KEY: 'y', LONCA_APP_DIR: 'z', HOME: '/h', MY_PASSWORD: 'p' },
+      { PATH: '/bin', GITHUB_TOKEN: 'x', OPENAI_API_KEY: 'y', RUMPUS_APP_DIR: 'z', HOME: '/h', MY_PASSWORD: 'p' },
       { FAKE_TOKEN: 'own' },
     );
     expect(env).toEqual({ PATH: '/bin', HOME: '/h', FAKE_TOKEN: 'own' });
@@ -57,8 +57,8 @@ describe('the MCP client', () => {
 
   it('fails clearly when the program cannot start or ends', async () => {
     await expect(
-      McpClient.connect({ kind: 'local', command: 'lonca-no-such-program', args: [], env: process.env }, 5000),
-    ).rejects.toThrow(/lonca-no-such-program|exited|ENOENT/);
+      McpClient.connect({ kind: 'local', command: 'rumpus-no-such-program', args: [], env: process.env }, 5000),
+    ).rejects.toThrow(/rumpus-no-such-program|exited|ENOENT/);
     await expect(
       McpClient.connect(
         {
@@ -140,7 +140,7 @@ describe('the MCP client', () => {
 // ---------------------------------------------------------------- through the core and the gateway
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void; disposed: boolean }[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -157,7 +157,7 @@ function setup() {
     };
     return session;
   };
-  const appDir = tmp('lonca-conn-');
+  const appDir = tmp('rumpus-conn-');
   const core = new Core({
     appDir,
     language: 'en',
@@ -228,7 +228,7 @@ describe('connectors through the gateway', () => {
       kind: 'claude-code',
       name: 'Ana',
       handle: 'ana',
-      folder: tmp('lonca-a-'),
+      folder: tmp('rumpus-a-'),
       mode: 'edit',
     });
     const saved = await call<ConnectorsState>('connectors.save', {
@@ -310,7 +310,7 @@ describe('connectors through the gateway', () => {
       kind: 'claude-code',
       name: 'Diğer',
       handle: 'diger',
-      folder: tmp('lonca-b-'),
+      folder: tmp('rumpus-b-'),
       mode: 'read',
     });
     await call('messages.send', { channelId: genel, text: '@diger merhaba' });
@@ -366,7 +366,7 @@ describe('the registry search', () => {
       asked.push(url);
       return new Response(JSON.stringify(answer), { headers: { 'content-type': 'application/json' } });
     }) as typeof fetch;
-    const connectors = new Connectors(join(tmp('lonca-reg-'), 'c.json'), noSealer, { fetch: fake });
+    const connectors = new Connectors(join(tmp('rumpus-reg-'), 'c.json'), noSealer, { fetch: fake });
     const found = await connectors.search('example', 'c1');
     expect(found).toEqual({
       servers: [{ name: 'io.example/a', description: 'A', remotes: [], packages: [] }],
@@ -375,7 +375,7 @@ describe('the registry search', () => {
     expect(asked[0]).toBe(
       'https://registry.modelcontextprotocol.io/v0.1/servers?version=latest&limit=30&search=example&cursor=c1',
     );
-    const down = new Connectors(join(tmp('lonca-reg-'), 'c.json'), noSealer, {
+    const down = new Connectors(join(tmp('rumpus-reg-'), 'c.json'), noSealer, {
       fetch: (async () => new Response('busy', { status: 503 })) as typeof fetch,
     });
     await expect(down.search('x')).rejects.toThrow('registry_unreachable');

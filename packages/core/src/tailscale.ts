@@ -1,4 +1,4 @@
-import type { TailscaleInfo } from '@lonca/protocol';
+import type { TailscaleInfo } from '@rumpus/protocol';
 import { run as defaultRun, type Runner, type RunResult, which } from './proc.js';
 
 const WINDOWS_DIRS = ['C:\\Program Files\\Tailscale'];

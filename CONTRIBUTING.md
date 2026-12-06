@@ -16,7 +16,7 @@ pnpm check        Biome, TypeScript, unit tests, UI copy rules
 pnpm e2e          build, then drive the real app against stand-ins (no CLI quota, no network)
 ```
 
-`LONCA_HOME=<folder>` gives a run its own data folder, so a development copy never touches an installed one.
+`RUMPUS_HOME=<folder>` gives a run its own data folder, so a development copy never touches an installed one.
 
 ## Before a pull request
 

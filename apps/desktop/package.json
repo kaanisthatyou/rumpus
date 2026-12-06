@@ -1,5 +1,5 @@
 {
-  "name": "@lonca/desktop",
+  "name": "@rumpus/desktop",
   "productName": "Rumpus",
   "private": true,
   "version": "0.9.10",
@@ -18,9 +18,9 @@
     "e2e": "electron-vite build && node e2e/smoke.mjs && node e2e/channel.mjs && node e2e/specialists.mjs && node e2e/reports.mjs && node e2e/nudges.mjs && node e2e/advisors.mjs && node e2e/team.mjs && node e2e/profiles.mjs && node e2e/phone.mjs && node e2e/layout.mjs && node e2e/groups.mjs"
   },
   "dependencies": {
-    "@lonca/core": "workspace:*",
-    "@lonca/protocol": "workspace:*",
-    "@lonca/ui": "workspace:*",
+    "@rumpus/core": "workspace:*",
+    "@rumpus/protocol": "workspace:*",
+    "@rumpus/ui": "workspace:*",
     "electron-updater": "6.8.9"
   },
   "devDependencies": {

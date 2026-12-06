@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, CliAccount, Frame, Job, Quota, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, CliAccount, Frame, Job, Quota, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it, vi } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -10,7 +10,7 @@ const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 describe('several logins per CLI', () => {
   it('keeps extra accounts in their own config folders, signs in and runs agents on them', async () => {
-    const bin = tmp('lonca-bin-');
+    const bin = tmp('rumpus-bin-');
     writeFileSync(join(bin, 'claude'), '');
     const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void }[] = [];
     const open: OpenSession = (opts, emit) => {
@@ -25,7 +25,7 @@ describe('several logins per CLI', () => {
       return session;
     };
     const consoles: { args: readonly string[]; env?: Record<string, string> }[] = [];
-    const appDir = tmp('lonca-accounts-');
+    const appDir = tmp('rumpus-accounts-');
     const core = new Core({
       appDir,
       language: 'en',
@@ -84,7 +84,7 @@ describe('several logins per CLI', () => {
     await expect(call('clis.login', { kind: 'codex', account: second?.id })).rejects.toThrow();
 
     // An agent on the account: its CLI runs with the folder, and its quota is the account's.
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     await expect(
       call('agents.save', { kind: 'claude-code', name: 'X', handle: 'x', folder, mode: 'read', account: 'nope' }),
     ).rejects.toThrow('invalid_agent');
@@ -115,7 +115,7 @@ describe('several logins per CLI', () => {
 
 describe('two subscriptions for one crew', () => {
   it('uses a config folder the CLI already signed in to, starts every job fresh, goes on in a job written on, and moves to the spare login at the limit', async () => {
-    const bin = tmp('lonca-bin-');
+    const bin = tmp('rumpus-bin-');
     writeFileSync(join(bin, 'claude'), '');
     const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void; sent: string[] }[] = [];
     const open: OpenSession = (opts, emit) => {
@@ -124,7 +124,7 @@ describe('two subscriptions for one crew', () => {
       return { steering: 'live', busy: false, send: (text) => sent.push(text), stop: () => {}, dispose: () => {} };
     };
     const core = new Core({
-      appDir: tmp('lonca-spare-'),
+      appDir: tmp('rumpus-spare-'),
       language: 'en',
       env: { PATH: bin },
       platform: 'linux',
@@ -165,7 +165,7 @@ describe('two subscriptions for one crew', () => {
     };
 
     // A second login's folder, signed in from a shell alias long before (`claude2` → `~/.claude2`).
-    const claude2 = tmp('lonca-claude2-');
+    const claude2 = tmp('rumpus-claude2-');
     const [felix] = await call<CliAccount[]>('accounts.add', { kind: 'claude-code', name: 'Felix', folder: claude2 });
     expect(felix?.folder).toBe(claude2);
     await expect(call('accounts.add', { kind: 'claude-code', name: 'Again', folder: claude2 })).rejects.toThrow(
@@ -179,7 +179,7 @@ describe('two subscriptions for one crew', () => {
     ).rejects.toThrow('folder_missing');
 
     // Nora runs on the default login, with Felix's as her spare, and starts every job fresh.
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     const nora = await call<{ spare?: string; fresh?: boolean }>('agents.save', {
       kind: 'claude-code',
       name: 'Nora',

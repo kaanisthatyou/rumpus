@@ -1,4 +1,4 @@
-import '@lonca/ui/styles.css';
+import '@rumpus/ui/styles.css';
 import './app.css';
 import './channel/channel.css';
 import './board/board.css';

@@ -1,5 +1,5 @@
 // Shortcut combos: `Ctrl+Alt+Shift+Key`, written the same way in settings and matched against key events.
-import { type Settings, SHORTCUTS, type ShortcutAction } from '@lonca/protocol';
+import { type Settings, SHORTCUTS, type ShortcutAction } from '@rumpus/protocol';
 
 const MODIFIERS = new Set(['Control', 'Alt', 'Shift', 'Meta']);
 

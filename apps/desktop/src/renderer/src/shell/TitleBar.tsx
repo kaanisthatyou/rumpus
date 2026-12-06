@@ -1,5 +1,5 @@
-import { BRAND } from '@lonca/protocol';
-import { Button, Icon, Mark } from '@lonca/ui';
+import { BRAND } from '@rumpus/protocol';
+import { Button, Icon, Mark } from '@rumpus/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { comboLabel } from '../keys';
@@ -19,8 +19,8 @@ function useIslandKey(): string | undefined {
     void shortcuts;
     if (onPhone) return;
     let alive = true;
-    void window.lonca.quick.key().then((k) => alive && setKey(k ?? undefined));
-    const off = window.lonca.quick.onKey((k) => setKey(k));
+    void window.rumpus.quick.key().then((k) => alive && setKey(k ?? undefined));
+    const off = window.rumpus.quick.onKey((k) => setKey(k));
     return () => {
       alive = false;
       off();
@@ -45,7 +45,7 @@ export function TitleBar() {
         <span className="titlebar__note l-mono">{t('update.downloading', { percent: update.percent ?? 0 })}</span>
       )}
       {update.status === 'ready' && (
-        <Button size="sm" variant="primary" icon="download" onClick={() => void window.lonca.updates.install()}>
+        <Button size="sm" variant="primary" icon="download" onClick={() => void window.rumpus.updates.install()}>
           {t('update.ready', { version: update.version })} · {t('update.restart')}
         </Button>
       )}
@@ -54,7 +54,7 @@ export function TitleBar() {
           type="button"
           className="titlebar__island"
           title={key ? t('quick.tip', { keys }) : t('quick.noKey')}
-          onClick={() => void window.lonca.quick.open()}
+          onClick={() => void window.rumpus.quick.open()}
         >
           <Icon name="chat" size={13} />
           {key ? t('quick.button', { keys }) : t('quick.title')}

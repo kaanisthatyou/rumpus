@@ -2,7 +2,7 @@
 // inside the folder (symlinks included); git runs with fixed arguments only. Results are capped and marked as data.
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import type { LlmCall, LlmTool } from '@lonca/protocol';
+import type { LlmCall, LlmTool } from '@rumpus/protocol';
 import type { Runner } from './proc.js';
 
 const SKIP = new Set(['.git', 'node_modules', '.venv', 'dist', 'out', 'build', '.next', 'target']);

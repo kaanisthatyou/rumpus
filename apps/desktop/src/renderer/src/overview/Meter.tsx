@@ -1,7 +1,7 @@
 // The efficiency meter (PLAN.md 5.21): like a battery's health, a dial of segments that light up to the share of the
 // last seven days' jobs that were completed, out of those that ended (done, failed or stopped). The number is exact
 // to two decimals, never rounded to a whole one, and its state is said in words beside the color.
-import type { Overview } from '@lonca/protocol';
+import type { Overview } from '@rumpus/protocol';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 

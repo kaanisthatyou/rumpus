@@ -58,7 +58,7 @@ describe('CLI model lists', () => {
   }, 20_000);
 
   it('gives an empty list when the CLI never answers', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lonca-models-'));
+    const dir = mkdtempSync(join(tmpdir(), 'rumpus-models-'));
     const silent = join(dir, 'silent.mjs');
     writeFileSync(silent, 'process.stdin.resume();\n');
     expect(await listModels('codex', { file: process.execPath, args: [silent] }, undefined, 500)).toEqual({

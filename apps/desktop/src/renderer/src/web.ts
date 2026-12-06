@@ -1,9 +1,9 @@
 // The same UI on a paired phone (PLAN.md 5.12): no Electron, so the bridge's main-process functions become their
 // browser versions or nothing, and the core is reached over HTTP on the PC. Everything still runs on the PC.
-import type { LoncaBridge, UpdateState } from '../../shared/bridge';
+import type { RumpusBridge, UpdateState } from '../../shared/bridge';
 import { core } from './rpc';
 
-const KEY = 'lonca.phone';
+const KEY = 'rumpus.phone';
 
 function storedKey(): string | undefined {
   try {
@@ -18,7 +18,7 @@ function storedKey(): string | undefined {
  * this phone has no key (the page then shows how to pair), or `desktop` in the app itself.
  */
 export async function startWeb(): Promise<'desktop' | 'ready' | 'unpaired'> {
-  if (window.lonca) return 'desktop';
+  if (window.rumpus) return 'desktop';
   document.documentElement.dataset.phone = '1';
   const url = new URL(window.location.href);
   let token = storedKey();
@@ -26,7 +26,7 @@ export async function startWeb(): Promise<'desktop' | 'ready' | 'unpaired'> {
   if (pair) {
     const res = await fetch('/api/pair', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-lonca': '1' },
+      headers: { 'content-type': 'application/json', 'x-rumpus': '1' },
       body: JSON.stringify({ code: pair, name: phoneName() }),
     }).catch(() => undefined);
     if (res?.ok) {
@@ -40,10 +40,10 @@ export async function startWeb(): Promise<'desktop' | 'ready' | 'unpaired'> {
     url.searchParams.delete('pair');
     window.history.replaceState(null, '', url.pathname + url.search);
   }
-  window.lonca = webBridge();
+  window.rumpus = webBridge();
   const ok = await fetch('/api/frame', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-lonca': '1', ...(token ? { 'x-lonca-phone': token } : {}) },
+    headers: { 'content-type': 'application/json', 'x-rumpus': '1', ...(token ? { 'x-rumpus-phone': token } : {}) },
     body: JSON.stringify({ id: 0, method: 'settings.get' }),
   })
     .then((r) => r.ok)
@@ -73,8 +73,8 @@ export async function enablePush(): Promise<boolean> {
   const token = storedKey();
   const headers: Record<string, string> = {
     'content-type': 'application/json',
-    'x-lonca': '1',
-    ...(token ? { 'x-lonca-phone': token } : {}),
+    'x-rumpus': '1',
+    ...(token ? { 'x-rumpus-phone': token } : {}),
   };
   const { key } = (await (await fetch('/api/push-key', { headers })).json()) as { key: string };
   const registration = await navigator.serviceWorker.ready;
@@ -99,7 +99,7 @@ function phoneName(): string {
 }
 
 /** What the Electron bridge does, as far as a browser on a phone can. */
-function webBridge(): LoncaBridge {
+function webBridge(): RumpusBridge {
   const disabled: UpdateState = { status: 'disabled' };
   return {
     shell: {

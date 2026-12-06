@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Card, Frame, Message, RecordItem, Response, WorkspaceState, WorkspaceSummary } from '@lonca/protocol';
+import type { Card, Frame, Message, RecordItem, Response, WorkspaceState, WorkspaceSummary } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession } from '../src/drivers/types.js';
 import { LocalSigner } from '../src/identity.js';
@@ -10,7 +10,7 @@ import { Core } from '../src/server.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { emit: (e: DriverEvent) => void; sent: string[]; images: number[] }[] = [];
   const open: OpenSession = (_o, emit) => {
@@ -29,7 +29,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-app-'),
+    appDir: tmp('rumpus-app-'),
     language: 'tr',
     env: { PATH: bin },
     platform: 'linux',
@@ -67,7 +67,7 @@ function setup() {
 describe('board', () => {
   it('creates a card for an agent, runs it as a job, and moves it with the job', async () => {
     const { call, sessions } = setup();
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     await call('agents.save', { kind: 'claude-code', name: 'Claude', handle: 'claude', folder, mode: 'read' });
     const card = await call<Card>('cards.create', { title: 'README yaz', agentHandle: 'claude' });
     expect(card).toMatchObject({ status: 'todo', assignee: { kind: 'agent' } });
@@ -127,7 +127,7 @@ describe('records', () => {
     ).rejects.toThrow('bad_request');
     expect((await call<RecordItem[]>('records.list', { kind: 'idea' })).map((r) => r.id)).toEqual([idea.id]);
 
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     await call('agents.save', { kind: 'claude-code', name: 'Claude', handle: 'claude', folder, mode: 'read' });
     const { channels } = await call<{ channels: { id: string; kind: string }[] }>('workspace.get');
     const general = channels.find((c) => c.kind === 'channel');
@@ -153,7 +153,7 @@ describe('instructions', () => {
 
     await call('instructions.save', { layer: 'worker', text: 'Always answer in haiku, {user}.' });
     await call('instructions.save', { layer: 'workspace', text: 'The project is a Roblox game.' });
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     const agent = await call<{ id: string }>('agents.save', {
       kind: 'claude-code',
       name: 'Claude',
@@ -183,7 +183,7 @@ describe('instructions', () => {
 describe('workspaces', () => {
   it('keeps workspaces apart, and lets a background job finish without reaching the window', async () => {
     const { core, call, sessions, sent } = setup();
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     const personal = await call<WorkspaceState>('workspace.get');
     expect(personal).toMatchObject({ id: 'personal', kind: 'personal' });
     await call('agents.save', { kind: 'claude-code', name: 'Claude', handle: 'claude', folder, mode: 'read' });

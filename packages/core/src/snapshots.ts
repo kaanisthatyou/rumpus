@@ -15,7 +15,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import { BRAND, CoreError, type JobChanges, type JobFileChange } from '@lonca/protocol';
+import { BRAND, CoreError, type JobChanges, type JobFileChange } from '@rumpus/protocol';
 import type { Runner } from './proc.js';
 
 /** What is kept on this computer about a job's snapshots; the trees themselves are in the repository. */

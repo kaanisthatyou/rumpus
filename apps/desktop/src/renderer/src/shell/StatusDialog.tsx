@@ -1,7 +1,7 @@
 // `/durum` (PLAN.md 5.5): every computer's CLIs, extra logins and quota, this one first. Other members' computers
 // answer over the team link; their answers arrive one by one.
-import type { DeviceStatus } from '@lonca/protocol';
-import { Avatar, Chip, IconButton } from '@lonca/ui';
+import type { DeviceStatus } from '@rumpus/protocol';
+import { Avatar, Chip, IconButton } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';

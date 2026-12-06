@@ -9,7 +9,7 @@ import {
   MCP_NAME,
   type Message,
   traitsPrompt,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 
 const LANGUAGE_NAMES: Record<Language, string> = { tr: 'Turkish', en: 'English' };
 

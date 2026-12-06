@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { Card, Channel, Message } from '@lonca/protocol';
+import type { Card, Channel, Message } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { canonical, eventPayload, LocalSigner, type SignedEvent, verifySignature } from '../src/identity.js';
 import { Clock } from '../src/ids.js';
@@ -10,7 +10,7 @@ import { WorkspaceStore } from '../src/store.js';
 import { Sync } from '../src/sync.js';
 
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
-const storeOf = (device: string) => new WorkspaceStore(join(tmp('lonca-sync-'), 'lonca.db'), device);
+const storeOf = (device: string) => new WorkspaceStore(join(tmp('rumpus-sync-'), 'rumpus.db'), device);
 
 async function signAll(store: WorkspaceStore, signer: LocalSigner): Promise<void> {
   for (const e of store.unsigned()) store.setSignature(e.id, await signer.sign(eventPayload(e, 'ws1')));
@@ -132,8 +132,8 @@ describe('signed log', () => {
   });
 
   it('gives events from before Phase 3 their counts and entities', () => {
-    const dir = tmp('lonca-old-');
-    const file = join(dir, 'lonca.db');
+    const dir = tmp('rumpus-old-');
+    const file = join(dir, 'rumpus.db');
     const db = new DatabaseSync(file);
     db.exec(
       'CREATE TABLE events (seq INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, at TEXT NOT NULL, author TEXT NOT NULL, type TEXT NOT NULL, data TEXT NOT NULL)',

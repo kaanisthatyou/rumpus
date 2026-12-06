@@ -1,6 +1,6 @@
 // Settings → Instructions: the editable layers of what agents are told (PLAN.md 5.14).
-import type { InstructionLayers } from '@lonca/protocol';
-import { Button, Chip } from '@lonca/ui';
+import type { InstructionLayers } from '@rumpus/protocol';
+import { Button, Chip } from '@rumpus/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { core } from '../rpc';

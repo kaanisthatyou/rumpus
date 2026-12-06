@@ -1,5 +1,5 @@
 {
-  "name": "@lonca/keeper",
+  "name": "@rumpus/keeper",
   "private": true,
   "version": "0.1.0",
   "description": "An always-on member for team workspaces: the core without a window, for a machine that stays up",
@@ -13,8 +13,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@lonca/core": "workspace:*",
-    "@lonca/protocol": "workspace:*"
+    "@rumpus/core": "workspace:*",
+    "@rumpus/protocol": "workspace:*"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

@@ -1,6 +1,6 @@
 // A login's quota as bars: the shell's corner, `/durum` and the profile cards all show it the same way.
-import type { CliKind, Quota, WorkspaceState } from '@lonca/protocol';
-import { Track } from '@lonca/ui';
+import type { CliKind, Quota, WorkspaceState } from '@rumpus/protocol';
+import { Track } from '@rumpus/ui';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

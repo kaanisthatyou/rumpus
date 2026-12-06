@@ -1,6 +1,6 @@
 // Ctrl K: one box to reach channels, agents, views, actions and messages.
-import { BRAND, commandName, type Message, type ShortcutAction } from '@lonca/protocol';
-import { Icon, IconButton, type IconName, Kbd } from '@lonca/ui';
+import { BRAND, commandName, type Message, type ShortcutAction } from '@rumpus/protocol';
+import { Icon, IconButton, type IconName, Kbd } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -104,7 +104,7 @@ export function Palette({ onSettings }: { onSettings: () => void }) {
               icon: 'download' as const,
               label: t('fabrika.import'),
               run: async () => {
-                const folder = await window.lonca.shell.pickFolder();
+                const folder = await window.rumpus.shell.pickFolder();
                 if (!folder) return;
                 try {
                   const r = await core.call('fabrika.import', { folder });
@@ -133,7 +133,7 @@ export function Palette({ onSettings }: { onSettings: () => void }) {
               icon: 'send' as const,
               label: t('quick.title'),
               detail: 'Ctrl Alt Space',
-              run: () => void window.lonca.quick.open(),
+              run: () => void window.rumpus.quick.open(),
             },
           ]),
       {

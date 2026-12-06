@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Job, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Job, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -12,7 +12,7 @@ const pause = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 // PLAN.md 5.24 (Kaan, 2026-11-19): the box points at the channel's latest card, and a message sent from it goes on in
 // that job's conversation instead of opening a new session.
 async function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void; sent: string[] }[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -21,7 +21,7 @@ async function setup() {
     return { steering: 'live', busy: false, send: (text) => sent.push(text), stop: () => {}, dispose: () => {} };
   };
   const core = new Core({
-    appDir: tmp('lonca-follow-'),
+    appDir: tmp('rumpus-follow-'),
     language: 'en',
     env: { PATH: bin },
     platform: 'linux',
@@ -61,7 +61,7 @@ async function setup() {
     return s;
   };
 
-  const folder = tmp('lonca-proj-');
+  const folder = tmp('rumpus-proj-');
   for (const [name, handle] of [
     ['Felix', 'felix'],
     ['Nora', 'nora'],

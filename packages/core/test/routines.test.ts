@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Message, Response, Routine, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Message, Response, Routine, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, OpenSession } from '../src/drivers/types.js';
 import { CATCH_UP_MS, dueOn, nextRun, Routines } from '../src/routines.js';
@@ -41,7 +41,7 @@ describe('Routines', () => {
   });
 
   function setup(...list: Routine[]) {
-    const store = new WorkspaceStore(join(tmp('lonca-routine-'), 'lonca.db'), 'me');
+    const store = new WorkspaceStore(join(tmp('rumpus-routine-'), 'rumpus.db'), 'me');
     for (const r of list) store.commit({ type: 'routine.saved', data: r });
     const posted: string[] = [];
     const routines = new Routines({
@@ -90,7 +90,7 @@ describe('Routines', () => {
 
 describe('routines in a workspace', () => {
   it('saves, runs now as the person (which starts the agent), and deletes', async () => {
-    const bin = tmp('lonca-bin-');
+    const bin = tmp('rumpus-bin-');
     writeFileSync(join(bin, 'claude'), '');
     const sent: string[] = [];
     const open: OpenSession = () => {
@@ -104,7 +104,7 @@ describe('routines in a workspace', () => {
       return session;
     };
     const core = new Core({
-      appDir: tmp('lonca-routines-'),
+      appDir: tmp('rumpus-routines-'),
       language: 'tr',
       env: { PATH: bin },
       platform: 'linux',
@@ -140,7 +140,7 @@ describe('routines in a workspace', () => {
       kind: 'claude-code',
       name: 'Test',
       handle: 'test',
-      folder: tmp('lonca-a-'),
+      folder: tmp('rumpus-a-'),
       mode: 'read',
     });
     const state = () => call<WorkspaceState>('workspace.get');

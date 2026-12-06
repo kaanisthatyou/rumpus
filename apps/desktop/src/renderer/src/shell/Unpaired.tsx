@@ -1,5 +1,5 @@
 // A phone that opened the address without being paired: how to pair it.
-import { Bub } from '@lonca/ui';
+import { Bub } from '@rumpus/ui';
 import { useTranslation } from 'react-i18next';
 
 export function Unpaired() {

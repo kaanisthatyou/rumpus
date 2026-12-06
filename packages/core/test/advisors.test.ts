@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Advisor, Channel, Frame, Job, LlmRequest, Message, Response } from '@lonca/protocol';
+import type { Advisor, Channel, Frame, Job, LlmRequest, Message, Response } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { Advisors, type AdvisorsDeps, inQuietHours, MAX_BOT_STREAK } from '../src/advisors.js';
 import { type Llm, LlmError } from '../src/llm.js';
@@ -49,7 +49,7 @@ const advisor = (over: Partial<Advisor> = {}): Advisor => ({
 });
 
 function setup(reply: (req: LlmRequest) => string | Error, opts: { now?: number; random?: number } = {}) {
-  const store = new WorkspaceStore(join(tmp('lonca-adv-'), 'lonca.db'), 'dev');
+  const store = new WorkspaceStore(join(tmp('rumpus-adv-'), 'rumpus.db'), 'dev');
   const channel: Channel = { id: 'c1', name: 'genel', kind: 'channel', topic: '', created: 1 };
   store.commit({ type: 'channel.created', data: channel });
   const { llm, requests } = fakeLlm(reply);
@@ -292,7 +292,7 @@ describe('Advisors', () => {
 describe('advisors through the core', () => {
   function setupCore() {
     const { llm } = fakeLlm(() => 'Bence önce test yazılmalı.');
-    const core = new Core({ appDir: tmp('lonca-app-'), language: 'tr', env: { PATH: '' }, platform: 'linux', llm });
+    const core = new Core({ appDir: tmp('rumpus-app-'), language: 'tr', env: { PATH: '' }, platform: 'linux', llm });
     let listener: (f: unknown) => void = () => {};
     const sent: Frame[] = [];
     core.attach({ send: (f) => sent.push(f), onFrame: (l) => (listener = l) });

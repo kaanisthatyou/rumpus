@@ -1,5 +1,5 @@
 // Contract tests against real CLIs, run only when pointed at one (they start the CLI, but spend no tokens:
-// no login is needed for what they check). LONCA_REAL_CODEX=<folder with the codex executable or npm shim>.
+// no login is needed for what they check). RUMPUS_REAL_CODEX=<folder with the codex executable or npm shim>.
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -10,13 +10,13 @@ import type { DriverEvent } from '../src/drivers/types.js';
 import { Gateway } from '../src/gateway.js';
 import { resolveLaunch, which } from '../src/proc.js';
 
-const bin = process.env.LONCA_REAL_CODEX;
+const bin = process.env.RUMPUS_REAL_CODEX;
 
 describe.skipIf(!bin)('real Codex CLI', () => {
   const env = {
     ...process.env,
     PATH: `${bin}${process.platform === 'win32' ? ';' : ':'}${process.env.PATH ?? ''}`,
-    CODEX_HOME: mkdtempSync(join(tmpdir(), 'lonca-codex-home-')),
+    CODEX_HOME: mkdtempSync(join(tmpdir(), 'rumpus-codex-home-')),
   };
 
   it('is found, reports its version and a missing login', async () => {
@@ -36,7 +36,7 @@ describe.skipIf(!bin)('real Codex CLI', () => {
       const session = openCodex(
         {
           launch: resolveLaunch(path ?? ''),
-          cwd: mkdtempSync(join(tmpdir(), 'lonca-codex-work-')),
+          cwd: mkdtempSync(join(tmpdir(), 'rumpus-codex-work-')),
           mode: 'read',
           systemPrompt: 'probe',
           env,

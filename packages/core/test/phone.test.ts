@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Frame, PhoneState, Response } from '@lonca/protocol';
+import type { Frame, PhoneState, Response } from '@rumpus/protocol';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Core, phonePushes } from '../src/server.js';
 
@@ -22,10 +22,10 @@ afterAll(() => {
 });
 
 function setup() {
-  const web = tmp('lonca-web-');
+  const web = tmp('rumpus-web-');
   writeFileSync(join(web, 'index.html'), '<!doctype html><title>Rumpus</title>');
   writeFileSync(join(web, 'app.js'), 'console.log(1)');
-  const appDir = tmp('lonca-phone-');
+  const appDir = tmp('rumpus-phone-');
   writeFileSync(join(appDir, 'secret.txt'), 'gizli');
   const core = new Core({
     appDir,
@@ -71,19 +71,19 @@ describe('phone companion', () => {
     expect(await (await get(`${base}/..%2Fsecret.txt`)).text()).not.toContain('gizli');
     const frame = { id: 1, method: 'settings.get' };
     expect(
-      (await get(`${base}/api/frame`, { method: 'POST', headers: { 'x-lonca': '1' }, body: JSON.stringify(frame) }))
+      (await get(`${base}/api/frame`, { method: 'POST', headers: { 'x-rumpus': '1' }, body: JSON.stringify(frame) }))
         .status,
     ).toBe(401);
 
     // Pairing: the code from the QR works once.
     const { url } = await call<{ url: string }>('phones.pair');
     const code = new URL(url).searchParams.get('pair');
-    const pair = (c: string | null, headers: Record<string, string> = { 'x-lonca': '1' }) =>
+    const pair = (c: string | null, headers: Record<string, string> = { 'x-rumpus': '1' }) =>
       get(`${base}/api/pair`, { method: 'POST', headers, body: JSON.stringify({ code: c, name: 'Pixel' }) });
     expect((await pair(code, {})).status).toBe(403);
     const paired = await pair(code);
     expect(paired.status).toBe(200);
-    expect(paired.headers.get('set-cookie')).toMatch(/^lonca_phone=[\w-]+; HttpOnly; SameSite=Strict/);
+    expect(paired.headers.get('set-cookie')).toMatch(/^rumpus_phone=[\w-]+; HttpOnly; SameSite=Strict/);
     const { token } = (await paired.json()) as { token: string };
     expect((await pair(code)).status).toBe(403);
     // The window hears of the new phone without asking.
@@ -96,13 +96,13 @@ describe('phone companion', () => {
     // Requests with the key (header or cookie); writes need the header that cross-site pages cannot send.
     const ask = (body: unknown, headers: Record<string, string>) =>
       get(`${base}/api/frame`, { method: 'POST', headers, body: JSON.stringify(body) });
-    const answer = (await (await ask(frame, { 'x-lonca': '1', 'x-lonca-phone': token })).json()) as Response;
+    const answer = (await (await ask(frame, { 'x-rumpus': '1', 'x-rumpus-phone': token })).json()) as Response;
     expect(answer).toMatchObject({ id: 1, result: { phone: true } });
-    expect((await ask(frame, { 'x-lonca': '1', cookie: `lonca_phone=${token}` })).status).toBe(200);
-    expect((await ask(frame, { 'x-lonca-phone': token })).status).toBe(403);
-    expect((await ask(frame, { 'x-lonca': '1', 'x-lonca-phone': token, origin: 'https://evil.example' })).status).toBe(
-      403,
-    );
+    expect((await ask(frame, { 'x-rumpus': '1', cookie: `rumpus_phone=${token}` })).status).toBe(200);
+    expect((await ask(frame, { 'x-rumpus-phone': token })).status).toBe(403);
+    expect(
+      (await ask(frame, { 'x-rumpus': '1', 'x-rumpus-phone': token, origin: 'https://evil.example' })).status,
+    ).toBe(403);
 
     // Events reach the phone as they reach the window.
     const ac = new AbortController();
@@ -118,7 +118,7 @@ describe('phone companion', () => {
     const phones = (await call<PhoneState>('phones.state')).phones;
     expect(phones).toMatchObject([{ name: 'Pixel' }]);
     await call('phones.revoke', { id: phones[0]?.id });
-    expect((await ask(frame, { 'x-lonca': '1', 'x-lonca-phone': token })).status).toBe(401);
+    expect((await ask(frame, { 'x-rumpus': '1', 'x-rumpus-phone': token })).status).toBe(401);
 
     await call('settings.update', { phone: false });
     expect((await call<PhoneState>('phones.state')).url).toBeUndefined();
@@ -142,7 +142,7 @@ describe('phone pushes', () => {
     await new Promise<void>((r) => service.listen(0, '127.0.0.1', r));
     const pushBase = `http://127.0.0.1:${(service.address() as { port: number }).port}`;
 
-    const dir = tmp('lonca-push-');
+    const dir = tmp('rumpus-push-');
     const host = { answer: async () => ({ id: 0, result: {} }) as Frame, subscribe: () => () => {} };
     const server = new PhoneServer(join(dir, 'phones.json'), host, undefined, { allowHttpPush: true });
     const port = await server.listen(0);
@@ -150,11 +150,11 @@ describe('phone pushes', () => {
     const { code } = server.pairingCode();
     const paired = await fetch(`${base}/api/pair`, {
       method: 'POST',
-      headers: { 'x-lonca': '1' },
+      headers: { 'x-rumpus': '1' },
       body: JSON.stringify({ code }),
     });
     const { token } = (await paired.json()) as { token: string };
-    const headers = { 'x-lonca': '1', 'x-lonca-phone': token };
+    const headers = { 'x-rumpus': '1', 'x-rumpus-phone': token };
     const key = (await (await fetch(`${base}/api/push-key`, { headers })).json()) as { key: string };
     expect(Buffer.from(key.key, 'base64url')).toHaveLength(65);
 

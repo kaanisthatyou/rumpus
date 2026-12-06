@@ -1,5 +1,5 @@
 // The agents of this computer that may use a connector (Settings → Connectors).
-import type { Agent } from '@lonca/protocol';
+import type { Agent } from '@rumpus/protocol';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';

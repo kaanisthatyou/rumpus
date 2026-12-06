@@ -11,7 +11,7 @@ import {
   TRAITS_MAX,
   toggleTrait,
   traitsPrompt,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { systemPrompt } from '../src/prompts.js';
 import { Core } from '../src/server.js';
@@ -20,7 +20,7 @@ const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup(desktopDir?: string) {
   const core = new Core({
-    appDir: tmp('lonca-app-'),
+    appDir: tmp('rumpus-app-'),
     language: 'tr',
     env: { PATH: '' },
     platform: 'linux',
@@ -102,7 +102,7 @@ describe('character presets', () => {
 
 describe('an agent without a picked folder', () => {
   it('works on the desktop, or in the folder set in Settings', async () => {
-    const desktop = tmp('lonca-desktop-');
+    const desktop = tmp('rumpus-desktop-');
     const { call } = setup(desktop);
     expect(await call<{ agentFolder: string }>('system.info')).toMatchObject({ agentFolder: desktop });
     const first = await call<Agent>('agents.save', {
@@ -114,7 +114,7 @@ describe('an agent without a picked folder', () => {
     expect(first.folder).toBe(desktop);
     expect(first.traits).toBeUndefined();
 
-    const own = tmp('lonca-own-');
+    const own = tmp('rumpus-own-');
     await call('settings.update', { agentFolder: own });
     expect(await call<{ agentFolder: string }>('system.info')).toMatchObject({ agentFolder: own });
     const second = await call<Agent>('agents.save', {

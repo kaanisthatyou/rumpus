@@ -8,7 +8,7 @@ import type { Runner, RunResult } from '../src/proc.js';
 const ok = (stdout: string, code = 0): RunResult => ({ code, stdout, stderr: '', timedOut: false });
 
 function fakeBins(names: string[], platform: NodeJS.Platform): string {
-  const dir = mkdtempSync(join(tmpdir(), 'lonca-bin-'));
+  const dir = mkdtempSync(join(tmpdir(), 'rumpus-bin-'));
   for (const n of names) writeFileSync(join(dir, platform === 'win32' ? `${n}.exe` : n), '');
   return dir;
 }
@@ -61,7 +61,7 @@ describe('detectAgents', () => {
           return ok(JSON.stringify({ loggedIn: true, authMethod: 'claude.ai' }));
         return ok('');
       };
-      const home = mkdtempSync(join(tmpdir(), 'lonca-home-'));
+      const home = mkdtempSync(join(tmpdir(), 'rumpus-home-'));
       mkdirSync(join(home, '.local', 'bin'), { recursive: true });
       const agents = await detectAgents({ runner, env: { PATH: dir, PATHEXT: '.EXE;.CMD' }, platform, home });
       const byKind = Object.fromEntries(agents.map((a) => [a.kind, a]));

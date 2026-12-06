@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Job, Message, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Job, Message, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -9,7 +9,7 @@ import { Core } from '../src/server.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void; sent: string[]; disposed: boolean }[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -27,7 +27,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-handover-'),
+    appDir: tmp('rumpus-handover-'),
     language: 'en',
     env: { PATH: bin },
     platform: 'linux',
@@ -88,14 +88,14 @@ describe('handing over parts of a job', () => {
       kind: 'claude-code',
       name: 'Ana',
       handle: 'ana',
-      folder: tmp('lonca-a-'),
+      folder: tmp('rumpus-a-'),
       mode: 'edit',
     });
     await call('agents.save', {
       kind: 'claude-code',
       name: 'Yardımcı',
       handle: 'yardimci',
-      folder: tmp('lonca-b-'),
+      folder: tmp('rumpus-b-'),
       mode: 'read',
     });
     const ws = await call<WorkspaceState>('workspace.get');

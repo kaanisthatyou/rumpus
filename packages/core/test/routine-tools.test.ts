@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -9,7 +9,7 @@ import { Core } from '../src/server.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void }[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -18,7 +18,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-rt-'),
+    appDir: tmp('rumpus-rt-'),
     language: 'tr',
     env: { PATH: bin },
     platform: 'linux',
@@ -76,7 +76,7 @@ async function toolOf(sessions: { opts: SessionOptions }[], index: number) {
 describe('routine tools', () => {
   it('lets a full-access agent set, change and delete its owner’s routines on their request only', async () => {
     const { call, sessions } = setup();
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     await call('agents.save', { kind: 'claude-code', name: 'Nora', handle: 'nora', folder, mode: 'full' });
     await call('agents.save', { kind: 'claude-code', name: 'Okur', handle: 'okur', folder, mode: 'read' });
     const ws = await call<WorkspaceState>('workspace.get');

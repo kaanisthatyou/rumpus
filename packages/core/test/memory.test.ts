@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Job, MemoryState, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Job, MemoryState, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { appendLine, memoryPrompt, scanSuggestion } from '../src/memory.js';
@@ -10,7 +10,7 @@ import { Core } from '../src/server.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void; sent: string[] }[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -26,7 +26,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-mem-'),
+    appDir: tmp('rumpus-mem-'),
     language: 'tr',
     env: { PATH: bin },
     platform: 'linux',
@@ -85,7 +85,7 @@ describe('memory through the core', () => {
     expect(remembered.personal.notes).toMatch(/^- Cuma günleri deploy yok \(\d{4}-\d\d-\d\d\)$/);
 
     // A job: the agent's prompt carries the memory, and the card says how many sections it recalled.
-    const folder = tmp('lonca-proj-');
+    const folder = tmp('rumpus-proj-');
     await call('agents.save', { kind: 'claude-code', name: 'Claude', handle: 'claude', folder, mode: 'read' });
     const ws = await call<WorkspaceState>('workspace.get');
     const genel = (ws.channels.find((c) => c.kind === 'channel') as Channel).id;

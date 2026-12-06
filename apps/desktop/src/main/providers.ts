@@ -1,8 +1,8 @@
 // Providers live in the main process because their keys do: sealed with safeStorage, sent only to their own
 // provider. The page manages them over IPC; the core asks for completions over its parent port.
 import { join } from 'node:path';
-import { type Cipher, ProviderError, ProviderVault } from '@lonca/core/providers';
-import { ERROR_CODES, type KeyProtection, type LlmRequest, type ProviderInput } from '@lonca/protocol';
+import { type Cipher, ProviderError, ProviderVault } from '@rumpus/core/providers';
+import { ERROR_CODES, type KeyProtection, type LlmRequest, type ProviderInput } from '@rumpus/protocol';
 import { safeStorage, type UtilityProcess } from 'electron';
 
 /** Messages between the core and the main process about providers. */

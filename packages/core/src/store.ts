@@ -34,7 +34,7 @@ import {
   type RoleTag,
   type Routine,
   type WorkspaceLook,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import type { SignedEvent } from './identity.js';
 import { Clock, newId } from './ids.js';
 import type { Genesis, Member } from './membership.js';

@@ -11,7 +11,7 @@ import {
   SPECIALIST_TEMPLATES,
   splitResult,
   type WorkspaceState,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { Core } from '../src/server.js';
@@ -19,7 +19,7 @@ import { Core } from '../src/server.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: {
     opts: SessionOptions;
@@ -45,7 +45,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-spec-'),
+    appDir: tmp('rumpus-spec-'),
     language: 'en',
     env: { PATH: bin },
     platform: 'linux',
@@ -118,7 +118,7 @@ const reviewer = (over: Record<string, unknown> = {}) => ({
   kind: 'claude-code',
   name: 'İnceleme',
   handle: 'inceleme',
-  folder: tmp('lonca-rev-'),
+  folder: tmp('rumpus-rev-'),
   mode: 'read',
   specialty: {
     role: 'reviews changes before they are merged',
@@ -165,7 +165,7 @@ describe('specialists', () => {
       kind: 'claude-code',
       name: 'Ana',
       handle: 'ana',
-      folder: tmp('lonca-a-'),
+      folder: tmp('rumpus-a-'),
       mode: 'edit',
     });
     const spec = await call<Agent>('agents.save', reviewer());

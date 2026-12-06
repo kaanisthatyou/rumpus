@@ -1,6 +1,6 @@
-import type { Platform, ProviderInfo, ProviderInput, ProvidersState } from '@lonca/protocol';
+import type { Platform, ProviderInfo, ProviderInput, ProvidersState } from '@rumpus/protocol';
 
-// What the preload script exposes to the page as `window.lonca`: the few things only Electron's main process
+// What the preload script exposes to the page as `window.rumpus`: the few things only Electron's main process
 // can do. Everything else goes to the core over the message port.
 
 export type UpdateStatus = 'disabled' | 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'none' | 'error';
@@ -48,7 +48,7 @@ export interface ReportToast {
   labels: { kind: string; open: string; close: string; more: string; decisions: string };
 }
 
-export interface LoncaBridge {
+export interface RumpusBridge {
   shell: {
     pickFolder(): Promise<string | null>;
     openExternal(url: string): Promise<void>;

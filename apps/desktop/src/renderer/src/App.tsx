@@ -1,4 +1,4 @@
-import { Mark } from '@lonca/ui';
+import { Mark } from '@rumpus/ui';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { AdvisorDialog } from './agents/AdvisorDialog';
@@ -128,7 +128,7 @@ export function App() {
           return go(() => s.toggleCrew());
         case 'quickEntry':
           // Reaches the page only when the key could not be registered globally.
-          return go(() => void window.lonca.quick.open());
+          return go(() => void window.rumpus.quick.open());
         case 'stop': {
           const running = Object.values(s.jobs)
             .filter((j) => j.channelId === s.channelId && (j.state === 'running' || j.state === 'attention'))

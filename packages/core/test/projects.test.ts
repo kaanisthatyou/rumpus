@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, GitState, ProjectView, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, GitState, ProjectView, Response, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession, SessionOptions } from '../src/drivers/types.js';
 import { run } from '../src/proc.js';
@@ -33,7 +33,7 @@ Old paragraph.
 `;
 
 function repo(): string {
-  const dir = tmp('lonca-repo-');
+  const dir = tmp('rumpus-repo-');
   const git = (...args: string[]) => execFileSync('git', ['-C', dir, ...args], { stdio: 'pipe' });
   git('init', '-q', '-b', 'main');
   git('config', 'user.email', 't@example.com');
@@ -47,7 +47,7 @@ function repo(): string {
 }
 
 function setup() {
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void }[] = [];
   const open: OpenSession = (opts, emit) => {
@@ -56,7 +56,7 @@ function setup() {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-projects-'),
+    appDir: tmp('rumpus-projects-'),
     language: 'en',
     env: { PATH: bin },
     platform: 'linux',

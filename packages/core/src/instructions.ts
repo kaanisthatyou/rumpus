@@ -29,9 +29,9 @@ function read(file: string): string | undefined {
   }
 }
 
-/** `<!-- lonca base=<hash> -->` on the first line records which default an edited file started from. */
+/** `<!-- rumpus base=<hash> -->` on the first line records which default an edited file started from. */
 function parse(raw: string): { base?: string; text: string } {
-  const m = /^<!-- lonca base=([a-f0-9]{16}) -->\r?\n/.exec(raw);
+  const m = /^<!-- [a-z]+ base=([a-f0-9]{16}) -->\r?\n/.exec(raw);
   return m ? { base: m[1], text: raw.slice(m[0].length) } : { text: raw };
 }
 
@@ -84,7 +84,7 @@ export class Instructions {
     mkdirSync(join(file, '..'), { recursive: true });
     this.keep(file);
     if (text.trim() === WORKER_TEMPLATE.trim()) rmSync(file, { force: true });
-    else writeFileSync(file, `<!-- lonca base=${hash(WORKER_TEMPLATE)} -->\n${text}`);
+    else writeFileSync(file, `<!-- rumpus base=${hash(WORKER_TEMPLATE)} -->\n${text}`);
     return this.worker();
   }
 

@@ -1,8 +1,8 @@
 // A new team workspace, or joining one with an invite. Before a join request goes out, the invite is read and
 // the way to the inviter's computer is tried, so what is missing (Tailscale, the device in sight, the app) is
 // named instead of the request simply failing.
-import { INVITE_PREFIX, type InviteCheck, LIMITS } from '@lonca/protocol';
-import { Button, Icon, IconButton, Spinner, TextField } from '@lonca/ui';
+import { INVITE_PREFIX, type InviteCheck, LIMITS } from '@rumpus/protocol';
+import { Button, Icon, IconButton, Spinner, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -82,7 +82,7 @@ function Preflight({ check, onRetry }: { check: Check; onRetry: () => void }) {
               <button
                 type="button"
                 className="check__link"
-                onClick={() => void window.lonca.shell.openExternal('https://tailscale.com/download')}
+                onClick={() => void window.rumpus.shell.openExternal('https://tailscale.com/download')}
               >
                 {t('tailscale.download')}
               </button>
@@ -98,7 +98,7 @@ function Preflight({ check, onRetry }: { check: Check; onRetry: () => void }) {
               <button
                 type="button"
                 className="check__link"
-                onClick={() => void window.lonca.shell.openExternal(SHARING)}
+                onClick={() => void window.rumpus.shell.openExternal(SHARING)}
               >
                 {t('join.peer.sharing')}
               </button>

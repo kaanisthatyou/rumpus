@@ -1,6 +1,6 @@
 // The product's name, in one place. Everything a person or a model reads takes it from here (the UI through the
-// `{{app}}` variable of the locale files). The code name `lonca` stays in package names, environment variables,
-// wire headers and file names, so a new name is a change to this file, the icon and the installer config.
+// `{{app}}` variable of the locale files). Package names, environment variables, wire headers and file names use
+// the slug written out.
 export const BRAND = {
   name: 'Rumpus',
   /** Lowercase, for identifiers people see: the MCP server agents call, git branch prefixes, link schemes. */
@@ -8,13 +8,10 @@ export const BRAND = {
   appId: 'io.github.kaanisthatyou.rumpus',
   repo: 'https://github.com/kaanisthatyou/rumpus',
   /**
-   * The names the product had before, latest first (Serai until 2026-11-11, Lonca until 2026-11-10); their data
-   * folders, invite codes and links are still accepted.
+   * The names the product had before, latest first (Serai until 2026-11-11); their data folders, invite codes and
+   * links are still accepted.
    */
-  formers: [
-    { name: 'Serai', slug: 'serai' },
-    { name: 'Lonca', slug: 'lonca' },
-  ],
+  formers: [{ name: 'Serai', slug: 'serai' }],
 } as const;
 
 /** The product's slug and the ones it had before. */

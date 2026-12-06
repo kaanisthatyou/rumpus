@@ -1,7 +1,7 @@
 // What the island's feed holds (Island.tsx): turns in the order they began. A person's message is one turn; an
 // agent's job is one turn that keeps its place from start to answer, however often it changes. Pure functions,
 // so the order can be tested without a window.
-import type { JobState } from '@lonca/protocol';
+import type { JobState } from '@rumpus/protocol';
 
 /** Turns kept; older ones leave as new ones come. */
 export const KEEP = 40;

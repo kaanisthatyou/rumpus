@@ -7,8 +7,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { Core, FileSigner } from '@lonca/core';
-import { BRAND, type Frame, type WorkspaceState, type WorkspaceSummary } from '@lonca/protocol';
+import { Core, FileSigner } from '@rumpus/core';
+import { BRAND, type Frame, type WorkspaceState, type WorkspaceSummary } from '@rumpus/protocol';
 
 export interface KeeperOptions {
   home: string;
@@ -19,7 +19,7 @@ export interface KeeperOptions {
 
 /** Where a keeper keeps its data unless told otherwise. */
 export function defaultHome(env: NodeJS.ProcessEnv = process.env): string {
-  return env.LONCA_HOME || join(homedir(), `.${BRAND.slug}-keeper`);
+  return env.RUMPUS_HOME || join(homedir(), `.${BRAND.slug}-keeper`);
 }
 
 export interface Keeper {
@@ -231,6 +231,6 @@ An admin makes the invite (Viewer is enough) and approves the request in ${BRAND
 Other members reach the keeper on its Tailscale address, TCP port 47640.
 
 Environment:
-  LONCA_HOME       its data folder (default ~/.${BRAND.slug}-keeper)
-  LONCA_PEER_HOST  listen on this address instead of the Tailscale one
-  LONCA_PEER_PORT  and this port`;
+  RUMPUS_HOME       its data folder (default ~/.${BRAND.slug}-keeper)
+  RUMPUS_PEER_HOST  listen on this address instead of the Tailscale one
+  RUMPUS_PEER_PORT  and this port`;

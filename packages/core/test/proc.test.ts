@@ -6,28 +6,28 @@ import { run, which } from '../src/proc.js';
 
 describe('which', () => {
   it('prefers a real .exe over a .cmd shim in the same folder on Windows', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lonca-which-'));
+    const dir = mkdtempSync(join(tmpdir(), 'rumpus-which-'));
     writeFileSync(join(dir, 'tool.cmd'), '');
     writeFileSync(join(dir, 'tool.exe'), '');
     expect(which('tool', [], { PATH: dir, PATHEXT: '.CMD;.EXE' }, 'win32')).toBe(join(dir, 'tool.exe'));
   });
 
   it('follows PATH order, then the extra folders', () => {
-    const a = mkdtempSync(join(tmpdir(), 'lonca-a-'));
-    const b = mkdtempSync(join(tmpdir(), 'lonca-b-'));
+    const a = mkdtempSync(join(tmpdir(), 'rumpus-a-'));
+    const b = mkdtempSync(join(tmpdir(), 'rumpus-b-'));
     writeFileSync(join(b, 'tool'), '');
     expect(which('tool', [], { PATH: a }, 'linux')).toBeUndefined();
     expect(which('tool', [b], { PATH: a }, 'linux')).toBe(join(b, 'tool'));
   });
 
   it('ignores folders with the same name', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lonca-dir-'));
+    const dir = mkdtempSync(join(tmpdir(), 'rumpus-dir-'));
     mkdirSync(join(dir, 'tool'));
     expect(which('tool', [], { PATH: dir }, 'linux')).toBeUndefined();
   });
 
   it('reads Path in any letter case', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'lonca-case-'));
+    const dir = mkdtempSync(join(tmpdir(), 'rumpus-case-'));
     writeFileSync(join(dir, 'tool.exe'), '');
     expect(which('tool', [], { Path: dir }, 'win32')).toBe(join(dir, 'tool.exe'));
   });
@@ -45,7 +45,7 @@ describe('run', () => {
   });
 
   it('reports a program that cannot start', async () => {
-    const r = await run(join(tmpdir(), 'lonca-does-not-exist'), []);
+    const r = await run(join(tmpdir(), 'rumpus-does-not-exist'), []);
     expect(r.failed ?? r.code !== 0).toBe(true);
   });
 });

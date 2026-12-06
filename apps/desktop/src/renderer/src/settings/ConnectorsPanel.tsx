@@ -9,8 +9,8 @@ import {
   SECRET_NAME,
   TOOL_POLICIES,
   type ToolPolicy,
-} from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton, Segmented, TextField } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton, Segmented, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -285,7 +285,7 @@ function SignInRow({ c, onState }: { c: ConnectorInfo; onState: (s: ConnectorsSt
       const { url, state } = await core.call('connectors.signIn', { id: c.id });
       setLink(url);
       onState(state);
-      void window.lonca.shell.openExternal(url);
+      void window.rumpus.shell.openExternal(url);
     } catch (e) {
       fail(e);
     } finally {
@@ -325,7 +325,7 @@ function SignInRow({ c, onState }: { c: ConnectorInfo; onState: (s: ConnectorsSt
             size="sm"
             icon="copy"
             onClick={async () => {
-              await window.lonca.shell.copy(link);
+              await window.rumpus.shell.copy(link);
               flash(t('connectors.oauth.linkCopied'));
             }}
           >

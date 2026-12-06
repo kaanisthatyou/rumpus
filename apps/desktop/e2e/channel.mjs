@@ -24,10 +24,10 @@ const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
 // A temporary home, a project folder for the agent, and the fake CLI in npm's shim format.
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-ch-'));
-const project = mkdtempSync(join(tmpdir(), 'lonca-e2e-project-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-ch-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-e2e-project-'));
 writeFileSync(join(project, 'README.md'), '# Fake project\n');
-const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-e2e-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -116,9 +116,9 @@ async function launch() {
     env: {
       ...process.env,
       [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`,
-      LONCA_HOME: home,
-      LONCA_LANG: 'tr',
-      LONCA_REGISTRY_URL: registryUrl,
+      RUMPUS_HOME: home,
+      RUMPUS_LANG: 'tr',
+      RUMPUS_REGISTRY_URL: registryUrl,
     },
   });
   current = app;

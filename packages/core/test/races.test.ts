@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Channel, Frame, Job, Race, Response, WorkspaceState } from '@lonca/protocol';
+import type { Channel, Frame, Job, Race, Response, WorkspaceState } from '@rumpus/protocol';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OpenSession } from '../src/drivers/types.js';
 import { run } from '../src/proc.js';
@@ -16,7 +16,7 @@ afterEach(() => {
 
 /** A core with two agents on one repository; the stand-in CLI writes a file in the folder it is started in. */
 async function setup() {
-  const root = tmp('lonca-race-');
+  const root = tmp('rumpus-race-');
   const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'pipe' }).toString();
   git('init', '-q');
   git('config', 'user.email', 'test@example.com');
@@ -26,7 +26,7 @@ async function setup() {
   git('add', '.');
   git('commit', '-qm', 'first');
 
-  const bin = tmp('lonca-bin-');
+  const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const folders: string[] = [];
   const prompts: string[] = [];
@@ -51,7 +51,7 @@ async function setup() {
   });
   const sent: Frame[] = [];
   const core = new Core({
-    appDir: tmp('lonca-race-core-'),
+    appDir: tmp('rumpus-race-core-'),
     language: 'en',
     env: { PATH: bin },
     platform: 'linux',
@@ -202,7 +202,7 @@ describe('a race', () => {
     await expect(call('races.start', { channelId, task: ' ', agentIds: [ana.id, bora.id] })).rejects.toThrow(
       'invalid_race',
     );
-    const plain = tmp('lonca-race-plain-');
+    const plain = tmp('rumpus-race-plain-');
     const lone = await call<{ id: string }>('agents.save', {
       kind: 'claude-code',
       name: 'Cem',

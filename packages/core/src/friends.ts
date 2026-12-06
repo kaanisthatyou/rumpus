@@ -4,7 +4,7 @@
 // ordinary synced workspaces.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { CoreError, friendCode, friendPayload, LIMITS, oneLine } from '@lonca/protocol';
+import { CoreError, friendCode, friendPayload, LIMITS, oneLine } from '@rumpus/protocol';
 
 /** A request someone sent to this computer. */
 export interface FriendAsk {

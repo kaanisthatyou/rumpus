@@ -2,7 +2,7 @@
 // floating a little, with the report's card beside it; under the pointer it raises its hand. A click opens the
 // report in the main window. It leaves on its own after a while, but not while the pointer is on it. Its window
 // is see-through and never takes the keyboard; only Bub and the card take the mouse.
-import { Bub, Icon } from '@lonca/ui';
+import { Bub, Icon } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import type { ReportToast } from '../../../shared/bridge';
@@ -38,8 +38,8 @@ export function Toast() {
       setShown(true);
       arm();
     };
-    const off = window.lonca.toast.onShow(show);
-    void window.lonca.toast.pending().then((next) => next && show(next));
+    const off = window.rumpus.toast.onShow(show);
+    void window.rumpus.toast.pending().then((next) => next && show(next));
     return () => {
       off();
       clearTimeout(timer.current);
@@ -49,7 +49,7 @@ export function Toast() {
   const solid = (on: boolean) => {
     overRef.current = on;
     setOver(on);
-    void window.lonca.toast.solid(on);
+    void window.rumpus.toast.solid(on);
     if (!on) arm();
   };
 
@@ -59,8 +59,8 @@ export function Toast() {
         onExitComplete={() => {
           setOver(false);
           overRef.current = false;
-          void window.lonca.toast.solid(false);
-          void window.lonca.toast.hide();
+          void window.rumpus.toast.solid(false);
+          void window.rumpus.toast.hide();
         }}
       >
         {shown && toast && (
@@ -79,7 +79,7 @@ export function Toast() {
               onClick={() => {
                 clearTimeout(timer.current);
                 setShown(false);
-                void window.lonca.toast.open(toast.id);
+                void window.rumpus.toast.open(toast.id);
               }}
             >
               <span className="toast__kind l-mono">

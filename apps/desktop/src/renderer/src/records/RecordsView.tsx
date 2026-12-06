@@ -1,6 +1,6 @@
 // Records (Kayıtlar): ideas, reference images, saved commands. One list with an editor next to it.
-import { IDEA_STATUSES, type IdeaStatus, type RecordItem, type RecordKind } from '@lonca/protocol';
-import { Button, Chip, Icon, type IconName, Segmented, Switch, TextField } from '@lonca/ui';
+import { IDEA_STATUSES, type IdeaStatus, type RecordItem, type RecordKind } from '@rumpus/protocol';
+import { Button, Chip, Icon, type IconName, Segmented, Switch, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

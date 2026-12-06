@@ -1,8 +1,8 @@
 // The Overview's numbers (PLAN.md 5.21): tokens over the last week (per day, and where they went), the efficiency
 // meter, today's figures, and the agents whose jobs used the tokens. One series per chart, so no legend boxes;
 // the split of the tokens names each part with its number beside its color.
-import type { Overview } from '@lonca/protocol';
-import { Icon } from '@lonca/ui';
+import type { Overview } from '@rumpus/protocol';
+import { Icon } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';

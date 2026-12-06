@@ -5,7 +5,7 @@
 // used where it is. Accounts belong to this computer: they are kept in `<app>/accounts.json`, never in a workspace.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import type { CliKind } from '@lonca/protocol';
+import type { CliKind } from '@rumpus/protocol';
 import { newId } from './ids.js';
 
 /** The variable that moves each CLI's config (and so its login) to another folder. */

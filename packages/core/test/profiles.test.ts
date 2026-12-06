@@ -12,7 +12,7 @@ import {
   type Settings,
   type WorkspaceState,
   type WorkspaceSummary,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Blobs, isAnimated } from '../src/blobs.js';
 import { eventPayload, LocalSigner, type SignedEvent } from '../src/identity.js';
@@ -33,7 +33,7 @@ const png = (extra = '') =>
 
 function app() {
   const core = new Core({
-    appDir: tmp('lonca-prof-'),
+    appDir: tmp('rumpus-prof-'),
     language: 'tr',
     env: { PATH: '' },
     platform: 'linux',
@@ -76,7 +76,7 @@ async function until<T>(fn: () => Promise<T | undefined | false>, what: string, 
 
 describe('pictures', () => {
   it('are taken by what their bytes are, within the size limit', () => {
-    const blobs = new Blobs(tmp('lonca-faces-'));
+    const blobs = new Blobs(tmp('rumpus-faces-'));
     const ref = blobs.savePicture(png());
     expect(ref).toMatchObject({ mime: 'image/png' });
     expect(ref.animated).toBeUndefined();
@@ -92,8 +92,8 @@ describe('pictures', () => {
   });
 
   it('from another computer are kept only under the hash of their own bytes', () => {
-    const mine = new Blobs(tmp('lonca-faces-'));
-    const theirs = new Blobs(tmp('lonca-faces-'));
+    const mine = new Blobs(tmp('rumpus-faces-'));
+    const theirs = new Blobs(tmp('rumpus-faces-'));
     const ref = mine.savePicture(png());
     const bytes = Buffer.from(mine.base64(ref.blob), 'base64');
     expect(theirs.put(ref.blob, Buffer.concat([bytes, Buffer.from('x')]))).toBe(false);
@@ -218,7 +218,7 @@ describe('profiles, the look of a workspace and roles between two apps', () => {
     await expect(arda.call('blobs.get', { blob: `${'0'.repeat(64)}.png` })).rejects.toThrow('not_found');
 
     // An agent's picture: set by its owner, kept when the agent is saved again, and carried over like a profile's.
-    const folder = tmp('lonca-prof-agent-');
+    const folder = tmp('rumpus-prof-agent-');
     const felix = await kaan.call<Agent>('agents.save', {
       kind: 'claude-code',
       name: 'Felix',
@@ -315,7 +315,7 @@ describe('profiles, the look of a workspace and roles between two apps', () => {
 
 describe('who may say what about whom', () => {
   it('a profile is its own device’s word; the look and the roles are an admin’s', async () => {
-    const store = new WorkspaceStore(join(tmp('lonca-prof-mem-'), 'lonca.db'), 'X');
+    const store = new WorkspaceStore(join(tmp('rumpus-prof-mem-'), 'rumpus.db'), 'X');
     const m = new Membership(store, 'w1');
     const root = new LocalSigner();
     const ed = new LocalSigner();

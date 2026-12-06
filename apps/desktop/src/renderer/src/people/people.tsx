@@ -8,8 +8,8 @@ import {
   type RoleTag,
   type Settings,
   type WorkspaceState,
-} from '@lonca/protocol';
-import { Avatar } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Avatar } from '@rumpus/ui';
 import {
   type CSSProperties,
   type MouseEvent,

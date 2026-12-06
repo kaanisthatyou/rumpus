@@ -1,7 +1,7 @@
 // A goal under its `/goal` message: the plan with comments while it waits for approval, then the steps as they
 // run, the budget used, and the last done check.
-import type { Agent, Goal, GoalComment, GoalStep } from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton, LiveDot } from '@lonca/ui';
+import type { Agent, Goal, GoalComment, GoalStep } from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton, LiveDot } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -151,7 +151,7 @@ export function GoalCard({ goal, agent }: { goal: Goal; agent: Agent | undefined
               <Button
                 size="sm"
                 variant="quiet"
-                onClick={() => goal.worktree && void window.lonca.shell.openFolder(goal.worktree.path)}
+                onClick={() => goal.worktree && void window.rumpus.shell.openFolder(goal.worktree.path)}
               >
                 {t('goal.openFolder')}
               </Button>

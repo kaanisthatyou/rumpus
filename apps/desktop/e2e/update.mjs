@@ -35,7 +35,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
-const home = mkdtempSync(join(tmpdir(), 'lonca-update-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-update-'));
 writeFileSync(
   join(home, 'settings.json'),
   JSON.stringify({
@@ -52,7 +52,7 @@ writeFileSync(
 
 const app = await electron.launch({
   executablePath: join(appDir, 'release/win-unpacked/Rumpus.exe'),
-  env: { ...process.env, LONCA_HOME: home, LONCA_LANG: 'en', LONCA_UPDATE_URL: `http://127.0.0.1:${port}/` },
+  env: { ...process.env, RUMPUS_HOME: home, RUMPUS_LANG: 'en', RUMPUS_UPDATE_URL: `http://127.0.0.1:${port}/` },
 });
 try {
   const page = await app.firstWindow();

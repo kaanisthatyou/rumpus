@@ -1,4 +1,4 @@
-# Hermes Agent and Jan: what Lonca can learn
+# Hermes Agent and Jan: what Rumpus can learn
 
 Read on 2026-10-16 from shallow clones. Hermes Agent (`NousResearch/hermes-agent`) at commit `788f95786dd598efe4bfb8ee98e993f60df471e1`. Jan (`janhq/jan`) at commit `a86d87ebcfb7eb542dbc548cd3a5936b4650c3c6`. Nothing was run or built; all repo contents were treated as data. Paths below are relative to each repo ("hermes:" or "jan:").
 
@@ -55,7 +55,7 @@ Read on 2026-10-16 from shallow clones. Hermes Agent (`NousResearch/hermes-agent
 
 **Gateways.** One shared base adapter (`gateway/platforms/base.py`, how-to in `gateway/platforms/ADDING_A_PLATFORM.md`) with adapters for Telegram, Discord, Slack, Matrix, Mattermost, WhatsApp, Signal, Email, SMS, Teams, Feishu, DingTalk, IRC and more (`plugins/platforms/*`, `gateway/platforms/*`), plus an OpenAI-compatible API server and webhooks. Sessions persist across inactivity. Voice messages arriving on chat platforms go through the same STT.
 
-**Scheduled and autonomous work.** `cron/jobs.py` stores jobs in `~/.hermes/cron/jobs.json` with output in `cron/output/<job>/<timestamp>.md`; the scheduler lives in `cron/scheduler*.py` and delivers results back to chat platforms. This matters for Lonca: scheduled advisor reviews posted into the team chat is the same pattern.
+**Scheduled and autonomous work.** `cron/jobs.py` stores jobs in `~/.hermes/cron/jobs.json` with output in `cron/output/<job>/<timestamp>.md`; the scheduler lives in `cron/scheduler*.py` and delivers results back to chat platforms. This matters for Rumpus: scheduled advisor reviews posted into the team chat is the same pattern.
 
 ## 4. Jan: providers
 
@@ -72,7 +72,7 @@ Read on 2026-10-16 from shallow clones. Hermes Agent (`NousResearch/hermes-agent
 - **Threads and projects.** A thread has title, favorite flag, model, order and metadata with an optional project link. Storage is plain files: `thread.json` plus an append-only `messages.jsonl` per thread (jan: `src-tauri/src/core/threads/commands.rs`). Projects are folders that can pin a default assistant (`ThreadFolder.assistantId`, jan: `web-app/src/services/projects/types.ts`).
 - **MCP.** Stored as a map `mcpServers: {name: {command, args, env, active, type: stdio|http|sse, url, headers, timeout, capabilities[], description}}`, plus global settings: tool timeout 30 s, restart backoff 1 s up to 30 s with multiplier 2, optional "smart tool routing" using a small router model, and a 40,000-char cap on each tool result (jan: `web-app/src/hooks/useMCPServers.ts`). A per-tool approval flow exists (`useToolApproval.ts`).
 - **Shortcuts** (jan: `web-app/src/lib/shortcuts/const.ts`), all `mod`+: sidebar `b`, new chat `n`, new agent chat `m`, new project `p`, settings `,`, search `k`, switch assistant `j`, zoom `+` / `-`. Enter sends, Shift+Enter inserts a newline. The settings page lists them but they are fixed, not rebindable.
-- **Claude Code integration.** Jan's Settings > Claude Code page starts its local server and writes environment variables so the `claude` CLI talks to a Jan-hosted model (`launch_claude_code_with_config`, jan: `web-app/src/routes/settings/claude-code.tsx`). Custom CLIs and env vars can be added. The idea is close to Lonca's "drive the CLI the user already has".
+- **Claude Code integration.** Jan's Settings > Claude Code page starts its local server and writes environment variables so the `claude` CLI talks to a Jan-hosted model (`launch_claude_code_with_config`, jan: `web-app/src/routes/settings/claude-code.tsx`). Custom CLIs and env vars can be added. The idea is close to Rumpus's "drive the CLI the user already has".
 - **No voice and no long-term memory** were found in Jan. Its context handling is a one-shot summarizer that compacts old messages (about 500 words, jan: `web-app/src/lib/context-manager.ts`).
 - **Stack.** Tauri 2 (Rust backend, `src-tauri/Cargo.toml`, v0.8.5) with a React web app in `web-app/` (TanStack Router, zustand). Windows bundles are NSIS and MSI; Linux bundles are deb and AppImage, with a Flatpak folder. Bundled helper binaries include `jan-llama-worker`, `uv` and `bun` (jan: `src-tauri/tauri.windows.conf.json`, `tauri.linux.conf.json`). The same codebase also targets Android and iOS (`tauri.android.conf.json`, `tauri.ios.conf.json`), which is relevant to a phone companion.
 
@@ -82,7 +82,7 @@ Read on 2026-10-16 from shallow clones. Hermes Agent (`NousResearch/hermes-agent
 - **Jan: Apache-2.0**, copyright 2025 Menlo Research, with an added sentence "Attribution is requested in user-facing documentation" (jan: `LICENSE`). Code may be reused under Apache-2.0 with the usual obligations: keep the license and notices, mark changes. The attribution line is a request, not a condition, but we should honor it. Since Jan is TypeScript, parts of its web app (for example the provider presets, the model-list parser, MCP types) are directly portable. Verify every file's own header and any third-party notices before copying, and note that a UI component library is bundled in `web-app/src/components/ui`.
 - This is a reading of the licenses, not legal advice.
 
-## 7. For Lonca
+## 7. For Rumpus
 
 **Copy (behavior).**
 - Hermes: small bounded Markdown memory (profile plus notes) that a human can open and edit; a frozen snapshot at session start; full-text search of past chats as a tool, no LLM needed; compaction with a cheap model, protected tail and a pointer back to search; an injection scan on anything written to memory.
@@ -95,7 +95,7 @@ Read on 2026-10-16 from shallow clones. Hermes Agent (`NousResearch/hermes-agent
 - Advisors are read-only by design. Give them a separate, explicit memory space per bot so a "Critical" bot's notes never leak into a "Positive" one, and cap how much the bots may talk to each other (cost and loop limits).
 - Run advisor chatter on cheap or free providers by default; Hermes spends tokens on background review and a curator, so show spend per bot in the UI.
 - Show a clear "what was recalled" indicator and an edit/delete screen for every memory, with a visible source (which chat, which date).
-- Keep the Windows story simple: Hermes is Python plus shell tools and heavy to ship; Jan ships big native sidecars. Lonca can stay light by driving existing CLIs and calling HTTP APIs.
+- Keep the Windows story simple: Hermes is Python plus shell tools and heavy to ship; Jan ships big native sidecars. Rumpus can stay light by driving existing CLIs and calling HTTP APIs.
 
 **Avoid.**
 - Hermes's sheer breadth (thousands of files, many adapters, per-provider special cases) and a 5,800-line compressor; build a small core with plugin points.

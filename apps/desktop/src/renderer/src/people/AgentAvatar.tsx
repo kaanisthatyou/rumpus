@@ -1,6 +1,6 @@
 // An agent's face: the picture its owner gave it, else its line icon (a specialist's own, or the terminal).
-import type { Agent } from '@lonca/protocol';
-import { Avatar } from '@lonca/ui';
+import type { Agent } from '@rumpus/protocol';
+import { Avatar } from '@rumpus/ui';
 import { useState } from 'react';
 import { specialistIcon } from '../agents/SpecialistDialog';
 import { useFace } from './people';

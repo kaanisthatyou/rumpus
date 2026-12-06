@@ -12,7 +12,7 @@ import type {
   Response,
   WorkspaceState,
   WorkspaceSummary,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { AgentSession, DriverEvent, OpenSession } from '../src/drivers/types.js';
 import { eventPayload, LocalSigner, type SignedEvent } from '../src/identity.js';
@@ -29,7 +29,7 @@ afterAll(() => {
 
 function app(name: string) {
   // A fake Claude Code: found on PATH, signed in, and a session that records what it is sent.
-  const bin = tmp('lonca-team-bin-');
+  const bin = tmp('rumpus-team-bin-');
   writeFileSync(join(bin, 'claude'), '');
   const sessions: {
     emit: (e: DriverEvent) => void;
@@ -50,7 +50,7 @@ function app(name: string) {
     return session;
   };
   const core = new Core({
-    appDir: tmp('lonca-team-'),
+    appDir: tmp('rumpus-team-'),
     language: 'tr',
     env: { PATH: bin },
     platform: 'linux',
@@ -121,7 +121,7 @@ describe('team workspaces between two apps', () => {
     // Only admins invite; a code carries the address and a one-time token.
     const { code } = await kaan.call<{ code: string }>('invites.create', { role: 'editor' });
     expect(code.startsWith('RUMPUS1.')).toBe(true);
-    await expect(arda.call('invites.join', { code: 'LONCA1.bozuk' })).rejects.toThrow('bad_code');
+    await expect(arda.call('invites.join', { code: 'RUMPUS1.bozuk' })).rejects.toThrow('bad_code');
     // Before asking: the invite says which workspace it is for and whether the inviter's app answers. The same
     // code is read from an invite link and with the product's former prefixes and link schemes.
     const { link } = await kaan.call<{ link: string }>('invites.create', { role: 'viewer' });
@@ -129,7 +129,7 @@ describe('team workspaces between two apps', () => {
     for (const pasted of [
       code,
       `rumpus://join/${code}`,
-      ` ${code.replace('RUMPUS1.', 'LONCA1.')}\n`,
+      ` ${code}\n`,
       code.replace('RUMPUS1.', 'SERAI1.'),
       `serai://join/${code.replace('RUMPUS1.', 'SERAI1.')}`,
     ]) {
@@ -197,7 +197,7 @@ describe('team workspaces between two apps', () => {
       kind: 'claude-code',
       name: 'Claude',
       handle: 'claude',
-      folder: tmp('lonca-team-proj-'),
+      folder: tmp('rumpus-team-proj-'),
       mode: 'edit',
       access: { who: 'members', maxMode: 'read', approveOthers: false },
     });
@@ -254,7 +254,7 @@ describe('team workspaces between two apps', () => {
       kind: 'claude-code',
       name: 'Yardımcı',
       handle: 'yardimci',
-      folder: tmp('lonca-team-aproj-'),
+      folder: tmp('rumpus-team-aproj-'),
       mode: 'edit',
       access: { who: 'members', maxMode: 'read', approveOthers: false },
     });
@@ -366,7 +366,7 @@ describe('team workspaces between two apps', () => {
     const project = await kaan.call<ProjectView>('projects.save', {
       name: 'Kumbara',
       areas: [{ path: 'src/ui', member: ardaDevice0, note: 'arayüz' }],
-      folder: tmp('lonca-team-kclone-'),
+      folder: tmp('rumpus-team-kclone-'),
     });
     const synced = await until(async () => {
       const list = await arda.call<ProjectView[]>('projects.list');
@@ -374,7 +374,7 @@ describe('team workspaces between two apps', () => {
     }, 'arda sees the project');
     expect(synced.folder).toBeUndefined();
     expect(synced.areas[0]?.member).toBe(ardaDevice0);
-    const ardaClone = tmp('lonca-team-aclone-');
+    const ardaClone = tmp('rumpus-team-aclone-');
     expect((await arda.call<ProjectView>('projects.save', { ...synced, folder: ardaClone })).folder).toBe(ardaClone);
     await arda.call('projects.status', { id: project.id, next: ['Giriş ekranı'] });
     await until(async () => {
@@ -413,7 +413,7 @@ describe('membership checks', () => {
   }
 
   it('accepts the root and certified members, refuses forgeries, wrong roles and other owners', async () => {
-    const store = new WorkspaceStore(join(tmp('lonca-mem-'), 'lonca.db'), 'X');
+    const store = new WorkspaceStore(join(tmp('rumpus-mem-'), 'rumpus.db'), 'X');
     const m = new Membership(store, 'w1');
     const root = new LocalSigner();
     const ed = new LocalSigner();
@@ -580,7 +580,7 @@ describe('membership checks', () => {
     await expect(kaan.call('friends.add', { code: friend('192.168.1.1:80') })).rejects.toThrow('bad_friend_code');
 
     // A member's own word about where their app listens is kept only in the shape of an IP and a port.
-    const store = new WorkspaceStore(join(tmp('lonca-endpoint-'), 'lonca.db'), 'X');
+    const store = new WorkspaceStore(join(tmp('rumpus-endpoint-'), 'rumpus.db'), 'X');
     store.commit({
       type: 'device.endpoint',
       data: { device: 'X', addresses: ['100.76.1.2:47640', 'evil.example:80/x?', '192.168.1.1:80', 7 as never] },

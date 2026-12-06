@@ -2,7 +2,7 @@
 // Rumpus never reads or copies a CLI's credential files: it only runs the CLI's own status command.
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { CliInfo, CliKind, CliState } from '@lonca/protocol';
+import type { CliInfo, CliKind, CliState } from '@rumpus/protocol';
 import { run as defaultRun, type Runner, type RunResult, which } from './proc.js';
 
 interface AuthReading {

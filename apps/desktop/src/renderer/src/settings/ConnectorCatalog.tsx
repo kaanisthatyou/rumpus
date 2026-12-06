@@ -11,8 +11,8 @@ import {
   installPlans,
   missingFields,
   type RegistryServer,
-} from '@lonca/protocol';
-import { Button, Chip, Icon, Segmented, Spinner, TextField } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Chip, Icon, Segmented, Spinner, TextField } from '@rumpus/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { core, RpcError } from '../rpc';
@@ -56,7 +56,7 @@ function InstallForm({
   const noRuntime = plan?.runtime && runtimes && !runtimes[plan.runtime];
   const needsSecret = plan?.fields.some((f) => f.secret && (values[f.key] ?? '').trim()) && protection === 'none';
   const preview = plan ? connectorFromPlan(plan, values, { name, agents, source: undefined }) : undefined;
-  const open = (url: string) => void window.lonca.shell.openExternal(url);
+  const open = (url: string) => void window.rumpus.shell.openExternal(url);
   const via = (p: InstallPlan) => t(`catalog.via.${p.via}`);
 
   const install = async () => {

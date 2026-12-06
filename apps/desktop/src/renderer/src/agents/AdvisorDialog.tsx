@@ -8,8 +8,8 @@ import {
   PERSONALITY_PROMPTS,
   type Personality,
   type ProviderInfo,
-} from '@lonca/protocol';
-import { Button, Icon, IconButton, Segmented, TextField } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Icon, IconButton, Segmented, TextField } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -265,7 +265,7 @@ export function AdvisorDialog() {
                   <Button
                     size="sm"
                     onClick={async () => {
-                      const dir = await window.lonca.shell.pickFolder();
+                      const dir = await window.rumpus.shell.pickFolder();
                       if (dir) setFolder(dir);
                     }}
                   >

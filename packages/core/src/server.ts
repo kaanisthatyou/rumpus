@@ -2,7 +2,7 @@
 // and later the phone and other members will reach the same methods over the network.
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
@@ -82,7 +82,7 @@ import {
   type WorkspaceLook,
   type WorkspaceState,
   type WorkspaceSummary,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { Accounts } from './accounts.js';
 import { Advisors } from './advisors.js';
 import { detectAgents, loginCommand, readLogin } from './agents.js';
@@ -132,7 +132,7 @@ export interface Peer {
 }
 
 export interface CoreOptions {
-  /** Rumpus's own folder for settings (Electron's userData, or LONCA_HOME). */
+  /** Rumpus's own folder for settings (Electron's userData, or RUMPUS_HOME). */
   appDir: string;
   /** Shortens the reminders' gaps (tests): 0.01 makes minutes into fractions of a second. */
   nudgeScale?: number;
@@ -240,6 +240,23 @@ type Handler<M extends MethodName> = (params: CoreMethods[M]['params']) => Promi
 
 const MAX_TEXT = LIMITS.message;
 const CHANNEL_NAME = /^[\p{Ll}\p{N}][\p{Ll}\p{N}-]{0,39}$/u;
+
+/** A workspace's database file. */
+const DB_FILE = 'rumpus.db';
+
+/**
+ * A workspace folder made before its database file had today's name holds exactly one other `<name>.db`; it is
+ * renamed, with its write-ahead log and shared memory, once and before anything opens it.
+ */
+export function adoptDatabase(dir: string): void {
+  if (existsSync(join(dir, DB_FILE)) || !isDir(dir)) return;
+  const others = readdirSync(dir).filter((f) => /^[a-z]+\.db$/.test(f));
+  if (others.length !== 1) return;
+  const old = others[0] as string;
+  for (const suffix of ['-wal', '-shm', '']) {
+    if (existsSync(join(dir, old + suffix))) renameSync(join(dir, old + suffix), join(dir, DB_FILE + suffix));
+  }
+}
 
 function isDir(path: string): boolean {
   try {
@@ -1371,7 +1388,8 @@ export class Core {
     const summary = this.registry().find((w) => w.id === id);
     const kind = summary?.kind ?? 'personal';
     const dir = join(this.dataDir(), 'workspaces', id);
-    const store = new WorkspaceStore(join(dir, 'lonca.db'), this.deviceId);
+    adoptDatabase(dir);
+    const store = new WorkspaceStore(join(dir, DB_FILE), this.deviceId);
     const orphans = store.closeOrphanJobs(
       Date.now(),
       (job) => kind !== 'team' || this.agentOwner(store, job.agentId) === this.deviceId,

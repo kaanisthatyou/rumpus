@@ -20,10 +20,10 @@ const L = locale('tr');
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-layout-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-layout-'));
 // Stands in for the desktop: where an agent works when no folder is picked.
-const desktop = mkdtempSync(join(tmpdir(), 'lonca-e2e-desktop-'));
-const other = mkdtempSync(join(tmpdir(), 'lonca-e2e-other-'));
+const desktop = mkdtempSync(join(tmpdir(), 'rumpus-e2e-desktop-'));
+const other = mkdtempSync(join(tmpdir(), 'rumpus-e2e-other-'));
 // A 1 × 1 PNG for the agent's picture.
 const picture = join(other, 'felix.png');
 writeFileSync(
@@ -33,7 +33,7 @@ writeFileSync(
     'base64',
   ),
 );
-const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-layout-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-e2e-layout-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -78,9 +78,9 @@ async function launch() {
     env: {
       ...process.env,
       [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`,
-      LONCA_HOME: home,
-      LONCA_LANG: 'tr',
-      LONCA_DESKTOP_DIR: desktop,
+      RUMPUS_HOME: home,
+      RUMPUS_LANG: 'tr',
+      RUMPUS_DESKTOP_DIR: desktop,
     },
   });
   current = app;

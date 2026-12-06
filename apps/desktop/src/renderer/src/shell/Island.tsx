@@ -5,8 +5,8 @@
 // while it works and becomes the answer when it ends. Tool calls, commands and code never appear on it. The feed
 // scrolls and keeps to its newest line unless it was scrolled up. Clicks pass through to the desktop except over
 // the text box and the feed.
-import type { Channel, Job, Message, Settings, WorkspaceState, WorkspaceSummary } from '@lonca/protocol';
-import { Icon, IconButton, Mark } from '@lonca/ui';
+import type { Channel, Job, Message, Settings, WorkspaceState, WorkspaceSummary } from '@rumpus/protocol';
+import { Icon, IconButton, Mark } from '@rumpus/ui';
 import { type FormEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { concernsMe } from '../agents/owner';
@@ -15,7 +15,7 @@ import { core } from '../rpc';
 import { type AgentTurn, addAnswer, addMine, setLines, type Turn, updateJob, view } from './island-feed';
 import { plain } from './island-text';
 
-const LAST = 'lonca.quick.channel';
+const LAST = 'rumpus.quick.channel';
 /** How close to the bottom the feed counts as following the newest line, in pixels. */
 const STICK = 32;
 
@@ -125,7 +125,7 @@ function AgentCard({ turn, now, sameWhere }: { turn: AgentTurn; now: number; sam
           </p>
         )}
         {waiting && (
-          <button type="button" className="isle-card__open" onClick={() => void window.lonca.quick.openApp()}>
+          <button type="button" className="isle-card__open" onClick={() => void window.rumpus.quick.openApp()}>
             <Icon name="home" size={13} />
             {t('quick.openApp')}
           </button>
@@ -261,12 +261,12 @@ export function Island() {
       const next = Boolean((e.target as Element | null)?.closest?.('[data-solid]'));
       if (next === solid) return;
       solid = next;
-      void window.lonca.quick.solid(next);
+      void window.rumpus.quick.solid(next);
     };
     const leave = () => {
       if (!solid) return;
       solid = false;
-      void window.lonca.quick.solid(false);
+      void window.rumpus.quick.solid(false);
     };
     document.addEventListener('mousemove', point);
     document.addEventListener('mouseleave', leave);
@@ -420,7 +420,7 @@ export function Island() {
             placeholder={t('quick.placeholder')}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') void window.lonca.quick.hide();
+              if (e.key === 'Escape') void window.rumpus.quick.hide();
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 void send();
@@ -435,9 +435,9 @@ export function Island() {
             icon="home"
             label={t('quick.openApp')}
             size="sm"
-            onClick={() => void window.lonca.quick.openApp()}
+            onClick={() => void window.rumpus.quick.openApp()}
           />
-          <IconButton icon="close" label={t('quick.hide')} size="sm" onClick={() => void window.lonca.quick.hide()} />
+          <IconButton icon="close" label={t('quick.hide')} size="sm" onClick={() => void window.rumpus.quick.hide()} />
         </form>
         <p className="island__hint" role="status">
           {note ? (

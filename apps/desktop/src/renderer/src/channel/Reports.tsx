@@ -11,8 +11,8 @@ import {
   type ReportMark,
   reportCode,
   reportTitle,
-} from '@lonca/protocol';
-import { Button, Icon, IconButton, Spinner } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Icon, IconButton, Spinner } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

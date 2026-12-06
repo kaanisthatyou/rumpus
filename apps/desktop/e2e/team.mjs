@@ -1,4 +1,4 @@
-// Two real apps on one computer, talking over loopback instead of Tailscale: Kaan makes a team lonca and invites
+// Two real apps on one computer, talking over loopback instead of Tailscale: Kaan makes a team rumpus and invites
 // Arda as an editor, Arda joins with the code, Kaan approves, and messages travel both ways. Then Kaan's agent (a
 // fake Claude Code on Kaan's PATH only) is opened to editors, and Arda's mention runs it on Kaan's computer. Last,
 // Arda closes the window (the app stays in the tray and keeps receiving), then quits: Kaan's message written
@@ -22,7 +22,7 @@ const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
 function home(name) {
-  const dir = mkdtempSync(join(tmpdir(), `lonca-e2e-team-${name}-`));
+  const dir = mkdtempSync(join(tmpdir(), `rumpus-e2e-team-${name}-`));
   writeFileSync(
     join(dir, 'settings.json'),
     JSON.stringify({
@@ -40,7 +40,7 @@ function home(name) {
 }
 
 // The fake Claude Code, in npm's shim format, for Kaan's app only.
-const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-team-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-e2e-team-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -50,7 +50,7 @@ if (process.platform === 'win32') {
 } else {
   writeFileSync(join(bin, 'claude'), `#!/bin/sh\nexec node "${join(bin, 'fake-claude.mjs')}" "$@"\n`, { mode: 0o755 });
 }
-const project = mkdtempSync(join(tmpdir(), 'lonca-e2e-team-project-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-e2e-team-project-'));
 writeFileSync(join(project, 'README.md'), '# Fake project\n');
 
 async function launch(name, withClaude = false, existing = undefined) {
@@ -63,10 +63,10 @@ async function launch(name, withClaude = false, existing = undefined) {
     env: {
       ...process.env,
       ...(withClaude ? { [pathKey]: `${bin}${delimiter}${process.env[pathKey]}` } : {}),
-      LONCA_HOME: dir,
-      LONCA_LANG: 'tr',
-      LONCA_PEER_HOST: '127.0.0.1',
-      LONCA_PEER_PORT: '0',
+      RUMPUS_HOME: dir,
+      RUMPUS_LANG: 'tr',
+      RUMPUS_PEER_HOST: '127.0.0.1',
+      RUMPUS_PEER_PORT: '0',
     },
   });
   await app.evaluate(({ dialog }, folder) => {
@@ -90,7 +90,7 @@ async function launch(name, withClaude = false, existing = undefined) {
 const kaan = await launch('Kaan', true);
 let arda = await launch('Arda');
 try {
-  // Kaan: a team lonca and an invite for an editor.
+  // Kaan: a team rumpus and an invite for an editor.
   let p = kaan.page;
   await p.getByRole('button', { name: L.shell.newWorkspace }).click();
   let dialog = p.getByRole('dialog', { name: L.shell.newWorkspace });
@@ -115,7 +115,13 @@ try {
   p = arda.page;
   const packaged = process.env.E2E_EXE ? join(appDir, process.env.E2E_EXE) : undefined;
   spawn(packaged ?? electronPath, [...(packaged ? [] : [appDir]), `rumpus://join/${code}`], {
-    env: { ...process.env, LONCA_HOME: arda.dir, LONCA_LANG: 'tr', LONCA_PEER_HOST: '127.0.0.1', LONCA_PEER_PORT: '0' },
+    env: {
+      ...process.env,
+      RUMPUS_HOME: arda.dir,
+      RUMPUS_LANG: 'tr',
+      RUMPUS_PEER_HOST: '127.0.0.1',
+      RUMPUS_PEER_PORT: '0',
+    },
     stdio: 'ignore',
   });
   dialog = p.getByRole('dialog', { name: L.workspaces.join });
@@ -140,7 +146,7 @@ try {
   await kaan.shot('request');
   await requests.getByRole('button', { name: L.invite.approve }).click();
 
-  // Arda: the lonca opens with Kaan's channel; a message goes over.
+  // Arda: the rumpus opens with Kaan's channel; a message goes over.
   p = arda.page;
   const ekip = p.getByRole('button', { name: 'Ekip', exact: true });
   await ekip.waitFor({ timeout: 30_000 });
@@ -170,7 +176,7 @@ try {
   await kaan.shot('typing');
   await ardaBox.fill('');
 
-  // Kaan in the personal lonca: a message from Arda marks the team lonca in the rail.
+  // Kaan in the personal rumpus: a message from Arda marks the team rumpus in the rail.
   await kaan.page.getByRole('button', { name: L.shell.workspace, exact: true }).click();
   await ardaBox.fill('Kaan, arka planda mısın?');
   await ardaBox.press('Enter');

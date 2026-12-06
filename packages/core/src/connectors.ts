@@ -21,7 +21,7 @@ import {
   SECRET_NAME,
   TOOL_POLICIES,
   type ToolPolicy,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { newId } from './ids.js';
 import { connectorEnv, McpAuthError, type McpCallResult, McpClient, McpError, type McpTarget } from './mcp.js';
 import {

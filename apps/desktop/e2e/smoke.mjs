@@ -16,7 +16,7 @@ const appDir = join(here, '..');
 const electronPath = createRequire(import.meta.url)('electron');
 const lang = process.env.E2E_LANG === 'en' ? 'en' : 'tr';
 const L = locale(lang);
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-'));
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
@@ -25,7 +25,7 @@ async function launch() {
   const app = await electron.launch({
     executablePath: packaged ?? electronPath,
     args: packaged ? [] : [appDir],
-    env: { ...process.env, LONCA_HOME: home, LONCA_LANG: lang, ELECTRON_RENDERER_URL: '' },
+    env: { ...process.env, RUMPUS_HOME: home, RUMPUS_LANG: lang, ELECTRON_RENDERER_URL: '' },
   });
   const page = await app.firstWindow();
   const errors = [];
@@ -130,7 +130,7 @@ try {
   assert.equal(await second.page.getByRole('heading', { name: L.launcher.steps.language }).count(), 0);
   await shot(second.page, 'restart');
 
-  // A team lonca next to the personal one: its own channels; switching back finds the personal one as it was.
+  // A team rumpus next to the personal one: its own channels; switching back finds the personal one as it was.
   const p = second.page;
   const genel = L.shell.defaultChannel;
   await p.getByRole('button', { name: genel, exact: true }).click();
@@ -144,7 +144,7 @@ try {
   await p.getByRole('heading', { name: 'Ekip', exact: true }).waitFor();
   await p.getByText(L.shell.teamStorage).waitFor();
   assert.equal(await p.locator('.msg', { hasText: 'kişisel not' }).count(), 0);
-  await shot(p, 'team-lonca');
+  await shot(p, 'team-rumpus');
   await p.getByRole('button', { name: L.shell.workspace, exact: true }).click();
   await p.locator('.msg', { hasText: 'kişisel not' }).waitFor();
   await p.getByRole('button', { name: 'Ekip', exact: true }).waitFor();

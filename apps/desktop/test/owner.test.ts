@@ -1,6 +1,6 @@
 // Whose a job and a message are, for sounds and notifications: nobody is told about what is not theirs, and
 // nobody's agent is announced under someone else's name.
-import type { Advisor, Agent, Job, Message, WorkspaceState } from '@lonca/protocol';
+import type { Advisor, Agent, Job, Message, WorkspaceState } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { agentLabel, concernsMe, runsHere, senderOf } from '../src/renderer/src/agents/owner';
 

@@ -1,6 +1,6 @@
 // Settings → Shortcuts: every action's key combination, recorded by pressing it, with conflicts refused.
-import { SHORTCUTS, type ShortcutAction } from '@lonca/protocol';
-import { Button, Kbd } from '@lonca/ui';
+import { SHORTCUTS, type ShortcutAction } from '@rumpus/protocol';
+import { Button, Kbd } from '@rumpus/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bindings, comboLabel, comboOf } from '../keys';
@@ -58,7 +58,7 @@ export function ShortcutsPanel() {
       setProblem(undefined);
       // The global one is tried first: when another app holds the keys, the old ones stay.
       if (action === 'quickEntry') {
-        void window.lonca.quick.setKey(combo).then((ok) => {
+        void window.rumpus.quick.setKey(combo).then((ok) => {
           if (ok) void patch({ shortcuts: next });
           else setProblem(t('shortcuts.globalTaken'));
         });

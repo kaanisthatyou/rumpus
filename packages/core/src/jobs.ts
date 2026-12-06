@@ -26,7 +26,7 @@ import {
   REPORT_DECISIONS_MAX,
   splitResult,
   type TranscriptEntry,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { openClaude } from './drivers/claude.js';
 import { openCodex } from './drivers/codex.js';
 import type { AgentSession, Attachment, DriverEvent, OpenSession } from './drivers/types.js';
@@ -134,7 +134,7 @@ interface Ask {
 }
 
 /** Approval ids of gateway asks; the CLI's own ids never start with it. */
-const ASK = 'lonca-ask-';
+const ASK = 'rumpus-ask-';
 /** How long a connector call waits for a person before it counts as denied. */
 const ASK_MS = 10 * 60_000;
 

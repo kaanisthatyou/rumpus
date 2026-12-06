@@ -1,6 +1,6 @@
 // A right click's menu: a short list of deeds next to the pointer, kept inside the window. Esc, a press elsewhere
 // or a deed closes it; arrow keys move between the lines. Rendered from App.tsx, outside the middle column.
-import { Icon } from '@lonca/ui';
+import { Icon } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { type KeyboardEvent, type MouseEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type ContextMenu, type MenuItem, useApp } from '../store';

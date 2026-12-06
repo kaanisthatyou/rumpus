@@ -25,7 +25,7 @@ It is not a relay or a hosted service (PLAN.md 6.5):
 ## Build
 
 ```sh
-pnpm --filter @lonca/keeper build      # apps/keeper/dist/keeper.mjs, one file
+pnpm --filter @rumpus/keeper build      # apps/keeper/dist/keeper.mjs, one file
 ```
 
 ## Join a workspace
@@ -48,7 +48,7 @@ Wants=network-online.target
 
 [Service]
 User=rumpus
-Environment=LONCA_HOME=/var/lib/rumpus-keeper
+Environment=RUMPUS_HOME=/var/lib/rumpus-keeper
 ExecStart=/usr/bin/node /opt/rumpus-keeper/keeper.mjs run
 Restart=always
 RestartSec=10
@@ -61,16 +61,16 @@ ReadWritePaths=/var/lib/rumpus-keeper
 WantedBy=multi-user.target
 ```
 
-Run the `join` step as the same user with the same `LONCA_HOME`, with the service stopped (one keeper per data
+Run the `join` step as the same user with the same `RUMPUS_HOME`, with the service stopped (one keeper per data
 folder; a second one stops at once). With ufw: `ufw allow in on tailscale0 to any port 47640 proto tcp`.
 
 ## Environment
 
 | Variable | Meaning |
 |---|---|
-| `LONCA_HOME` | Data folder (default `~/.rumpus-keeper`): its key (`identity.json`, readable by its user only), settings, workspaces |
-| `LONCA_PEER_HOST` | Listen on this address instead of the Tailscale one (tests) |
-| `LONCA_PEER_PORT` | And this port (default 47640) |
+| `RUMPUS_HOME` | Data folder (default `~/.rumpus-keeper`): its key (`identity.json`, readable by its user only), settings, workspaces |
+| `RUMPUS_PEER_HOST` | Listen on this address instead of the Tailscale one (tests) |
+| `RUMPUS_PEER_PORT` | And this port (default 47640) |
 
 The private key sits in a file readable only by the keeper's user, since a server has no keychain to seal it with.
 Whoever can read that file can act as the keeper: post messages under its name with its permission level (Viewer:

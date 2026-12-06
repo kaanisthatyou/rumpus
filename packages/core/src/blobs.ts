@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CoreError, type ImageRef, LIMITS } from '@lonca/protocol';
+import { CoreError, type ImageRef, LIMITS } from '@rumpus/protocol';
 
 const TYPES: Record<string, string> = {
   'image/png': 'png',

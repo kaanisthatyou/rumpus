@@ -1,6 +1,6 @@
 // The keeper's command line. Logs go to stdout, one line each, for journald or a terminal.
 import { hostname } from 'node:os';
-import type { InviteCheck, WorkspaceSummary } from '@lonca/protocol';
+import type { InviteCheck, WorkspaceSummary } from '@rumpus/protocol';
 import {
   defaultHome,
   describe,
@@ -23,10 +23,10 @@ const REPORT_MS = 5000;
 
 function start(home: string): Keeper {
   process.on('exit', takeLock(home));
-  const peerHost = process.env.LONCA_PEER_HOST;
+  const peerHost = process.env.RUMPUS_PEER_HOST;
   const k = openKeeper({
     home,
-    ...(peerHost ? { peerHost, peerPort: Number(process.env.LONCA_PEER_PORT) || 0 } : {}),
+    ...(peerHost ? { peerHost, peerPort: Number(process.env.RUMPUS_PEER_PORT) || 0 } : {}),
   });
   const stop = (signal: string) => {
     log(`stopping (${signal})`);

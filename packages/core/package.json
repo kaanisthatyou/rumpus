@@ -1,5 +1,5 @@
 {
-  "name": "@lonca/core",
+  "name": "@rumpus/core",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,7 +11,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@lonca/protocol": "workspace:*",
+    "@rumpus/protocol": "workspace:*",
     "cross-spawn": "7.0.6"
   },
   "devDependencies": {

@@ -10,7 +10,7 @@ const components: Components = {
       href={href}
       onClick={(e) => {
         e.preventDefault();
-        if (href && /^https:\/\//.test(href)) void window.lonca.shell.openExternal(href);
+        if (href && /^https:\/\//.test(href)) void window.rumpus.shell.openExternal(href);
       }}
     >
       {children}

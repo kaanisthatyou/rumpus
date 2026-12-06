@@ -18,10 +18,10 @@ const L = locale('tr');
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-spec-'));
-const project = mkdtempSync(join(tmpdir(), 'lonca-e2e-spec-project-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-spec-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-e2e-spec-project-'));
 writeFileSync(join(project, 'README.md'), '# Fake project\n');
-const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-spec-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-e2e-spec-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -61,7 +61,7 @@ const pathKey = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH')
 const app = await electron.launch({
   executablePath: packaged ?? electronPath,
   args: packaged ? [] : [appDir],
-  env: { ...process.env, [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`, LONCA_HOME: home, LONCA_LANG: 'tr' },
+  env: { ...process.env, [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`, RUMPUS_HOME: home, RUMPUS_LANG: 'tr' },
 });
 current = app;
 const page = await app.firstWindow();

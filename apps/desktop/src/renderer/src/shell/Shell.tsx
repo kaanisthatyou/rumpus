@@ -1,5 +1,5 @@
-import { type CliKind, type Job, MEMBER_ROLES, type MemberRole } from '@lonca/protocol';
-import { Avatar, Button, Icon, IconButton, type IconName, Kbd, Mark, popIn, stagger } from '@lonca/ui';
+import { type CliKind, type Job, MEMBER_ROLES, type MemberRole } from '@rumpus/protocol';
+import { Avatar, Button, Icon, IconButton, type IconName, Kbd, Mark, popIn, stagger } from '@rumpus/ui';
 import type { TFunction } from 'i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';

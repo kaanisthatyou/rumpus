@@ -1,5 +1,5 @@
 // `/goal`: the goal, the agent that works on it, its budget and the done check.
-import { Button, IconButton, Switch, TextField } from '@lonca/ui';
+import { Button, IconButton, Switch, TextField } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

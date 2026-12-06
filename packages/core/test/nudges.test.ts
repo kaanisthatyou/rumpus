@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Agent, Message } from '@lonca/protocol';
+import type { Agent, Message } from '@rumpus/protocol';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { askedIn, Nudger, type NudgerDeps, nudgeButton, nudgeText, type Waiting } from '../src/nudges.js';
 import { WorkspaceStore } from '../src/store.js';
@@ -218,7 +218,7 @@ describe('questions left in an answer', () => {
 
 describe('what waits, in the store', () => {
   it('finds an agent’s unanswered questions and marks its reminders answered on this computer only', () => {
-    const s = new WorkspaceStore(join(tmp('lonca-nudge-'), 'lonca.db'), 'dev1');
+    const s = new WorkspaceStore(join(tmp('rumpus-nudge-'), 'rumpus.db'), 'dev1');
     s.commit({ type: 'channel.created', data: { id: 'c1', name: 'genel', kind: 'channel', topic: '', created: 1 } });
     s.commit({ type: 'channel.created', data: { id: 'c2', name: 'x', kind: 'channel', topic: '', created: 1 } });
     const agent = { kind: 'agent' as const, id: 'a1', name: 'Felix' };
@@ -257,7 +257,7 @@ describe('what waits, in the store', () => {
   });
 
   it('finds an agent’s last answer in a channel until a person writes after it or cites it', () => {
-    const s = new WorkspaceStore(join(tmp('lonca-nudge-'), 'lonca.db'), 'dev1');
+    const s = new WorkspaceStore(join(tmp('rumpus-nudge-'), 'rumpus.db'), 'dev1');
     for (const id of ['c1', 'c2', 'c3'])
       s.commit({ type: 'channel.created', data: { id, name: id, kind: 'channel', topic: '', created: 1 } });
     const agent = { kind: 'agent' as const, id: 'a1', name: 'Felix' };

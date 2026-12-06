@@ -13,13 +13,13 @@ export class Updater {
   private readonly enabled: boolean;
 
   constructor() {
-    // LONCA_UPDATE_TEST lets a development build talk to a test feed (dev-app-update.yml).
-    this.enabled = app.isPackaged || process.env.LONCA_UPDATE_TEST === '1';
+    // RUMPUS_UPDATE_TEST lets a development build talk to a test feed (dev-app-update.yml).
+    this.enabled = app.isPackaged || process.env.RUMPUS_UPDATE_TEST === '1';
     this.state = { status: this.enabled ? 'idle' : 'disabled' };
     if (!this.enabled) return;
     if (!app.isPackaged) autoUpdater.forceDevUpdateConfig = true;
     // Test hook: a local feed only (e2e/update.mjs). Release builds otherwise read GitHub from app-update.yml.
-    const testFeed = process.env.LONCA_UPDATE_URL;
+    const testFeed = process.env.RUMPUS_UPDATE_URL;
     const testing = Boolean(testFeed && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(testFeed));
     if (testing && testFeed) autoUpdater.setFeedURL({ provider: 'generic', url: testFeed });
     autoUpdater.autoDownload = true;

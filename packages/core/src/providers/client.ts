@@ -1,6 +1,6 @@
 // Talks to model providers over HTTP: OpenAI-style chat completions or Anthropic's messages API, streamed, with a
 // chain of keys (the next key on 401, 403 or 429). Runs in Electron's main process, where the keys are.
-import type { LlmMessage, LlmResult, LlmTool, ProviderWire } from '@lonca/protocol';
+import type { LlmMessage, LlmResult, LlmTool, ProviderWire } from '@rumpus/protocol';
 
 export type ProviderErrorCode =
   | 'bad_request'

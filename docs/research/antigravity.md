@@ -72,13 +72,13 @@ All in the agent UI settings registry (`out/jetskiAgent/main.js`); project-level
 - The UI talks to it with generated protobuf and Connect stubs. Message and enum definitions are readable in `out/jetskiAgent/main.js`, which is the best static map of the protocol.
 - Static limits: prompts, tool schemas, the heuristics for when artifacts are made, knowledge logic, quotas and cloud features sit in the Go binary or server and are not recoverable by reading the JS. Decompiling a stripped 130 MB Go binary is out of scope.
 
-## 6. Recommendations for Lonca
+## 6. Recommendations for Rumpus
 
 **Copy (behavior)**
 1. One conversation list with a first-class "needs attention" state from a single rule (a step waits on a human), ordered waiting, running, idle. This is the core of the mission-control feel.
 2. Approve and deny inline on the list row, so blocked agents clear without opening them.
 3. Queue messages mid-run and deliver at the next safe break; stop at both job and sub-task level.
-4. Review comments as structured data (target, selection, text, approve or changes-requested) attached to the next message, not pasted text. For Lonca: the same on a /todo card or a /goal step plan.
+4. Review comments as structured data (target, selection, text, approve or changes-requested) attached to the next message, not pasted text. For Rumpus: the same on a /todo card or a /goal step plan.
 5. A few presets instead of many knobs, project-level overrides, deny-beats-allow lists, a visible warning on full autonomy.
 6. Per-task worktrees with a merge-back check before closing.
 7. A plan, then proceed gate (plan artifact plus "proceed with N comments") maps directly onto /goal.

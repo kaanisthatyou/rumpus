@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Frame, ProjectView, RecordItem, Response } from '@lonca/protocol';
+import type { Frame, ProjectView, RecordItem, Response } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { frontMatter, readFabrika } from '../src/fabrika.js';
 import { Core } from '../src/server.js';
@@ -10,7 +10,7 @@ const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 const PNG_1X1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
 function fabrika(): string {
-  const root = tmp('lonca-fabrika-');
+  const root = tmp('rumpus-fabrika-');
   mkdirSync(join(root, 'ideas'));
   writeFileSync(join(root, 'ideas', 'README.md'), '# Ideas\n');
   writeFileSync(
@@ -59,8 +59,8 @@ describe('Fabrika import', () => {
   });
 
   it('turns it into records and projects once, without waking advisors', async () => {
-    const bin = tmp('lonca-bin-');
-    const core = new Core({ appDir: tmp('lonca-fab-app-'), language: 'en', env: { PATH: bin }, platform: 'linux' });
+    const bin = tmp('rumpus-bin-');
+    const core = new Core({ appDir: tmp('rumpus-fab-app-'), language: 'en', env: { PATH: bin }, platform: 'linux' });
     let listener: (f: unknown) => void = () => {};
     const sent: Frame[] = [];
     core.attach({ send: (f) => sent.push(f), onFrame: (l) => (listener = l) });
@@ -81,7 +81,7 @@ describe('Fabrika import', () => {
       throw new Error(`no answer: ${method}`);
     };
     const root = fabrika();
-    await expect(call('fabrika.import', { folder: tmp('lonca-empty-') })).rejects.toThrow('not_fabrika');
+    await expect(call('fabrika.import', { folder: tmp('rumpus-empty-') })).rejects.toThrow('not_fabrika');
     expect(await call('fabrika.import', { folder: root })).toEqual({
       ideas: 1,
       references: 1,

@@ -1,5 +1,5 @@
-import { BRAND, CLOCKS, CREW_LAYOUTS, DENSITIES, START_VIEWS, TEXT_SIZES } from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton, type IconName, Segmented, Switch, TextField } from '@lonca/ui';
+import { BRAND, CLOCKS, CREW_LAYOUTS, DENSITIES, START_VIEWS, TEXT_SIZES } from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton, type IconName, Segmented, Switch, TextField } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -183,7 +183,7 @@ function AgentFolder() {
         <Button
           icon="folder"
           onClick={async () => {
-            const dir = await window.lonca.shell.pickFolder();
+            const dir = await window.rumpus.shell.pickFolder();
             if (dir) await patch({ agentFolder: dir });
           }}
         >
@@ -358,7 +358,7 @@ function Updates() {
           </span>
         )}
         {update.status === 'ready' ? (
-          <button type="button" className="upd__go upd__go--ready" onClick={() => void window.lonca.updates.install()}>
+          <button type="button" className="upd__go upd__go--ready" onClick={() => void window.rumpus.updates.install()}>
             <Icon name="download" size={16} />
             {t('update.restart')}
           </button>
@@ -372,7 +372,7 @@ function Updates() {
               setPressed(true);
               setBusy(true);
               try {
-                await window.lonca.updates.check();
+                await window.rumpus.updates.check();
               } finally {
                 setBusy(false);
               }
@@ -400,7 +400,7 @@ function About() {
       <div>
         <Button
           icon="external"
-          onClick={() => void window.lonca.shell.openExternal('https://github.com/kaanisthatyou/rumpus')}
+          onClick={() => void window.rumpus.shell.openExternal('https://github.com/kaanisthatyou/rumpus')}
         >
           {t('settings.source')}
         </Button>

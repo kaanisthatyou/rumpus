@@ -1,7 +1,7 @@
 // The board: /todo cards in four columns. Cards move by drag and drop or by their buttons; a card with an agent
 // becomes a job with one click and follows the job's outcome.
-import { CARD_STATUSES, type Card, type CardStatus } from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton } from '@lonca/ui';
+import { CARD_STATUSES, type Card, type CardStatus } from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +55,7 @@ function CardView({ card, moved }: { card: Card; moved: boolean }) {
       draggable={!editing}
       onDragStart={(e) => {
         const ev = e as unknown as React.DragEvent;
-        ev.dataTransfer.setData('text/lonca-card', card.id);
+        ev.dataTransfer.setData('text/rumpus-card', card.id);
         ev.dataTransfer.effectAllowed = 'move';
       }}
       initial={{ opacity: 0, y: 6 }}
@@ -128,7 +128,7 @@ function Column({ status, cards, moved }: { status: CardStatus; cards: Card[]; m
       className={`col ${over ? 'is-over' : ''}`}
       aria-label={t(`board.status.${status}`)}
       onDragOver={(e) => {
-        if (e.dataTransfer.types.includes('text/lonca-card')) {
+        if (e.dataTransfer.types.includes('text/rumpus-card')) {
           e.preventDefault();
           setOver(true);
         }
@@ -137,7 +137,7 @@ function Column({ status, cards, moved }: { status: CardStatus; cards: Card[]; m
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        const id = e.dataTransfer.getData('text/lonca-card');
+        const id = e.dataTransfer.getData('text/rumpus-card');
         if (id) {
           byHand.set(id, Date.now());
           void updateCard(id, { status });

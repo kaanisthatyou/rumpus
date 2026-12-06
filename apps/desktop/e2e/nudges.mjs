@@ -1,5 +1,5 @@
 // End-to-end test of reminders (PLAN.md 5.23) in the real app, with the fake Claude Code first on PATH and the
-// reminders' minutes made into fractions of a second (LONCA_NUDGE_SCALE): the setting is off until turned on; a job
+// reminders' minutes made into fractions of a second (RUMPUS_NUDGE_SCALE): the setting is off until turned on; a job
 // waits for an approval, the agent types and writes one reminder in its channel and no second; the button under it
 // goes when pressed; the setting turns them off again.
 // Usage: node e2e/nudges.mjs   (after electron-vite build)
@@ -19,10 +19,10 @@ const L = locale('tr');
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
 
-const home = mkdtempSync(join(tmpdir(), 'lonca-e2e-nudge-'));
-const project = mkdtempSync(join(tmpdir(), 'lonca-e2e-nudge-project-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-e2e-nudge-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-e2e-nudge-project-'));
 writeFileSync(join(project, 'README.md'), '# Fake project\n');
-const bin = mkdtempSync(join(tmpdir(), 'lonca-e2e-nudge-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-e2e-nudge-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -81,10 +81,10 @@ const app = await electron.launch({
   env: {
     ...process.env,
     [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`,
-    LONCA_HOME: home,
-    LONCA_LANG: 'tr',
+    RUMPUS_HOME: home,
+    RUMPUS_LANG: 'tr',
     // Fifteen minutes before the reminder: under three seconds.
-    LONCA_NUDGE_SCALE: '0.003',
+    RUMPUS_NUDGE_SCALE: '0.003',
   },
 });
 current = app;

@@ -1,7 +1,7 @@
 import { existsSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BRAND } from '@lonca/protocol';
+import { BRAND } from '@rumpus/protocol';
 import {
   app,
   BrowserWindow,
@@ -28,8 +28,8 @@ import { attachSecrets } from './secrets.js';
 import { Updater } from './updater.js';
 import { loadWindowState, trackWindowState } from './window-state.js';
 
-// LONCA_HOME gives a separate app folder (tests, a second instance next to the normal one).
-if (process.env.LONCA_HOME) app.setPath('userData', process.env.LONCA_HOME);
+// RUMPUS_HOME gives a separate app folder (tests, a second instance next to the normal one).
+if (process.env.RUMPUS_HOME) app.setPath('userData', process.env.RUMPUS_HOME);
 else adoptFormerData();
 
 /**
@@ -274,7 +274,7 @@ function applyBackground(): void {
     if (win && !win.isDestroyed() && !win.isVisible()) showWindow();
   }
   // Only the installed app registers itself with the system; a development run or a test leaves it alone.
-  if (app.isPackaged && !process.env.LONCA_HOME)
+  if (app.isPackaged && !process.env.RUMPUS_HOME)
     app.setLoginItemSettings({ openAtLogin: b.startAtLogin, args: ['--hidden'] });
 }
 
@@ -316,12 +316,12 @@ function startCore(): void {
     serviceName: `${BRAND.name} core`,
     env: {
       ...process.env,
-      LONCA_APP_DIR: appDir,
-      LONCA_LOCALE: process.env.LONCA_LANG ?? app.getLocale(),
+      RUMPUS_APP_DIR: appDir,
+      RUMPUS_LOCALE: process.env.RUMPUS_LANG ?? app.getLocale(),
       // Where agents work when no folder is picked: the desktop as the system knows it (tests give their own).
-      LONCA_DESKTOP_DIR: process.env.LONCA_DESKTOP_DIR ?? desktopDir(),
+      RUMPUS_DESKTOP_DIR: process.env.RUMPUS_DESKTOP_DIR ?? desktopDir(),
       // The built UI, for paired phones (in development the page comes from Vite instead).
-      ...(devUrl ? {} : { LONCA_WEB_DIR: join(here, '../renderer') }),
+      ...(devUrl ? {} : { RUMPUS_WEB_DIR: join(here, '../renderer') }),
     },
   });
   providers?.attach(core);
@@ -344,7 +344,7 @@ function connect(target: BrowserWindow): void {
   if (!core) return;
   const { port1, port2 } = new MessageChannelMain();
   core.postMessage({ type: 'connect' }, [port1]);
-  target.webContents.postMessage('lonca:port', null, [port2]);
+  target.webContents.postMessage('rumpus:port', null, [port2]);
 }
 
 /** The bridge answers the app's own page in its top frame, not any file that happens to be open in a window. */
@@ -632,7 +632,7 @@ function toggleQuick(): void {
 function start(): void {
   // Invite links open the installed app; a development run, or one with its own folder (a test, a second copy
   // next to the installed one), leaves the system's handlers alone.
-  if (app.isPackaged && !process.env.LONCA_HOME) app.setAsDefaultProtocolClient(BRAND.slug);
+  if (app.isPackaged && !process.env.RUMPUS_HOME) app.setAsDefaultProtocolClient(BRAND.slug);
   takeLink(process.argv);
   app.on('open-url', (event, url) => {
     event.preventDefault();

@@ -23,10 +23,10 @@ const sizes = (process.env.TOUR_SIZES ?? '960x640,1280x820,1440x900')
   .map((s) => s.split('x').map(Number))
   .filter(([w, h]) => w > 0 && h > 0);
 
-const home = mkdtempSync(join(tmpdir(), 'lonca-tour-'));
-const project = mkdtempSync(join(tmpdir(), 'lonca-tour-project-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-tour-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-tour-project-'));
 writeFileSync(join(project, 'README.md'), '# Fake project\n');
-const bin = mkdtempSync(join(tmpdir(), 'lonca-tour-bin-'));
+const bin = mkdtempSync(join(tmpdir(), 'rumpus-tour-bin-'));
 copyFileSync(join(here, 'fake-claude.mjs'), join(bin, 'fake-claude.mjs'));
 if (process.platform === 'win32') {
   writeFileSync(
@@ -57,9 +57,9 @@ const app = await electron.launch({
   env: {
     ...process.env,
     [pathKey]: `${bin}${delimiter}${process.env[pathKey]}`,
-    LONCA_HOME: home,
-    LONCA_LANG: lang,
-    LONCA_DESKTOP_DIR: project,
+    RUMPUS_HOME: home,
+    RUMPUS_LANG: lang,
+    RUMPUS_DESKTOP_DIR: project,
   },
 });
 const page = await app.firstWindow();

@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Agent, Channel, Goal, Job } from '@lonca/protocol';
+import type { Agent, Channel, Goal, Job } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { Goals, gitWorktrees, parsePlan } from '../src/goals.js';
 import { newId } from '../src/ids.js';
@@ -15,14 +15,14 @@ const settle = async () => {
 };
 
 function setup(checks: boolean[] = []) {
-  const store = new WorkspaceStore(join(tmp('lonca-goal-'), 'lonca.db'), 'dev');
+  const store = new WorkspaceStore(join(tmp('rumpus-goal-'), 'rumpus.db'), 'dev');
   const channel: Channel = { id: 'c1', name: 'genel', kind: 'channel', topic: '', created: 1 };
   const agent: Agent = {
     id: 'ag',
     kind: 'claude-code',
     name: 'Claude',
     handle: 'claude',
-    folder: tmp('lonca-goal-work-'),
+    folder: tmp('rumpus-goal-work-'),
     mode: 'edit',
     instructions: '',
     created: 1,
@@ -65,7 +65,7 @@ function setup(checks: boolean[] = []) {
     },
     me: () => ({ id: 'dev', name: 'Kaan', language: 'tr' }),
     git: gitWorktrees(run),
-    worktreesDir: join(tmp('lonca-goal-trees-'), 'worktrees'),
+    worktreesDir: join(tmp('rumpus-goal-trees-'), 'worktrees'),
     emitGoal: () => {},
     emitMessage: () => {},
     runCheck: async () => ({ ok: checks.shift() ?? true, output: 'FAIL src/a.test.ts' }),

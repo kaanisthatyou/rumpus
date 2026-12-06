@@ -4,7 +4,7 @@
 // mostly works on what that every job is told about. Like Fabrika since 2026-10-16, areas never block anyone.
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
-import type { GitState, Project, ProjectArea, ProjectStatus } from '@lonca/protocol';
+import type { GitState, Project, ProjectArea, ProjectStatus } from '@rumpus/protocol';
 import type { Runner } from './proc.js';
 
 export const EMPTY_STATUS = (id: string): ProjectStatus => ({ id, leftOff: '', milestones: [], next: [], updated: 0 });
@@ -164,13 +164,7 @@ export function parseProgress(markdown: string): Pick<ProjectStatus, 'leftOff' |
  * (or one from under a former name).
  */
 export function readProgressFile(folder: string): Pick<ProjectStatus, 'leftOff' | 'milestones' | 'next'> | undefined {
-  for (const name of [
-    'progress.md',
-    'PROGRESS.md',
-    join('.rumpus', 'status.md'),
-    join('.serai', 'status.md'),
-    join('.lonca', 'status.md'),
-  ]) {
+  for (const name of ['progress.md', 'PROGRESS.md', join('.rumpus', 'status.md'), join('.serai', 'status.md')]) {
     const file = join(folder, name);
     if (!existsSync(file)) continue;
     try {

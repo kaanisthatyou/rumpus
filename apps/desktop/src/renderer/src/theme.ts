@@ -1,4 +1,4 @@
-import type { Settings, TextSize } from '@lonca/protocol';
+import type { Settings, TextSize } from '@rumpus/protocol';
 import { useEffect } from 'react';
 
 const TITLE_BAR = {
@@ -25,10 +25,10 @@ export function useAppearance(settings: Settings | undefined): void {
       root.dataset.motion = settings.motion;
       root.dataset.density = settings.density;
       root.lang = settings.language;
-      void window.lonca.shell.setTitleBar(TITLE_BAR[theme]);
+      void window.rumpus.shell.setTitleBar(TITLE_BAR[theme]);
     };
     apply();
-    void window.lonca.shell.setZoom(ZOOM[settings.textSize] ?? 1);
+    void window.rumpus.shell.setZoom(ZOOM[settings.textSize] ?? 1);
     media.addEventListener('change', apply);
     return () => media.removeEventListener('change', apply);
   }, [settings]);

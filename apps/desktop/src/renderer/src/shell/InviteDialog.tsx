@@ -1,6 +1,6 @@
-// Invites to a team lonca (admins): a role, how long the code lasts, and the one-time code to send.
-import { MEMBER_ROLES, type MemberRole } from '@lonca/protocol';
-import { Button, Icon, IconButton, Segmented } from '@lonca/ui';
+// Invites to a team rumpus (admins): a role, how long the code lasts, and the one-time code to send.
+import { MEMBER_ROLES, type MemberRole } from '@rumpus/protocol';
+import { Button, Icon, IconButton, Segmented } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ export function InviteDialog() {
   const setCode = (_none: undefined) => setInvite(undefined);
   const [copied, setCopied] = useState<'code' | 'link' | 'message'>();
   const copy = async (what: 'code' | 'link' | 'message', text: string) => {
-    await window.lonca.shell.copy(text);
+    await window.rumpus.shell.copy(text);
     setCopied(what);
   };
   const [busy, setBusy] = useState(false);

@@ -6,12 +6,12 @@ import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'n
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize, sep } from 'node:path';
-import type { Frame } from '@lonca/protocol';
+import type { Frame } from '@rumpus/protocol';
 import { type PushMessage, type PushSubscription, sendPush, Vapid } from './push.js';
 
 export const PHONE_PORT = 47620;
 const PAIR_MS = 10 * 60 * 1000;
-const COOKIE = 'lonca_phone';
+const COOKIE = 'rumpus_phone';
 const MAX_BODY = 12 * 1024 * 1024;
 
 export interface PhoneInfo {
@@ -123,8 +123,8 @@ export class PhoneServer {
 
   /** The phone a request comes from, by its key (cookie, or a header for home-screen apps without cookies). */
   private phoneOf(req: IncomingMessage, url: URL): Stored | undefined {
-    const header = req.headers['x-lonca-phone'];
-    const cookie = /(?:^|;\s*)lonca_phone=([\w-]+)/.exec(String(req.headers.cookie ?? ''))?.[1];
+    const header = req.headers['x-rumpus-phone'];
+    const cookie = /(?:^|;\s*)rumpus_phone=([\w-]+)/.exec(String(req.headers.cookie ?? ''))?.[1];
     // An event stream cannot send headers: a home-screen app without cookies names its key in the address.
     const query = url.pathname === '/api/events' ? (url.searchParams.get('k') ?? undefined) : undefined;
     const token = typeof header === 'string' && header ? header : (cookie ?? query);
@@ -179,7 +179,7 @@ export class PhoneServer {
 
   /** Writes: same origin, and a header a cross-site form or image cannot send. */
   private trusted(req: IncomingMessage): boolean {
-    if (req.headers['x-lonca'] !== '1') return false;
+    if (req.headers['x-rumpus'] !== '1') return false;
     const origin = req.headers.origin;
     if (!origin) return true;
     try {
@@ -254,7 +254,7 @@ export class PhoneServer {
             'cache-control': 'no-store',
             connection: 'keep-alive',
           });
-          res.write(': lonca\n\n');
+          res.write(': rumpus\n\n');
           const stop = this.host.subscribe((frame) => res.write(`data: ${JSON.stringify(frame)}\n\n`));
           const ping = setInterval(() => res.write(': ping\n\n'), 25_000);
           this.connected.set(phone.id, (this.connected.get(phone.id) ?? 0) + 1);

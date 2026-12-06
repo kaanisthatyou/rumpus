@@ -16,8 +16,8 @@ import type {
   Job,
   Language,
   Message,
-} from '@lonca/protocol';
-import { BRAND, CoreError } from '@lonca/protocol';
+} from '@rumpus/protocol';
+import { BRAND, CoreError } from '@rumpus/protocol';
 import { newId } from './ids.js';
 import type { Jobs } from './jobs.js';
 import type { Runner } from './proc.js';

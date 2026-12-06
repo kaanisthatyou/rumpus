@@ -1,7 +1,7 @@
 // A project (PLAN.md 5.13): this computer's clone and its git state, the status page (Fabrika's progress.md) and the
 // areas (Fabrika's split.md). People edit the page here; agents keep it current through Rumpus's tools.
-import type { GitState, ProjectView as Project } from '@lonca/protocol';
-import { Button, Icon, IconButton } from '@lonca/ui';
+import type { GitState, ProjectView as Project } from '@rumpus/protocol';
+import { Button, Icon, IconButton } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -46,7 +46,7 @@ function GitPanel({ project }: { project: Project }) {
             size="sm"
             icon="folder"
             onClick={async () => {
-              const dir = await window.lonca.shell.pickFolder();
+              const dir = await window.rumpus.shell.pickFolder();
               if (dir)
                 await saveProject({
                   id: project.id,
@@ -89,7 +89,7 @@ function GitPanel({ project }: { project: Project }) {
           size="sm"
           icon="external"
           label={t('project.openFolder')}
-          onClick={() => project.folder && void window.lonca.shell.openFolder(project.folder)}
+          onClick={() => project.folder && void window.rumpus.shell.openFolder(project.folder)}
         />
       </div>
       {failed ? (

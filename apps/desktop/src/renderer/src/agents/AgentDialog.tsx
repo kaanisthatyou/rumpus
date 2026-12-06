@@ -5,8 +5,8 @@ import {
   type AgentMode,
   type CliKind,
   DEFAULT_ACCESS,
-} from '@lonca/protocol';
-import { Button, IconButton, Segmented, Switch, TextField } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, IconButton, Segmented, Switch, TextField } from '@rumpus/ui';
 import type { TFunction } from 'i18next';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';

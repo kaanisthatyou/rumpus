@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { type ConnectorInfo, OAUTH_REDIRECT_URI } from '@lonca/protocol';
+import { type ConnectorInfo, OAUTH_REDIRECT_URI } from '@rumpus/protocol';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Connectors, type Sealer } from '../src/connectors.js';
 import { challengeParam, discover } from '../src/oauth.js';
@@ -21,7 +21,7 @@ afterEach(() => {
 
 async function setup(options?: Parameters<typeof startFakeOAuthMcp>[0]) {
   const server = await startFakeOAuthMcp(options);
-  const file = join(mkdtempSync(join(tmpdir(), 'lonca-oauth-')), 'connectors.json');
+  const file = join(mkdtempSync(join(tmpdir(), 'rumpus-oauth-')), 'connectors.json');
   const connectors = new Connectors(file, sealer);
   closers.push(() => {
     connectors.close();

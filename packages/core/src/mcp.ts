@@ -7,7 +7,7 @@ import { LineReader } from './drivers/types.js';
 import { killTree, which } from './proc.js';
 
 export const MCP_VERSION = '2025-06-18';
-const CLIENT_INFO = { name: 'lonca', version: '1' };
+const CLIENT_INFO = { name: 'rumpus', version: '1' };
 /** The most a stdio line or an HTTP answer may hold. */
 const MAX_MESSAGE = 8 * 1024 * 1024;
 
@@ -93,7 +93,7 @@ function failAll(pending: Pending, why: string): void {
 
 /** Variables a connector's program never inherits from Rumpus: secrets of other tools and Rumpus's own. */
 const DENY_ENV =
-  /TOKEN|SECRET|PASSW|API_?KEY|CREDENTIAL|^AUTH|^LONCA_|^ELECTRON_|^ANTHROPIC|^OPENAI|^CLAUDE|^CODEX|^GEMINI|^AWS_|^AZURE_|^GOOGLE_APPLICATION|^NODE_OPTIONS$/i;
+  /TOKEN|SECRET|PASSW|API_?KEY|CREDENTIAL|^AUTH|^RUMPUS_|^ELECTRON_|^ANTHROPIC|^OPENAI|^CLAUDE|^CODEX|^GEMINI|^AWS_|^AZURE_|^GOOGLE_APPLICATION|^NODE_OPTIONS$/i;
 
 export function connectorEnv(base: NodeJS.ProcessEnv, own: Record<string, string>): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};

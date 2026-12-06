@@ -5,7 +5,7 @@
 import { randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { MCP_NAME } from '@lonca/protocol';
+import { MCP_NAME } from '@rumpus/protocol';
 
 export interface ToolContext {
   agentId: string;

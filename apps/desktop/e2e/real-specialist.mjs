@@ -17,8 +17,8 @@ const appDir = join(here, '..');
 const L = locale('tr');
 const shots = join(appDir, 'test-results');
 mkdirSync(shots, { recursive: true });
-const home = mkdtempSync(join(tmpdir(), 'lonca-real-spec-'));
-const project = mkdtempSync(join(tmpdir(), 'lonca-real-spec-project-'));
+const home = mkdtempSync(join(tmpdir(), 'rumpus-real-spec-'));
+const project = mkdtempSync(join(tmpdir(), 'rumpus-real-spec-project-'));
 writeFileSync(
   join(project, 'README.md'),
   '# Kumbara\n\nKumbara, harcamaları kategorilere ayıran küçük bir bütçe uygulamasıdır.\n\nTestler: `node test.js`\n',
@@ -53,7 +53,7 @@ writeFileSync(
 const app = await electron.launch({
   executablePath: createRequire(import.meta.url)('electron'),
   args: [appDir],
-  env: { ...process.env, LONCA_HOME: home, LONCA_LANG: 'tr' },
+  env: { ...process.env, RUMPUS_HOME: home, RUMPUS_LANG: 'tr' },
 });
 const page = await app.firstWindow();
 const errors = [];

@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Agent, Channel, Job, Message } from '@lonca/protocol';
+import type { Agent, Channel, Job, Message } from '@rumpus/protocol';
 import { describe, expect, it } from 'vitest';
 import { ClaudeParser, quotaFrom } from '../src/drivers/claude.js';
 import { CodexParser } from '../src/drivers/codex.js';
@@ -14,7 +14,7 @@ import { WorkspaceStore } from '../src/store.js';
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 
 function store() {
-  return new WorkspaceStore(join(tmp('lonca-ws-'), 'lonca.db'), 'dev1');
+  return new WorkspaceStore(join(tmp('rumpus-ws-'), 'rumpus.db'), 'dev1');
 }
 
 const channel = (over: Partial<Channel> = {}): Channel => ({
@@ -222,7 +222,7 @@ describe('CodexParser failures', () => {
 
 describe('resolveLaunch', () => {
   it('reads the real target out of an npm shim', () => {
-    const dir = tmp('lonca-shim-');
+    const dir = tmp('rumpus-shim-');
     writeFileSync(join(dir, 'claude.cmd'), '@ECHO off\r\n"%dp0%\\node_modules\\@x\\bin\\claude.exe"   %*\r\n');
     writeFileSync(
       join(dir, 'codex.cmd'),
@@ -286,7 +286,7 @@ class FakeSession implements AgentSession {
 
 function jobsWith(steering: 'live' | 'queue' = 'live', cliPath: string | null = 'C:\\claude.exe') {
   const s = store();
-  const folder = tmp('lonca-agent-');
+  const folder = tmp('rumpus-agent-');
   const agent: Agent = {
     id: 'a1',
     kind: 'claude-code',
@@ -309,7 +309,7 @@ function jobsWith(steering: 'live' | 'queue' = 'live', cliPath: string | null = 
   };
   const jobs = new Jobs({
     store: s,
-    dir: tmp('lonca-jobs-'),
+    dir: tmp('rumpus-jobs-'),
     clis: async () => [
       {
         kind: 'claude-code',

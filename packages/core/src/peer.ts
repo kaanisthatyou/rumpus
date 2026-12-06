@@ -118,10 +118,10 @@ export class PeerServer {
       }
       const raw = Buffer.concat(chunks).toString('utf8');
       const path = (req.url ?? '').split('?')[0] ?? '';
-      const ws = String(req.headers['x-lonca-ws'] ?? '');
-      const device = String(req.headers['x-lonca-device'] ?? '');
-      const time = String(req.headers['x-lonca-time'] ?? '');
-      const sig = String(req.headers['x-lonca-sig'] ?? '');
+      const ws = String(req.headers['x-rumpus-ws'] ?? '');
+      const device = String(req.headers['x-rumpus-device'] ?? '');
+      const time = String(req.headers['x-rumpus-time'] ?? '');
+      const sig = String(req.headers['x-rumpus-sig'] ?? '');
       if (!this.handlers.open?.has(path)) {
         if (Math.abs(Date.now() - Number(time)) > SKEW_MS) return this.send(res, 401, { error: 'time' });
         const key = this.handlers.keyOf(ws, device);
@@ -163,10 +163,10 @@ export class PeerClient {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'x-lonca-ws': ws,
-        'x-lonca-device': this.deviceId,
-        'x-lonca-time': time,
-        'x-lonca-sig': sig,
+        'x-rumpus-ws': ws,
+        'x-rumpus-device': this.deviceId,
+        'x-rumpus-time': time,
+        'x-rumpus-sig': sig,
       },
       body: raw,
       signal: AbortSignal.timeout(this.timeoutMs),

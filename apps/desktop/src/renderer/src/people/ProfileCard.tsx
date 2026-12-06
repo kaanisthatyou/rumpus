@@ -2,8 +2,8 @@
 // It opens next to the avatar or name that was clicked (or right-clicked), and stands as the preview in
 // Settings → Profile. An agent's card shows who it is, the login it runs on and that login's quota, and
 // leads to its channel. The card is no modal: the page under it stays in use.
-import type { Agent, RoleTag } from '@lonca/protocol';
-import { Button, Chip } from '@lonca/ui';
+import type { Agent, RoleTag } from '@rumpus/protocol';
+import { Button, Chip } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';

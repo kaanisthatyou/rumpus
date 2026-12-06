@@ -1,7 +1,7 @@
 // Fields the agent and specialist forms share: the folder (optional, with this computer's default), the character
 // presets, the login to move to when the agent's own one is out of quota, and the model from the CLI's own list.
-import { AGENT_TRAITS, type CliAccount, type CliKind, type CliModels, TRAITS_MAX, toggleTrait } from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton } from '@lonca/ui';
+import { AGENT_TRAITS, type CliAccount, type CliKind, type CliModels, TRAITS_MAX, toggleTrait } from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton } from '@rumpus/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { core } from '../rpc';
@@ -191,7 +191,7 @@ export function FolderField({ value, onChange }: { value: string; onChange: (fol
         <Button
           size="sm"
           onClick={async () => {
-            const dir = await window.lonca.shell.pickFolder();
+            const dir = await window.rumpus.shell.pickFolder();
             if (dir) onChange(dir);
           }}
         >

@@ -2,8 +2,8 @@
 // group"). Groups are the workspace's, like Discord's categories: every member sees the same ones and an admin
 // arranges them; whether a group is closed is each person's own. A channel moves into a group by dragging it there
 // or from its right-click menu.
-import type { Channel, ChannelGroup } from '@lonca/protocol';
-import { Icon, IconButton, type IconName } from '@lonca/ui';
+import type { Channel, ChannelGroup } from '@rumpus/protocol';
+import { Icon, IconButton, type IconName } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { type ButtonHTMLAttributes, type DragEvent, type MouseEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,7 @@ import { type MenuItem, useApp } from '../store';
 import { openMenu } from './ContextMenu';
 
 /** What a dragged channel carries. */
-const DRAG = 'application/x-lonca-channel';
+const DRAG = 'application/x-rumpus-channel';
 const NO_GROUPS: ChannelGroup[] = [];
 
 export function NavButton({

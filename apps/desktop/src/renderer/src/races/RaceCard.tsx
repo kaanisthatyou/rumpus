@@ -1,7 +1,7 @@
 // A race in the channel (PLAN.md 5.18): its contestants side by side, each with what its job is doing now, how
 // long it took, what it spent and changed, and its answer; then one is picked, or none.
-import type { Agent, Job, Message, Race, RaceEntry } from '@lonca/protocol';
-import { Button, Chip, Icon, LiveDot, Track } from '@lonca/ui';
+import type { Agent, Job, Message, Race, RaceEntry } from '@rumpus/protocol';
+import { Button, Chip, Icon, LiveDot, Track } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

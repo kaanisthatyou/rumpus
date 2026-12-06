@@ -1,4 +1,4 @@
-# Lonca v2 platform research: connectors, voice, team networking
+# Rumpus v2 platform research: connectors, voice, team networking
 
 Date: 2026-10-16. Primary sources where I could fetch them. **(unverified)** marks claims from memory or aggregator pages; check before coding. Search returned mostly aggregators for voice and catalog terms, so A and C are stronger than B.
 
@@ -28,25 +28,25 @@ Date: 2026-10-16. Primary sources where I could fetch them. **(unverified)** mar
 3. PKCE, `resource` (RFC 8707) on authorize and token requests, scopes from the challenge, and validate `iss` (RFC 9207) against the recorded issuer.
 4. Bearer on every request; refresh tokens kept confidential.
 
-Lonca must host one stable CIMD JSON (static page) listing its redirect URIs, keep a DCR fallback, and offer "paste client ID" as a last resort.
+Rumpus must host one stable CIMD JSON (static page) listing its redirect URIs, keep a DCR fallback, and offer "paste client ID" as a last resort.
 
-**Redirect in Electron:** use a **loopback** redirect (`http://127.0.0.1:<random port>/callback`, RFC 8252) and the system browser (`shell.openExternal`), never an embedded window. It needs no protocol registration on Windows or Linux. Some auth servers are strict about ports/schemes **(varies)**. A `lonca://` custom scheme needs `setAsDefaultProtocolClient`, `second-instance` handling and a `.desktop` MIME entry, and some servers refuse it; use it only as a fallback.
+**Redirect in Electron:** use a **loopback** redirect (`http://127.0.0.1:<random port>/callback`, RFC 8252) and the system browser (`shell.openExternal`), never an embedded window. It needs no protocol registration on Windows or Linux. Some auth servers are strict about ports/schemes **(varies)**. A `rumpus://` custom scheme needs `setAsDefaultProtocolClient`, `second-instance` handling and a `.desktop` MIME entry, and some servers refuse it; use it only as a fallback.
 
 **Local stdio:** the spec says stdio servers take credentials from the environment, not OAuth. Most registry packages are `npx`/`uvx`. Recommendation: **do not bundle Node or uv.** Detect them on PATH; if missing, download pinned, checksum-verified portable copies into app data on demand (Node ~30 MB, uv ~15-20 MB **(approx)**). OCI entries show only when Docker is detected.
 
-**Secrets:** [`safeStorage`](https://www.electronjs.org/docs/latest/api/safe-storage). Windows uses DPAPI (protects from other users, not other apps of the same user). Linux uses libsecret or KWallet; with no secret store it returns backend `basic_text` (hardcoded password, effectively plaintext). Check `getSelectedStorageBackend()` at startup and warn, or require an app passphrase in that case. Store encrypted blobs in Lonca's own DB, one per connector.
+**Secrets:** [`safeStorage`](https://www.electronjs.org/docs/latest/api/safe-storage). Windows uses DPAPI (protects from other users, not other apps of the same user). Linux uses libsecret or KWallet; with no secret store it returns backend `basic_text` (hardcoded password, effectively plaintext). Check `getSelectedStorageBackend()` at startup and warn, or require an app passphrase in that case. Store encrypted blobs in Rumpus's own DB, one per connector.
 
 ### A3. One run, per CLI
 
-Lonca owns the connection list and generates a per-run config so a run sees only the chosen connectors:
-- **Claude Code:** `--mcp-config <file> --strict-mcp-config`; remote entries `{type:"http", url, headers}`. Lonca does OAuth itself, refreshes, writes the Bearer header into a temp file, deletes it after (Fabrika already uses `--strict-mcp-config`).
+Rumpus owns the connection list and generates a per-run config so a run sees only the chosen connectors:
+- **Claude Code:** `--mcp-config <file> --strict-mcp-config`; remote entries `{type:"http", url, headers}`. Rumpus does OAuth itself, refreshes, writes the Bearer header into a temp file, deletes it after (Fabrika already uses `--strict-mcp-config`).
 - **Codex:** servers are `[mcp_servers.<name>]` in `config.toml` ([overview](https://www.tembo.io/blog/codex-cli-mcp)). Per run: a throwaway `CODEX_HOME` with a generated config (copy the auth file), or `-c` overrides **(syntax unverified)**. Pass bearer tokens through env vars.
 - **Gemini CLI:** `mcpServers` in `settings.json`; project `.gemini/settings.json` overrides user settings; `--allowed-mcp-server-names` filters ([docs](https://geminicli.com/docs/tools/mcp-server/)). Use a per-run working dir with generated settings.
-- Fallback for CLIs that cannot be scoped: one local MCP proxy on 127.0.0.1 with a per-run token that fans out to the chosen servers (secrets never leave Lonca, one audit point). Not needed for v1.
+- Fallback for CLIs that cannot be scoped: one local MCP proxy on 127.0.0.1 with a per-run token that fans out to the chosen servers (secrets never leave Rumpus, one audit point). Not needed for v1.
 
 ### A4. Recommendation (v1)
 
-- **Curated list** (~30 entries in a JSON file shipped with releases): each points at a registry `server.json` name and adds Lonca notes (icon, category, tested CLIs, secrets). Only these get "Verified by Lonca".
+- **Curated list** (~30 entries in a JSON file shipped with releases): each points at a registry `server.json` name and adds Rumpus notes (icon, category, tested CLIs, secrets). Only these get "Verified by Rumpus".
 - **Registry search** (live, cached) shown as "Community, unreviewed" with namespace status and a warning that local servers run with the user's permissions.
 - "One click" per type: remote no-auth = write entry; remote OAuth = browser, loopback callback; remote API key = one secret field; MCPB = download, hash check, `user_config` form; npx/uvx = runtime check (offer download), env form from `server.json`; every flow ends with a Test button (`initialize` + `tools/list`).
 - Enable connectors per workspace/channel with a tool allow-list and an approval before first use. Defer: own registry mirror, MCP proxy, ratings.
@@ -70,7 +70,7 @@ Lonca owns the connection list and generates a per-run config so a run sees only
 - **Kokoro** (Apache-2.0, 82M): great English, but languages are English, Japanese, Chinese, French, Italian, Portuguese, Spanish, Hindi ([aggregator](https://tts.ai/voices/kokoro/?lang=tr)); no Turkish. Optional English voice.
 - **Cloud TTS:** ElevenLabs (best quality, WebSocket streaming), OpenAI, Gemini; all handle Turkish.
 
-**OpenAI-compatible endpoints** are the common plug: `POST /v1/audio/transcriptions` (multipart `file`, `model`, `language`) and `POST /v1/audio/speech` (JSON `model`, `input`, `voice`, `response_format`, streamed audio back). Groq, speaches/faster-whisper-server, LocalAI, whisper.cpp's server and Kokoro-FastAPI speak it **(unverified per project)**. One "Custom voice server" setting (base URL, key, model, voice) lets users bring their own; Lonca's own local engines sit behind the same internal interface.
+**OpenAI-compatible endpoints** are the common plug: `POST /v1/audio/transcriptions` (multipart `file`, `model`, `language`) and `POST /v1/audio/speech` (JSON `model`, `input`, `voice`, `response_format`, streamed audio back). Groq, speaches/faster-whisper-server, LocalAI, whisper.cpp's server and Kokoro-FastAPI speak it **(unverified per project)**. One "Custom voice server" setting (base URL, key, model, voice) lets users bring their own; Rumpus's own local engines sit behind the same internal interface.
 
 ### B2. Electron mechanics
 
@@ -102,7 +102,7 @@ Lonca owns the connection list and generates a per-run config so a run sees only
 
 - **Detect and guide:** reuse the flow above plus one-button states: not installed (download link or `winget install Tailscale.Tailscale`), not logged in, wrong tailnet (explain inviting users or node sharing).
 - **`tailscale serve`** for the phone PWA as today; needs MagicDNS + HTTPS enabled on the tailnet; fall back to `http://100.x` in a plain browser tab.
-- **Embedding ([tsnet](https://tailscale.com/kb/1244/tsnet/)):** a Go library giving a program its own userspace tailnet node. It would be a Go sidecar (per-OS/arch build, ~20-30 MB **(approx)**) exposing a local port; no driver or admin rights, no conflict with an installed Tailscale, but every Lonca node logs in separately (counts toward device limits). Worth it only if "install Tailscale" proves the main drop-off. Not v1. (libtailscale: not researched.)
+- **Embedding ([tsnet](https://tailscale.com/kb/1244/tsnet/)):** a Go library giving a program its own userspace tailnet node. It would be a Go sidecar (per-OS/arch build, ~20-30 MB **(approx)**) exposing a local port; no driver or admin rights, no conflict with an installed Tailscale, but every Rumpus node logs in separately (counts toward device limits). Worth it only if "install Tailscale" proves the main drop-off. Not v1. (libtailscale: not researched.)
 - **[Headscale](https://github.com/juanfont/headscale):** self-hosted control server for the official clients; document as an advanced option, do not build on it.
 - **Alternatives:** [iroh](https://www.iroh.computer/) (QUIC, hole punching, relays, keys as node IDs; needs a Rust sidecar or bindings, **maturity unverified**). WebRTC data channels work in Electron but need signaling plus STUN/TURN, i.e. infrastructure anyway, which is the relay below.
 

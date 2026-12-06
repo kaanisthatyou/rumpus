@@ -8,7 +8,7 @@ import {
   type SettingsPatch,
   SettingsPatchSchema,
   SettingsSchema,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 
 /** Settings live in one JSON file, written atomically. A damaged file falls back to the defaults. */
 export class SettingsStore {

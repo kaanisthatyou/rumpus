@@ -4,7 +4,7 @@
 // A command the agent ran in the background outlives its turn: while the process lives, its end starts a turn of
 // the CLI's own (`task_notification`), which Rumpus shows as a job that goes on (`wake`).
 import { type ChildProcess, spawn } from 'node:child_process';
-import { type AgentMode, MCP_NAME, type Quota, type Usage } from '@lonca/protocol';
+import { type AgentMode, MCP_NAME, type Quota, type Usage } from '@rumpus/protocol';
 import { killTree } from '../proc.js';
 import {
   type AgentSession,

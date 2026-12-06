@@ -1,6 +1,6 @@
 // Settings → Phone: serve the UI to this person's phones over Tailscale, pair a phone with a QR, cut one off.
-import type { PhoneState } from '@lonca/protocol';
-import { Button, Icon, IconButton, Switch } from '@lonca/ui';
+import type { PhoneState } from '@rumpus/protocol';
+import { Button, Icon, IconButton, Switch } from '@rumpus/ui';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

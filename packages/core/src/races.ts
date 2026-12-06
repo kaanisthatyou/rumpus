@@ -15,7 +15,7 @@ import {
   type Message,
   type Race,
   type RaceInput,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 import { newId } from './ids.js';
 import type { Jobs } from './jobs.js';
 import type { Runner } from './proc.js';

@@ -1,6 +1,6 @@
 // Making or changing a project: its name, what it is, this computer's clone, and the areas (who mostly works on what).
-import type { ProjectArea, ProjectView } from '@lonca/protocol';
-import { Button, Icon, IconButton, TextField } from '@lonca/ui';
+import type { ProjectArea, ProjectView } from '@rumpus/protocol';
+import { Button, Icon, IconButton, TextField } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -98,7 +98,7 @@ export function ProjectDialog() {
               <Button
                 size="sm"
                 onClick={async () => {
-                  const dir = await window.lonca.shell.pickFolder();
+                  const dir = await window.rumpus.shell.pickFolder();
                   if (dir) setFolder(dir);
                 }}
               >

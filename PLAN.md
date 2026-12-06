@@ -859,7 +859,7 @@ Built and verified (unit tests, and the real app driven against a fake Claude Co
   job), stop, refused tools shown as steps, login failures, quota from rate-limit events. The read and edit flag
   sets were checked against Claude Code 2.1.301 (two Haiku calls).
 - Codex driver over `codex exec --json`: checked against codex-cli 0.162.1 installed in a temporary folder and not
-  logged in (`packages/core/test/real-cli.test.ts`, run with `LONCA_REAL_CODEX`): detection, "Not logged in" (which
+  logged in (`packages/core/test/real-cli.test.ts`, run with `RUMPUS_REAL_CODEX`): detection, "Not logged in" (which
   exits 0), the exec flags, `--image`, `resume`, retries (`error` events) before `turn.failed`, a 401 shown as a login
   problem, and Rumpus's MCP endpoint reached through `-c mcp_servers.rumpus.*` with the token in an environment
   variable. A logged-in run (tool calls, answers) is still untested.
@@ -1031,7 +1031,7 @@ The details behind 5.11 and 6.5, decided before building.
   Phase 3 is built (2026-10-18). Left: the real test between Kaan's and Arda's computers over Tailscale (the
   phase's done-check), and a real phone with HTTPS certificates turned on in the tailnet.
 - **Slices:** 3.1 several workspaces; 3.2 identity, signed log, last-writer-wins; 3.3 transport and sync between
-  two apps (two `LONCA_HOME` instances on one PC in tests); 3.4 invites, roles, members panel; 3.5 cross-member
+  two apps (two `RUMPUS_HOME` instances on one PC in tests); 3.4 invites, roles, members panel; 3.5 cross-member
   jobs and agent access; 3.6 presence, typing, notifications; 3.7 the phone companion.
 
 ### Phase 4 status (started 2026-10-18; voice paused on 2026-10-19)
@@ -1128,9 +1128,9 @@ The details behind 5.11 and 6.5, decided before building.
   against the real server (GitHub's token is required although its entry says optional). It ships with the app;
   a signed index others can mirror waits for the public repository. Covered by unit tests (the conversion on real
   entries, every catalog entry, the search against a stand-in), `e2e/channel.mjs` (the catalog, an entry's form, a
-  search against a stand-in registry) and two opt-in checks against the real servers: `LONCA_REAL_REMOTE=1`
+  search against a stand-in registry) and two opt-in checks against the real servers: `RUMPUS_REAL_REMOTE=1`
   (Context7, Microsoft Learn, Exa, Firecrawl and Hugging Face answer `initialize` and `tools/list` through Rumpus's
-  client) and `LONCA_REAL_NPX=1` (Playwright, Chrome DevTools, Context7 and Firecrawl start through npx on Windows).
+  client) and `RUMPUS_REAL_NPX=1` (Playwright, Chrome DevTools, Context7 and Firecrawl start through npx on Windows).
   Next for the store: MCPB, a workspace's own allowlist, and the tool-decision log (OAuth: 4.20).
 - 4.12 The name in one place (2026-11-10): one constant (`BRAND`) for the name everywhere a person or a model
   reads it (the UI through `{{app}}` in the locale files), the MCP server agents see, git branch prefixes and the
@@ -1161,7 +1161,7 @@ The details behind 5.11 and 6.5, decided before building.
   (invite link through a second copy). `e2e/real-specialist.mjs` (by hand, one Haiku job): the real Claude Code
   as a code reviewer read the channel, found the planted bug with file and line, kept a lesson through
   `learn_lesson` and ended with a RESULT line that was taken out of the chat. Not yet tried on a real
-  installation: the `rumpus://` handler (registered only by an installed app without `LONCA_HOME`) and the move of
+  installation: the `rumpus://` handler (registered only by an installed app without `RUMPUS_HOME`) and the move of
   the former name's data folder.
 
 - 4.33 Reports on the board, decisions, pins, Bub's toast and the dashboard (5.21), 2026-11-18, asked by Kaan.
@@ -1447,7 +1447,7 @@ The details behind 5.11 and 6.5, decided before building.
   Linear (13 entries), marked `signIn`. Covered by unit tests against a stand-in server and authorization server
   (`oauth.test.ts`, `fixtures/fake-oauth-mcp.mjs`: the whole sign-in, renewal, an ended grant, every refusal, a
   client id by hand), `e2e/channel.mjs` (the card through needed, waiting, signed in, signed out; the script
-  goes to the copied link as the browser would) and, with `LONCA_REAL_REMOTE=1`, the public metadata of Notion's
+  goes to the copied link as the browser would) and, with `RUMPUS_REAL_REMOTE=1`, the public metadata of Notion's
   and Linear's real servers (the 401, the metadata, a registration endpoint; nothing registered, nobody signed
   in). **Not yet: a real sign-in at a real service** (it needs a person at the browser), Client ID Metadata
   Documents (they need a public https address for the document, so they wait for the public repository), token
@@ -1457,7 +1457,7 @@ The details behind 5.11 and 6.5, decided before building.
   picked for every agent, and there was little to make the app one's own. Built: the adaptive shell (crew strip,
   the panel and the live view over the page in a narrow window, a channel list that hides, container queries for
   the board, records and overview, a segmented control that wraps), the default agent folder (`system.info` gives
-  it, `LONCA_DESKTOP_DIR` from the main process, a setting over it), character presets (`traits` on the agent,
+  it, `RUMPUS_DESKTOP_DIR` from the main process, a setting over it), character presets (`traits` on the agent,
   `cleanTraits` / `traitsPrompt`, a session restarts when they change), the look and layout settings (three more
   accents, text size through `shell:setZoom` with the title bar and the quick-entry window following, density,
   time format, start page, notifications). Covered by unit tests (`traits.test.ts`: the presets, the prompt, the

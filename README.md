@@ -104,7 +104,7 @@ pnpm e2e          build, then run the real app against stand-ins for Claude Code
 pnpm dist         build the installer (apps/desktop/release)
 ```
 
-Each run of the app can use its own data folder: `LONCA_HOME=<folder>`. `LONCA_LANG=tr|en` overrides the system
+Each run of the app can use its own data folder: `RUMPUS_HOME=<folder>`. `RUMPUS_LANG=tr|en` overrides the system
 language on first start.
 
 ## Layout

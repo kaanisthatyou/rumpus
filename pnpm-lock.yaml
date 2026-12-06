@@ -187,13 +187,13 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@lonca/core':
+      '@rumpus/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@lonca/protocol':
+      '@rumpus/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@lonca/ui':
+      '@rumpus/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       electron-updater:
@@ -254,10 +254,10 @@ importers:
 
   apps/keeper:
     dependencies:
-      '@lonca/core':
+      '@rumpus/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@lonca/protocol':
+      '@rumpus/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
     devDependencies:
@@ -267,7 +267,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@lonca/protocol':
+      '@rumpus/protocol':
         specifier: workspace:*
         version: link:../protocol
       cross-spawn:

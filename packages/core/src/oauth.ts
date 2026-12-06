@@ -6,7 +6,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { BRAND, CoreError, connectorUrlAllowed, OAUTH_REDIRECT_PORT } from '@lonca/protocol';
+import { BRAND, CoreError, connectorUrlAllowed, OAUTH_REDIRECT_PORT } from '@rumpus/protocol';
 
 /** Where a connector's sign-in happens and what its tokens are for. */
 export interface OAuthServer {

@@ -1,7 +1,7 @@
 // Settings → Profile: how this person presents themselves, with the card others see beside it. Text is kept
 // when a field is left; colors and pictures at once.
-import { LIMITS } from '@lonca/protocol';
-import { Counter, Switch, TextField } from '@lonca/ui';
+import { LIMITS } from '@rumpus/protocol';
+import { Counter, Switch, TextField } from '@rumpus/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProfileView } from '../people/ProfileCard';

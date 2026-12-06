@@ -1,7 +1,7 @@
 // Friends (PLAN.md 5.20): people added outside any workspace. This person's own code to hand out, a box for
 // someone else's, the requests on their way, and the friends, each with the conversation the two share.
-import { FRIEND_PREFIX, type FriendsState, type ImageRef } from '@lonca/protocol';
-import { Avatar, Button, Icon, IconButton } from '@lonca/ui';
+import { FRIEND_PREFIX, type FriendsState, type ImageRef } from '@rumpus/protocol';
+import { Avatar, Button, Icon, IconButton } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -101,7 +101,7 @@ export function FriendsDialog() {
                 <Button
                   icon={copied ? 'check' : 'copy'}
                   onClick={async () => {
-                    await window.lonca.shell.copy(friends.code ?? '');
+                    await window.rumpus.shell.copy(friends.code ?? '');
                     setCopied(true);
                     setTimeout(() => setCopied(false), 1500);
                   }}

@@ -6,8 +6,8 @@ import {
   type ProviderWire,
   presetOf,
   providerUrlAllowed,
-} from '@lonca/protocol';
-import { Button, Chip, Icon, IconButton, Segmented, TextField } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Button, Chip, Icon, IconButton, Segmented, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -126,7 +126,7 @@ function ProviderForm({
           <Button
             variant="quiet"
             icon="external"
-            onClick={() => preset.keyUrl && void window.lonca.shell.openExternal(preset.keyUrl)}
+            onClick={() => preset.keyUrl && void window.rumpus.shell.openExternal(preset.keyUrl)}
           >
             {t('providers.getKey')}
           </Button>

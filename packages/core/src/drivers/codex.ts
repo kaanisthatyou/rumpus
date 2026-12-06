@@ -3,7 +3,7 @@
 // Checked against codex-cli 0.162.1 without a login: the flags are accepted, and a failing turn sends `error`
 // events (retries, then the cause) before `turn.failed`, which is what ends it.
 import { type ChildProcess, spawn } from 'node:child_process';
-import type { AgentMode, Usage } from '@lonca/protocol';
+import type { AgentMode, Usage } from '@rumpus/protocol';
 import { killTree } from '../proc.js';
 import {
   type AgentSession,
@@ -34,7 +34,7 @@ export function codexArgs(opts: SessionOptions, images: string[] = []): string[]
           '-c',
           `mcp_servers.rumpus.url="${opts.mcp.url}"`,
           '-c',
-          'mcp_servers.rumpus.bearer_token_env_var="LONCA_MCP_TOKEN"',
+          'mcp_servers.rumpus.bearer_token_env_var="RUMPUS_MCP_TOKEN"',
           // A connector call may wait for a person on the job card (up to ten minutes).
           '-c',
           'mcp_servers.rumpus.tool_timeout_sec=900',
@@ -150,7 +150,7 @@ class CodexSession implements AgentSession {
     );
     const child = spawn(opts.launch.file, [...opts.launch.args, ...args], {
       cwd: opts.cwd,
-      env: { ...cliEnv(opts), ...(opts.mcp ? { LONCA_MCP_TOKEN: opts.mcp.token } : {}) },
+      env: { ...cliEnv(opts), ...(opts.mcp ? { RUMPUS_MCP_TOKEN: opts.mcp.token } : {}) },
       windowsHide: true,
       stdio: ['pipe', 'pipe', 'pipe'],
     });

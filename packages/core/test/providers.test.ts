@@ -3,7 +3,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { providerUrlAllowed } from '@lonca/protocol';
+import { providerUrlAllowed } from '@rumpus/protocol';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { complete, listModels, ProviderError, parseModels } from '../src/providers/client.js';
 import { type Cipher, ProviderVault } from '../src/providers/vault.js';
@@ -171,7 +171,7 @@ describe('ProviderVault', () => {
   });
 
   it('keeps providers and sealed keys on disk, shows only hints, and uses the chain', async () => {
-    const file = join(mkdtempSync(join(tmpdir(), 'lonca-vault-')), 'providers.json');
+    const file = join(mkdtempSync(join(tmpdir(), 'rumpus-vault-')), 'providers.json');
     const vault = new ProviderVault(file, cipher());
     const p = vault.save({ preset: 'custom', name: 'Yerel', baseUrl: `${base}/v1/`, addKey: 'busy' });
     vault.save({ id: p.id, preset: 'custom', name: 'Yerel', baseUrl: `${base}/v1`, addKey: 'xx-good' });
@@ -196,7 +196,7 @@ describe('ProviderVault', () => {
   });
 
   it('refuses bad addresses, keys and storing keys without protection', () => {
-    const file = join(mkdtempSync(join(tmpdir(), 'lonca-vault-')), 'providers.json');
+    const file = join(mkdtempSync(join(tmpdir(), 'rumpus-vault-')), 'providers.json');
     const vault = new ProviderVault(file, cipher('none'));
     expect(() => vault.save({ preset: 'custom', name: 'x', baseUrl: 'http://example.com/v1' })).toThrow(
       expect.objectContaining({ code: 'provider_bad_url' }),
@@ -204,14 +204,14 @@ describe('ProviderVault', () => {
     expect(() =>
       vault.save({ preset: 'groq', name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', addKey: 'k' }),
     ).toThrow(expect.objectContaining({ code: 'provider_storage' }));
-    const open = new ProviderVault(join(mkdtempSync(join(tmpdir(), 'lonca-vault-')), 'p.json'), cipher());
+    const open = new ProviderVault(join(mkdtempSync(join(tmpdir(), 'rumpus-vault-')), 'p.json'), cipher());
     expect(() =>
       open.save({ preset: 'groq', name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', addKey: 'a b' }),
     ).toThrow(expect.objectContaining({ code: 'provider_bad_key' }));
   });
 
   it('needs a key for presets that need one', async () => {
-    const vault = new ProviderVault(join(mkdtempSync(join(tmpdir(), 'lonca-vault-')), 'p.json'), cipher());
+    const vault = new ProviderVault(join(mkdtempSync(join(tmpdir(), 'rumpus-vault-')), 'p.json'), cipher());
     const g = vault.save({ preset: 'groq', name: 'Groq', baseUrl: 'https://api.groq.com/openai/v1' });
     await expect(vault.models(g.id)).rejects.toMatchObject({ code: 'provider_no_key' });
   });

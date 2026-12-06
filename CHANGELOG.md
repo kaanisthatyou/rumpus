@@ -4,6 +4,15 @@ What changed in each release of Rumpus. The format follows [Keep a Changelog](ht
 and versions follow [Semantic Versioning](https://semver.org/). Installers are on the
 [releases page](https://github.com/kaanisthatyou/rumpus/releases); an installed app updates itself.
 
+## [Unreleased]
+
+### Changed
+- Package names (`@rumpus/*`), environment variables (`RUMPUS_*`, the keeper's data folder is `RUMPUS_HOME`),
+  the request headers between computers and the phone, and each workspace's database file (`rumpus.db`) carry
+  the product's name. A workspace's database is renamed in place the first time the new version opens it.
+- Computers in a team workspace, the keeper among them, update together: an older version does not sync with
+  this one.
+
 ## [0.9.10] - 2026-12-02
 
 ### Changed

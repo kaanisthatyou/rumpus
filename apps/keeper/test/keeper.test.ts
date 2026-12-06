@@ -4,14 +4,14 @@ import { type ChildProcess, spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Core, FileSigner } from '@lonca/core';
-import type { Channel, Frame, Message, WorkspaceState, WorkspaceSummary } from '@lonca/protocol';
+import { Core, FileSigner } from '@rumpus/core';
+import type { Channel, Frame, Message, WorkspaceState, WorkspaceSummary } from '@rumpus/protocol';
 import { build } from 'esbuild';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { describe as describeLines, openKeeper, parseArgs, readStatus } from '../src/keeper.js';
 
 const here = join(import.meta.dirname, '..');
-const bundle = join(mkdtempSync(join(tmpdir(), 'lonca-keeper-build-')), 'keeper.mjs');
+const bundle = join(mkdtempSync(join(tmpdir(), 'rumpus-keeper-build-')), 'keeper.mjs');
 const tmp = (p: string) => mkdtempSync(join(tmpdir(), p));
 const children: ChildProcess[] = [];
 const cores: Core[] = [];
@@ -37,7 +37,7 @@ afterAll(() => {
 
 function keeperProcess(home: string, args: string[]) {
   const child = spawn(process.execPath, [bundle, ...args], {
-    env: { ...process.env, LONCA_HOME: home, LONCA_PEER_HOST: '127.0.0.1', LONCA_PEER_PORT: '0' },
+    env: { ...process.env, RUMPUS_HOME: home, RUMPUS_PEER_HOST: '127.0.0.1', RUMPUS_PEER_PORT: '0' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   children.push(child);
@@ -126,7 +126,7 @@ describe('the keeper command line', () => {
   });
 
   it('joins, keeps what is written, and is still a member after a restart', async () => {
-    const kaan = admin(tmp('lonca-keeper-admin-'));
+    const kaan = admin(tmp('rumpus-keeper-admin-'));
     await kaan.call('settings.update', { profile: { name: 'Kaan' } });
     const team = await kaan.call<WorkspaceSummary>('workspaces.create', { name: 'Ekip' });
     const state = await until(async () => {
@@ -136,7 +136,7 @@ describe('the keeper command line', () => {
     const genel = state.channels[0] as Channel;
     const { code } = await kaan.call<{ code: string }>('invites.create', { role: 'viewer' });
 
-    const home = tmp('lonca-keeper-home-');
+    const home = tmp('rumpus-keeper-home-');
     const first = keeperProcess(home, ['join', code, '--name', 'Sunucu']);
     const request = await until(
       async () => (await kaan.call<WorkspaceState>('workspace.get')).joins?.find((j) => j.name === 'Sunucu'),
@@ -175,7 +175,7 @@ describe('the keeper command line', () => {
   }, 60_000);
 
   it('says how to use it when the arguments are wrong', async () => {
-    const p = keeperProcess(tmp('lonca-keeper-usage-'), ['join']);
+    const p = keeperProcess(tmp('rumpus-keeper-usage-'), ['join']);
     expect(await p.exited).toBe(2);
     expect(p.output()).toContain('join takes one invite code');
     expect(p.output()).toContain('Usage:');

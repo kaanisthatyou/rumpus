@@ -9,7 +9,7 @@ import {
   type MethodName,
   type Params,
   type Result,
-} from '@lonca/protocol';
+} from '@rumpus/protocol';
 
 export class RpcError extends Error {
   constructor(
@@ -44,7 +44,7 @@ class CoreClient {
 
   constructor() {
     window.addEventListener('message', (event) => {
-      if (event.source !== window || (event.data as { lonca?: unknown } | null)?.lonca !== 'port') return;
+      if (event.source !== window || (event.data as { rumpus?: unknown } | null)?.rumpus !== 'port') return;
       const port = event.ports[0];
       if (port) this.attach(port);
     });
@@ -65,8 +65,8 @@ class CoreClient {
 
   /** On a phone: requests over POST, events over a server-sent stream that reconnects by itself. */
   connectHttp(token?: string): void {
-    const headers: Record<string, string> = { 'content-type': 'application/json', 'x-lonca': '1' };
-    if (token) headers['x-lonca-phone'] = token;
+    const headers: Record<string, string> = { 'content-type': 'application/json', 'x-rumpus': '1' };
+    if (token) headers['x-rumpus-phone'] = token;
     const events = new EventSource(token ? `/api/events?k=${encodeURIComponent(token)}` : '/api/events');
     let opened = false;
     events.onmessage = (e) => this.receive(JSON.parse(e.data));

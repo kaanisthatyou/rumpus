@@ -11,8 +11,8 @@ import {
   type Job,
   type Message,
   parseCommand,
-} from '@lonca/protocol';
-import { Avatar, Bub, Button, Chip, Icon, IconButton, Kbd } from '@lonca/ui';
+} from '@rumpus/protocol';
+import { Avatar, Bub, Button, Chip, Icon, IconButton, Kbd } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -350,7 +350,7 @@ interface Suggestion {
 }
 
 /** What was typed in a channel's box and not sent: it waits there when another channel is opened, and over a restart. */
-const DRAFT = 'lonca.draft.';
+const DRAFT = 'rumpus.draft.';
 function readDraft(channelId: string): string {
   try {
     return localStorage.getItem(DRAFT + channelId) ?? '';
