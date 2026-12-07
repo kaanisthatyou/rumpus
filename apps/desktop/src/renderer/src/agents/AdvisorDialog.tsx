@@ -46,6 +46,7 @@ export function AdvisorDialog() {
   const [budget, setBudget] = useState(existing?.dailyTokens ?? 100_000);
   const [folder, setFolder] = useState(existing?.folder ?? '');
   const [web, setWeb] = useState(existing?.web === true);
+  const [answers, setAnswers] = useState(existing?.answers === true);
   const searchSet = useApp((s) => Boolean(s.settings?.webSearch));
   const mine = useApp((s) => existing !== undefined && existing.owner === s.workspace?.me.id);
   const [notes, setNotes] = useState<string>();
@@ -110,6 +111,7 @@ export function AdvisorDialog() {
             dailyTokens: budget,
             ...(folder ? { folder } : {}),
             web,
+            answers: answers && inChannels.length > 0,
           });
         }}
       >
@@ -242,6 +244,19 @@ export function AdvisorDialog() {
                 </div>
                 <span className="l-field__hint">{t('advisorForm.channelsHint')}</span>
               </fieldset>
+              <div className="l-field">
+                <div className="row-field">
+                  <Switch
+                    checked={answers && inChannels.length > 0}
+                    onChange={(next) => setAnswers(next && inChannels.length > 0)}
+                    label={t('advisorForm.answers')}
+                  />
+                  <span>{t('advisorForm.answers')}</span>
+                </div>
+                <span className="l-field__hint">
+                  {t(inChannels.length > 0 ? 'advisorForm.answersHint' : 'advisorForm.answersNoChannel')}
+                </span>
+              </div>
               <div className="l-field">
                 <span className="l-field__label">{t('advisorForm.budget')}</span>
                 <Segmented

@@ -651,6 +651,19 @@ speak on their own and workers start only from a person's message (principle 3),
 - **Tests.** `packages/core/test/talk.test.ts` (the CLI arguments, the prompt, saving, the session it opens),
   `packages/core/test/web.test.ts` (public addresses, redirects to private ones, page text, SearXNG results, an
   advisor without a folder reading a page).
+### 5.27 An advisor that answers in its channel (2026-12-07, Kaan)
+
+Kaan wanted to chat with the tutor advisor like with a person, in a channel of its own, without writing @ every time.
+A worker already works that way in its own channel; an advisor did not.
+
+- **`answers` on the advisor**, only with channels picked (with none it would speak in every channel; the core drops
+  the flag then, the dialog keeps the switch off). In those channels a person's message without any @ gets a turn
+  of kind `direct`: asked, so it answers even in quiet hours and after a run of bot turns, like a mention.
+- A message that @s anyone is left to the normal rules: the mentioned answer, this advisor stays quiet unless it is
+  one of them. Messages from agents and advisors never trigger it, so it cannot loop with another bot.
+- Several advisors set to answer in one channel all answer; one per channel is the intended use. Its unasked
+  chatter is separate and can stay Off.
+- **Test.** `packages/core/test/advisors.test.ts` ("answers every person in its channels...").
 
 ## 6. Architecture
 

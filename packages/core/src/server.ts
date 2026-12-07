@@ -3510,6 +3510,7 @@ export class Core {
       dailyTokens: p.dailyTokens,
       ...(folder ? { folder } : {}),
       ...(p.web ? { web: true } : {}),
+      ...(p.answers && p.channels.some((id) => channels.has(id)) ? { answers: true } : {}),
       owner: existing?.owner ?? this.deviceId,
       created: existing?.created ?? Date.now(),
     };

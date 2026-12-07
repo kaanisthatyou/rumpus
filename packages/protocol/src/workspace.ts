@@ -188,6 +188,11 @@ export const AdvisorInputSchema = z.object({
   folder: z.string().max(1000).optional(),
   /** It may read web pages, and search through Settings → Providers' search address (PLAN.md 5.26). */
   web: z.boolean().default(false),
+  /**
+   * In its channels it answers every person's message, no @ needed (PLAN.md 5.27, Kaan 2026-12-07). Needs at least
+   * one channel picked: with none it would answer in every channel.
+   */
+  answers: z.boolean().default(false),
 });
 export type AdvisorInput = z.input<typeof AdvisorInputSchema>;
 
@@ -205,6 +210,8 @@ export interface Advisor {
   folder?: string;
   /** It may read web pages and search the web (PLAN.md 5.26). */
   web?: boolean;
+  /** It answers every person's message in its channels, no @ needed (PLAN.md 5.27). Only with channels picked. */
+  answers?: boolean;
   /** The device that added it: it runs there, with that member's keys. */
   owner: string;
   created: number;

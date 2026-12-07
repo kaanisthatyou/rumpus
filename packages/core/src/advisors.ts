@@ -74,6 +74,8 @@ export interface AdvisorsDeps {
 
 type Reason =
   | { kind: 'mention' }
+  /** A person's message in a channel where it answers every message (PLAN.md 5.27). */
+  | { kind: 'direct' }
   | { kind: 'job'; answer: string; agent: string }
   | { kind: 'idea'; record: RecordItem }
   | { kind: 'idle' }
@@ -84,7 +86,7 @@ type Reason =
 
 /** Asked by a person: answered even in quiet hours and after a run of bot turns. */
 const asked = (r: Reason) =>
-  r.kind === 'mention' || r.kind === 'council' || r.kind === 'summary' || r.kind === 'digest';
+  r.kind === 'mention' || r.kind === 'direct' || r.kind === 'council' || r.kind === 'summary' || r.kind === 'digest';
 /** `/özet`: the most messages and characters of the channel a summary reads. */
 const DIGEST_MESSAGES = 300;
 const DIGEST_CHARS = 40_000;
@@ -161,12 +163,22 @@ export class Advisors {
     return this.now() - (this.lastUnasked.get(channelId) ?? 0) >= CHANNEL_GAP_MS;
   }
 
-  /** A message was posted: advisors it mentions answer (a person's mention always; another advisor's within limits). */
+  /**
+   * A message was posted: advisors it mentions answer (a person's mention always; another advisor's within limits).
+   * In its own channels an advisor set to answer (PLAN.md 5.27) answers a person's message with no @ too, unless the
+   * message is addressed to someone else.
+   */
   onMessage(message: Message, channel: Channel): void {
     if (this.disposed || channel.kind !== 'channel' || channel.reports) return;
     const handles = mentions(message.text);
-    if (handles.length === 0) return;
     const fromPerson = message.author.kind === 'person';
+    if (handles.length === 0) {
+      if (!fromPerson) return;
+      for (const a of this.mine()) {
+        if (a.answers && a.channels.includes(channel.id)) void this.speak(a, channel, { kind: 'direct' });
+      }
+      return;
+    }
     if (!fromPerson && message.author.kind !== 'advisor') return;
     for (const a of this.mine()) {
       if (!handles.includes(a.handle) || (message.author.kind === 'advisor' && message.author.id === a.id)) continue;
@@ -500,6 +512,11 @@ export class Advisors {
     switch (reason.kind) {
       case 'mention':
         parts.push('Task: reply to the latest message that mentions you.');
+        break;
+      case 'direct':
+        parts.push(
+          'Task: this channel is a conversation with you, so every message here is for you. Reply to the latest message.',
+        );
         break;
       case 'job':
         parts.push(

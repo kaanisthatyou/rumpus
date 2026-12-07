@@ -171,6 +171,29 @@ describe('Advisors', () => {
     expect(t.advisors.streak('c1')).toBe(MAX_BOT_STREAK);
   });
 
+  it('answers every person in its channels when set to, but not a message for someone else or a bot', async () => {
+    const t = setup(() => 'Kısa cevap.');
+    t.store.commit({ type: 'advisor.saved', data: advisor({ answers: true, channels: ['c1'], chatter: 'off' }) });
+    t.store.commit({ type: 'advisor.saved', data: advisor({ id: 'a2', handle: 'davut', channels: ['c1'] }) });
+    t.store.commit({
+      type: 'advisor.saved',
+      data: advisor({ id: 'a3', handle: 'baska', answers: true, channels: ['c2'] }),
+    });
+    t.advisors.onMessage(t.post('closure ne demek?'), t.channel);
+    await t.settle();
+    expect(t.events.messages.map((m) => m.author.kind === 'advisor' && m.author.id)).toEqual(['a1']);
+    expect(t.requests[0]?.messages[0]?.content).toContain('every message here is for you');
+
+    t.advisors.onMessage(t.post('@felix şuna bak'), t.channel);
+    t.advisors.onMessage(t.post('ben de', { kind: 'agent', id: 'g1', name: 'Felix' }), t.channel);
+    await t.settle();
+    expect(t.events.messages).toHaveLength(1);
+
+    t.advisors.onMessage(t.post('@elestirmen peki ya bu?'), t.channel);
+    await t.settle();
+    expect(t.events.messages).toHaveLength(2);
+  });
+
   it('drops in on its own when due, never in quiet hours or a dead channel', async () => {
     const t = setup(() => 'Testler bir haftadır yazılmadı.');
     t.store.commit({ type: 'advisor.saved', data: advisor({ chatter: 'high' }) });
