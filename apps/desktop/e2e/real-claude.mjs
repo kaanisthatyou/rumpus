@@ -70,7 +70,9 @@ try {
   await page.getByRole('heading', { name: L.shell.crew }).waitFor();
   await page.getByRole('button', { name: L.crew.add, exact: true }).click();
   await page.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
-  await page.getByLabel(L.agentForm.model).fill('haiku');
+  // The model field is a list from the CLI; a name it lacks is typed after "other".
+  await page.getByLabel(L.agentForm.model, { exact: true }).selectOption(' other');
+  await page.getByLabel(L.agentForm.modelName).fill('haiku');
   await page.getByText(L.agentForm.modes.edit, { exact: true }).click();
   await page.getByRole('button', { name: L.agentForm.save }).click();
   await page

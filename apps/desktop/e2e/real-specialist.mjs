@@ -87,7 +87,9 @@ try {
   await dialog.getByText(L.specialists.templates.reviewer.name, { exact: true }).click();
   await dialog.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
   await dialog.getByText(project).waitFor();
-  await dialog.getByLabel(L.agentForm.model, { exact: true }).fill('haiku');
+  // The model field is a list from the CLI; a name it lacks is typed after "other".
+  await dialog.getByLabel(L.agentForm.model, { exact: true }).selectOption(' other');
+  await dialog.getByLabel(L.agentForm.modelName).fill('haiku');
   await dialog.getByRole('button', { name: L.agentForm.save }).click();
   await dialog.waitFor({ state: 'detached' });
 

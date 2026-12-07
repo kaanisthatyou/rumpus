@@ -176,7 +176,7 @@ try {
   await home.getByText(L.overview.setup.specialist.title).waitFor();
   assert.equal(await home.locator('.setup__step.is-done').count(), 1);
   await home.locator('.past').getByText('@inceleme son değişikliği incele').waitFor();
-  await home.getByText(L.overview.week).waitFor();
+  await home.getByText(L.overview.week).first().waitFor(); // the dashboard's cards each carry the chip (0.9.1)
   await shot(page, 'overview');
 
   // Its answer arrives while another page is open: the channel shows one unread message until it is opened.

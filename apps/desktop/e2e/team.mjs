@@ -247,7 +247,7 @@ try {
   await arda.app.close();
   await kaanBox.fill('Arda kapalıyken yazdım');
   await kaanBox.press('Enter');
-  const alone = kaan.page.locator('.msg', { hasText: 'Arda kapalıyken yazdım' });
+  const alone = kaan.page.locator('.msg--person', { hasText: 'Arda kapalıyken yazdım' });
   await alone.getByRole('img', { name: L.channel.notDelivered }).waitFor({ timeout: 45_000 });
   // The mark fades in only after a few seconds (a message that leaves at once never blinks one).
   await kaan.page.waitForTimeout(3500);
@@ -257,7 +257,7 @@ try {
   arda = await launch('Arda', false, arda.dir);
   await arda.page.getByRole('button', { name: 'Ekip', exact: true }).click();
   await arda.page.getByRole('button', { name: /^genel/ }).click();
-  await arda.page.locator('.msg', { hasText: 'Arda kapalıyken yazdım' }).waitFor({ timeout: 45_000 });
+  await arda.page.locator('.msg--person', { hasText: 'Arda kapalıyken yazdım' }).waitFor({ timeout: 45_000 });
   await alone.locator('.msg__pending').waitFor({ state: 'detached', timeout: 45_000 });
   await arda.shot('caught-up');
   assert.deepEqual(kaan.errors, [], kaan.errors.join('\n'));

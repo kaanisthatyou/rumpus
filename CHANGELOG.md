@@ -6,6 +6,16 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.9.11] - 2026-12-07
+
+### Added
+- Workers that only talk (Claude Code): "Talk only" in the agent form gives it a few lines of prompt of its own
+  instead of Claude Code's, no settings files, no slash commands and none of Rumpus's tools. It reads files in
+  its folder and the web without asking, never changes anything, and each turn takes a small part of the quota.
+- Advisors that read the web: "Reads the web" in the advisor form lets it read public web pages, and search
+  through a SearXNG address set under Settings → Providers. Addresses on this computer, the local network and
+  Tailscale are never opened for it. An advisor no longer needs a project folder to use tools.
+
 ### Changed
 - Package names (`@rumpus/*`), environment variables (`RUMPUS_*`, the keeper's data folder is `RUMPUS_HOME`),
   the request headers between computers and the phone, and each workspace's database file (`rumpus.db`) carry
@@ -144,6 +154,7 @@ The first public preview, under the name Rumpus.
 
 The first prototype: a chat server for people and the agents on their computers.
 
+[0.9.11]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.10...v0.9.11
 [0.9.10]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.9...v0.9.10
 [0.9.9]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.8...v0.9.9
 [0.9.8]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.7...v0.9.8
