@@ -546,6 +546,8 @@
     "folderDefault": "Default",
     "nudges": "Reminds of waiting work",
     "nudgesHint": "When an approval or an unanswered question has waited 15 minutes, the agent writes once where it waits and sends a notification. Nothing is written in quiet hours. Uses no tokens.",
+    "talk": "Talk only",
+    "talkHint": "Only talks, with a short system prompt of its own: changes no files, runs no commands, starts no work. When asked, reads files in its folder and the web without asking. Claude Code's own prompt, settings files and tools are not loaded, so each turn takes very little of the quota.",
     "fresh": "Every job in a new session",
     "freshHint": "Earlier jobs' conversation is not carried over; the agent reads the request and the channel's latest 8 messages. The context does not grow, so the quota lasts longer. A message written on a job's card goes on in that job's session."
   },
@@ -735,7 +737,9 @@
     "save": "Save",
     "edit": "Edit",
     "delete": "Delete",
-    "deleteConfirm": "Delete the provider and its keys?"
+    "deleteConfirm": "Delete the provider and its keys?",
+    "search": "Web search address (SearXNG)",
+    "searchHint": "Advisors that read the web search through this SearXNG address (its JSON format turned on). Empty: only pages they are given are read. https; http only for this computer, the local network and Tailscale."
   },
   "connectors": {
     "intro": "MCP servers that {{app}} itself connects to on this computer and serves, through its own endpoint, only to the agents allowed. Their settings and secrets never leave this computer.",
@@ -919,6 +923,9 @@
     "budgetHint": "Daily token limit on this computer (input and output). When it runs out, the advisor is silent until the next day.",
     "folder": "Project folder",
     "folderHint": "Optional. Recent commits and git status are shown to the advisor, read only.",
+    "web": "Reads the web",
+    "webHint": "When asked, reads web pages and searches through the search address on the Providers page. Only public addresses are opened.",
+    "webHintNoSearch": "When asked, reads the web pages it is given. Searching needs a search address under Settings → Providers.",
     "noFolder": "Remove",
     "delete": "Delete advisor",
     "notes": "The advisor's own notes",

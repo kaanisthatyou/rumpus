@@ -1,5 +1,5 @@
 // Adding or editing an advisor (PLAN.md 5.4): personality, provider and model, where and how often it speaks,
-// its daily budget and the project folder it looks at.
+// its daily budget, the project folder it looks at and whether it reads the web.
 import {
   type Advisor,
   CHATTER,
@@ -9,7 +9,7 @@ import {
   type Personality,
   type ProviderInfo,
 } from '@rumpus/protocol';
-import { Button, Icon, IconButton, Segmented, TextField } from '@rumpus/ui';
+import { Button, Icon, IconButton, Segmented, Switch, TextField } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -45,6 +45,8 @@ export function AdvisorDialog() {
   const [chatter, setChatter] = useState<Chatter>(existing?.chatter ?? 'low');
   const [budget, setBudget] = useState(existing?.dailyTokens ?? 100_000);
   const [folder, setFolder] = useState(existing?.folder ?? '');
+  const [web, setWeb] = useState(existing?.web === true);
+  const searchSet = useApp((s) => Boolean(s.settings?.webSearch));
   const mine = useApp((s) => existing !== undefined && existing.owner === s.workspace?.me.id);
   const [notes, setNotes] = useState<string>();
   useEffect(() => {
@@ -107,6 +109,7 @@ export function AdvisorDialog() {
             chatter,
             dailyTokens: budget,
             ...(folder ? { folder } : {}),
+            web,
           });
         }}
       >
@@ -273,6 +276,15 @@ export function AdvisorDialog() {
                   </Button>
                 </div>
                 <span className="l-field__hint">{t('advisorForm.folderHint')}</span>
+              </div>
+              <div className="l-field">
+                <div className="row-field">
+                  <Switch checked={web} onChange={setWeb} label={t('advisorForm.web')} />
+                  <span>{t('advisorForm.web')}</span>
+                </div>
+                <span className="l-field__hint">
+                  {t(searchSet ? 'advisorForm.webHint' : 'advisorForm.webHintNoSearch')}
+                </span>
               </div>
               {notes !== undefined && (
                 <div className="l-field">

@@ -66,6 +66,7 @@ import {
   ProjectInputSchema,
   ProjectStatusInputSchema,
   type ProjectView,
+  providerUrlAllowed,
   RECORD_KINDS,
   REPORT_DECISIONS_MAX,
   REPORTS_CHANNEL,
@@ -124,6 +125,7 @@ import { Snapshots } from './snapshots.js';
 import { WorkspaceStore } from './store.js';
 import { Sync } from './sync.js';
 import { tailscaleStatus } from './tailscale.js';
+import { runWebTool, webTools } from './webTools.js';
 
 export interface Peer {
   send(frame: Frame): void;
@@ -1526,6 +1528,10 @@ export class Core {
         [await this.project(folder), this.projectLayer(store, folder, false)].filter(Boolean).join('\n\n'),
       memory: () => memoryPrompt(this.me().name, this.personal().read(), store.memory()).text,
       readTool: (folder, call) => runReadTool(folder, call, this.opts.runner ?? run),
+      web: {
+        tools: () => webTools(this.webSearch()),
+        run: (call) => runWebTool(call, { search: this.webSearch() }),
+      },
     });
     const goals = new Goals({
       store,
@@ -3381,6 +3387,8 @@ export class Core {
     // A spare is another login than its own: the default one ('') only for an agent on an extra account.
     const spare = p.spare !== undefined && p.spare !== (p.account ?? '') ? p.spare : undefined;
     const traits = cleanTraits(p.traits);
+    // Only talking is a Claude Code session with its own short prompt (PLAN.md 5.26); a specialist keeps its playbook.
+    const talk = p.talk && p.kind === 'claude-code' && !p.specialty;
     // A specialist's references are records of this workspace; ones that are gone drop out.
     const specialty = p.specialty
       ? { ...p.specialty, refs: p.specialty.refs.filter((id) => store.record(id)?.kind === 'reference') }
@@ -3391,11 +3399,13 @@ export class Core {
       name: p.name,
       handle: p.handle,
       folder,
-      mode: p.mode,
+      // It only reads, whatever the form said: the ladder's other rungs would mean nothing for it.
+      mode: talk ? 'read' : p.mode,
       ...(p.model ? { model: p.model } : {}),
       ...(p.account ? { account: p.account } : {}),
       ...(spare !== undefined ? { spare } : {}),
       ...(p.fresh ? { fresh: true } : {}),
+      ...(talk ? { talk: true } : {}),
       ...(p.nudges ? { nudges: true } : {}),
       instructions: p.instructions,
       ...(traits.length > 0 ? { traits } : {}),
@@ -3417,6 +3427,11 @@ export class Core {
       store.commit({ type: 'channel.renamed', data: { id: own.id, name: agent.handle } });
     }
     if (existing && (existing.kind !== agent.kind || existing.folder !== agent.folder)) jobs.dropAgent(agent.id);
+    // Claude Code keeps a conversation's first system prompt on every resume: switching to or from talking starts
+    // new conversations, or the old prompt would stay.
+    if (existing && Boolean(existing.talk) !== talk) {
+      for (const c of store.channels()) jobs.newSession(agent.id, c.id);
+    }
     this.changed();
     return agent;
   }
@@ -3451,6 +3466,12 @@ export class Core {
     if (own) store.commit({ type: 'channel.deleted', data: { id: own.id } });
     this.changed();
     return { ok: true };
+  }
+
+  /** The SearXNG address advisors search through (Settings), when it is one Rumpus may call; else none. */
+  private webSearch(): string {
+    const address = this.settings.get().webSearch;
+    return address && providerUrlAllowed(address) ? address : '';
   }
 
   private saveAdvisor(input: unknown): Advisor {
@@ -3488,6 +3509,7 @@ export class Core {
       chatter: p.chatter,
       dailyTokens: p.dailyTokens,
       ...(folder ? { folder } : {}),
+      ...(p.web ? { web: true } : {}),
       owner: existing?.owner ?? this.deviceId,
       created: existing?.created ?? Date.now(),
     };

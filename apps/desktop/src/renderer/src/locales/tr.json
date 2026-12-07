@@ -546,6 +546,8 @@
     "folderDefault": "Varsayılan",
     "nudges": "Bekleyen işleri hatırlatır",
     "nudgesHint": "Bir onay ya da cevapsız bir soru 15 dakika beklerse agent sorunun olduğu kanala bir kez yazar ve bildirim gönderir. Sessiz saatlerde yazmaz. Jeton harcamaz.",
+    "talk": "Yalnızca sohbet",
+    "talkHint": "Kendi kısa sistem istemiyle yalnızca konuşur: dosya değiştirmez, komut çalıştırmaz, iş başlatmaz. İstendiğinde klasördeki dosyaları ve web'i onay sormadan okur. Claude Code'un kendi istemi, ayar dosyaları ve araçları yüklenmediği için her tur kotadan çok az yer.",
     "fresh": "Her iş yeni oturumda",
     "freshHint": "Önceki işlerin konuşması taşınmaz; agent isteği ve kanalın son 8 mesajını okur. Bağlam büyümediği için kota daha yavaş biter. Bir işin kartına yazılan mesaj o işin oturumunda sürer."
   },
@@ -735,7 +737,9 @@
     "save": "Kaydet",
     "edit": "Düzenle",
     "delete": "Sil",
-    "deleteConfirm": "Sağlayıcı ve anahtarları silinsin mi?"
+    "deleteConfirm": "Sağlayıcı ve anahtarları silinsin mi?",
+    "search": "Web arama adresi (SearXNG)",
+    "searchHint": "Web okuyan danışmanlar bu SearXNG adresinden arar (JSON biçimi açık olmalı). Boş: yalnızca verilen sayfalar okunur. https; http yalnızca bu bilgisayar, yerel ağ ve Tailscale için."
   },
   "connectors": {
     "intro": "MCP sunucuları: {{app}} onlara bu bilgisayarda kendisi bağlanır ve araçlarını yalnızca izin verilen agentlara kendi uç noktasından sunar. Ayarları ve gizli değerleri bu bilgisayardan çıkmaz.",
@@ -919,6 +923,9 @@
     "budgetHint": "Bu bilgisayarda günlük token sınırı (giriş ve çıkış). Dolunca ertesi güne kadar susar.",
     "folder": "Proje klasörü",
     "folderHint": "İsteğe bağlı. Son commit'ler ve git durumu salt okunur olarak danışmana gösterilir.",
+    "web": "Web okur",
+    "webHint": "Sorulduğunda web sayfalarını okur ve Sağlayıcılar sayfasındaki arama adresinden arar. Yalnızca herkese açık adresler açılır.",
+    "webHintNoSearch": "Sorulduğunda verilen web sayfalarını okur. Arama için Ayarlar → Sağlayıcılar sayfasında bir arama adresi gerekir.",
     "noFolder": "Kaldır",
     "delete": "Danışmanı sil",
     "notes": "Danışmanın kendi notları",

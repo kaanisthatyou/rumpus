@@ -30,6 +30,8 @@ export interface SessionOptions {
   /** The CLI's own session id to continue. */
   resume?: string;
   systemPrompt: string;
+  /** Only talks (PLAN.md 5.26): `systemPrompt` replaces the CLI's own, and only the reading tools are on. */
+  talk?: boolean;
   env?: NodeJS.ProcessEnv;
   /** Rumpus's MCP endpoint for this session, with its bearer token. */
   mcp?: { url: string; token: string };

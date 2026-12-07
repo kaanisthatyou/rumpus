@@ -9,7 +9,7 @@ import {
 } from '@rumpus/protocol';
 import { Button, Chip, Icon, IconButton, Segmented, TextField } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useApp } from '../store';
 
@@ -213,6 +213,31 @@ function ProviderRow({ p, onEdit }: { p: ProviderInfo; onEdit: () => void }) {
   );
 }
 
+/** The SearXNG address advisors that read the web search through (PLAN.md 5.26); saved when the field is left. */
+function SearchAddress() {
+  const { t } = useTranslation();
+  const saved = useApp((s) => s.settings?.webSearch ?? '');
+  const patch = useApp((s) => s.patch);
+  const [draft, setDraft] = useState(saved);
+  useEffect(() => setDraft(saved), [saved]);
+  const value = draft.trim();
+  const bad = value !== '' && !providerUrlAllowed(value);
+  return (
+    <TextField
+      label={t('providers.search')}
+      value={draft}
+      maxLength={300}
+      spellCheck={false}
+      hint={bad ? undefined : t('providers.searchHint')}
+      error={bad ? t('errors.provider_bad_url') : undefined}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        if (!bad && value !== saved) void patch({ webSearch: value });
+      }}
+    />
+  );
+}
+
 export function ProvidersPanel() {
   const { t } = useTranslation();
   const state = useApp((s) => s.providers);
@@ -257,6 +282,7 @@ export function ProvidersPanel() {
               {t('providers.add')}
             </Button>
           </div>
+          <SearchAddress />
         </>
       )}
     </div>

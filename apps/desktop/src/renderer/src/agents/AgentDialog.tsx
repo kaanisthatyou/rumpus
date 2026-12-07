@@ -74,6 +74,7 @@ export function AgentDialog() {
   const [spare, setSpare] = useState<string | undefined>(existing?.spare);
   const [fresh, setFresh] = useState(existing?.fresh ?? false);
   const [nudges, setNudges] = useState(existing?.nudges === true);
+  const [talk, setTalk] = useState(existing?.talk === true);
   const allAccounts = useApp((s) => s.accounts);
   const accounts = useMemo(() => allAccounts.filter((a) => a.kind === kind), [allAccounts, kind]);
   const team = useApp((s) => s.workspace?.kind === 'team');
@@ -117,6 +118,7 @@ export function AgentDialog() {
             ...spareOf(spare, accounts.some((a) => a.id === account) ? account : '', accounts),
             fresh,
             nudges,
+            talk: talk && kind === 'claude-code',
             instructions,
             traits,
             ...(team ? { access } : {}),
@@ -174,19 +176,30 @@ export function AgentDialog() {
                 />
               </div>
               <FolderField value={folder} onChange={setFolder} />
-              <div className="l-field">
-                <span className="l-field__label">{t('agentForm.mode')}</span>
-                <Segmented
-                  layoutId="agent-mode"
-                  label={t('agentForm.mode')}
-                  value={mode}
-                  onChange={setMode}
-                  options={AGENT_MODES.map((m) => ({ value: m, label: t(`agentForm.modes.${m}`) }))}
-                />
-                <span className={`l-field__hint ${mode === 'full' ? 'is-warn' : ''}`}>
-                  {t(`agentForm.modeHint.${mode}`)}
-                </span>
-              </div>
+              {kind === 'claude-code' && (
+                <div className="l-field">
+                  <div className="row-field">
+                    <Switch checked={talk} onChange={setTalk} label={t('agentForm.talk')} />
+                    <span>{t('agentForm.talk')}</span>
+                  </div>
+                  <span className="l-field__hint">{t('agentForm.talkHint')}</span>
+                </div>
+              )}
+              {!(talk && kind === 'claude-code') && (
+                <div className="l-field">
+                  <span className="l-field__label">{t('agentForm.mode')}</span>
+                  <Segmented
+                    layoutId="agent-mode"
+                    label={t('agentForm.mode')}
+                    value={mode}
+                    onChange={setMode}
+                    options={AGENT_MODES.map((m) => ({ value: m, label: t(`agentForm.modes.${m}`) }))}
+                  />
+                  <span className={`l-field__hint ${mode === 'full' ? 'is-warn' : ''}`}>
+                    {t(`agentForm.modeHint.${mode}`)}
+                  </span>
+                </div>
+              )}
               {team && (
                 <fieldset className="l-field agentform__access">
                   <legend className="l-field__label">{t('agentForm.access.title')}</legend>

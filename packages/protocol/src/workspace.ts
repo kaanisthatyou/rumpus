@@ -96,6 +96,11 @@ export const AgentInputSchema = z.object({
    * quarter of an hour after it started to wait (PLAN.md 5.23). Off by default (Kaan, 2026-11-23).
    */
   nudges: z.boolean().default(false),
+  /**
+   * Only talks (PLAN.md 5.26, Kaan 2026-12-07): a short system prompt of its own in place of the CLI's, none of
+   * Rumpus's tools, and only the tools that read (its folder, the web), allowed without asking. Claude Code only.
+   */
+  talk: z.boolean().default(false),
   /** In a team workspace: who besides the owner may give it jobs, and how far (PLAN.md 5.11). */
   access: z
     .object({
@@ -134,6 +139,8 @@ export interface Agent {
   spare?: string;
   /** Every job in a fresh session (`FRESH_HISTORY` messages of context) instead of one growing conversation. */
   fresh?: boolean;
+  /** Only talks: a short prompt, reading tools only, no work (PLAN.md 5.26). */
+  talk?: boolean;
   /** True when it reminds the person of what waits on them; missing means it does not (Kaan, 2026-11-23). */
   nudges?: boolean;
   access?: AgentAccess;
@@ -179,6 +186,8 @@ export const AdvisorInputSchema = z.object({
   dailyTokens: z.number().int().min(1000).max(50_000_000),
   /** A project folder it looks at (git history, status); read only. */
   folder: z.string().max(1000).optional(),
+  /** It may read web pages, and search through Settings → Providers' search address (PLAN.md 5.26). */
+  web: z.boolean().default(false),
 });
 export type AdvisorInput = z.input<typeof AdvisorInputSchema>;
 
@@ -194,6 +203,8 @@ export interface Advisor {
   chatter: Chatter;
   dailyTokens: number;
   folder?: string;
+  /** It may read web pages and search the web (PLAN.md 5.26). */
+  web?: boolean;
   /** The device that added it: it runs there, with that member's keys. */
   owner: string;
   created: number;

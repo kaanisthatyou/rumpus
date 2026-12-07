@@ -121,6 +121,11 @@ const SETTINGS_FIELDS = {
   tray: z.boolean(),
   /** The app starts with the system, in the tray (the installed app only). */
   startAtLogin: z.boolean(),
+  /**
+   * A SearXNG address advisors search the web through when they may read it (PLAN.md 5.26); empty: they only read
+   * pages they are given. https, or http on this computer, the local network and Tailscale.
+   */
+  webSearch: z.string().trim().max(300),
 };
 
 export const SettingsSchema = z.object({
@@ -142,6 +147,7 @@ export const SettingsSchema = z.object({
   agentFolder: SETTINGS_FIELDS.agentFolder.default(''),
   tray: SETTINGS_FIELDS.tray.default(true),
   startAtLogin: SETTINGS_FIELDS.startAtLogin.default(false),
+  webSearch: SETTINGS_FIELDS.webSearch.default(''),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export type Language = Settings['language'];
@@ -215,6 +221,7 @@ export function defaultSettings(language: Language = 'en'): Settings {
     agentFolder: '',
     tray: true,
     startAtLogin: false,
+    webSearch: '',
   };
 }
 

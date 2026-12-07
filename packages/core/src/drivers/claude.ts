@@ -45,7 +45,49 @@ export function claudeModeArgs(mode: AgentMode): string[] {
   ];
 }
 
+/**
+ * What an agent that only talks may use (PLAN.md 5.26): reading its folder and the web, each allowed without asking,
+ * because nobody waits at an approval for a chat.
+ */
+export const TALK_TOOLS = ['Read', 'Grep', 'Glob', 'WebSearch', 'WebFetch'];
+
+/**
+ * Only talking: Rumpus's short prompt replaces Claude Code's own, no MCP server, no skills or slash commands, no
+ * settings files (so no CLAUDE.md, hooks or plugins of the login), and the reading tools only. Each turn then costs a
+ * small part of what a worker's does.
+ */
+function talkArgs(opts: SessionOptions): string[] {
+  return [
+    '-p',
+    '--input-format',
+    'stream-json',
+    '--output-format',
+    'stream-json',
+    '--verbose',
+    '--include-partial-messages',
+    '--strict-mcp-config',
+    '--setting-sources',
+    '',
+    '--disable-slash-commands',
+    '--system-prompt',
+    opts.systemPrompt,
+    '--tools',
+    TALK_TOOLS.join(','),
+    '--allowedTools',
+    TALK_TOOLS.join(','),
+    '--permission-mode',
+    'manual',
+    '--permission-prompts',
+    'host',
+    '--permission-prompt-tool',
+    'stdio',
+    ...(opts.resume ? ['--resume', opts.resume] : []),
+    ...(opts.model ? ['--model', opts.model] : []),
+  ];
+}
+
 export function claudeArgs(opts: SessionOptions): string[] {
+  if (opts.talk) return talkArgs(opts);
   return [
     '-p',
     '--input-format',

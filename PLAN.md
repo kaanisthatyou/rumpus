@@ -629,6 +629,29 @@ agent whose setting is on taps them on the shoulder once, like a colleague would
   fails, one that never ends): mention, queue, timeout and stop, an image in and out, a pipeline of two, `use_tool`
   from a fake-claude job, another member's request waiting for approval.
 
+### 5.26 Members that only talk (2026-12-07, Kaan)
+
+Kaan wanted a tutor to chat with in short turns, on free keys first and on the Claude login if those do not
+satisfy, which reads files and the web when asked and never does work. Two ways, kept apart on purpose: advisors
+speak on their own and workers start only from a person's message (principle 3), so they are not merged.
+
+- **A worker that only talks** (`talk` on the agent, Claude Code only): Rumpus's short prompt (`TALK_TEMPLATE`, the
+  agent's character and its owner's words; no workspace instructions, memory, project or roster) replaces Claude
+  Code's own with `--system-prompt`; `--setting-sources ""` loads no settings files (so no CLAUDE.md, hooks or
+  plugins of the login), `--disable-slash-commands`, no Rumpus MCP, and only `Read, Grep, Glob, WebSearch,
+  WebFetch`, allowed without asking. Its mode is always read. A turn is ~4-5k tokens of context (measured on
+  Haiku, ~$0.001), against a worker's tens of thousands. Switching `talk` starts new conversations: Claude Code
+  keeps a conversation's first system prompt on every resume.
+- **An advisor that reads the web** (`web` on the advisor): `read_page` (public addresses only: the name is
+  resolved and every address must be public, at every redirect; no loopback, private, link-local, Tailscale or
+  multicast ranges; text only, 2 MB read, 8000 characters kept) and, when Settings → Providers has a SearXNG
+  address (`webSearch`, https or a local/Tailscale http address), `web_search` (top 6 results). Without a folder
+  it still gets these. Keyless public search (DuckDuckGo's HTML pages) answers bots with a captcha, so search is
+  the person's own SearXNG.
+- **Tests.** `packages/core/test/talk.test.ts` (the CLI arguments, the prompt, saving, the session it opens),
+  `packages/core/test/web.test.ts` (public addresses, redirects to private ones, page text, SearXNG results, an
+  advisor without a folder reading a page).
+
 ## 6. Architecture
 
 ### 6.1 Stack

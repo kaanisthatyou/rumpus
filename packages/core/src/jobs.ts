@@ -32,7 +32,7 @@ import { openCodex } from './drivers/codex.js';
 import type { AgentSession, Attachment, DriverEvent, OpenSession } from './drivers/types.js';
 import { newId } from './ids.js';
 import { type Launch, resolveLaunch } from './proc.js';
-import { type PromptLayers, systemPrompt, turnPrompt } from './prompts.js';
+import { type PromptLayers, systemPrompt, talkPrompt, turnPrompt } from './prompts.js';
 import type { Snapshots } from './snapshots.js';
 import type { WorkspaceStore } from './store.js';
 
@@ -518,6 +518,7 @@ export class Jobs {
         live.agent.folder !== agent.folder ||
         live.agent.account !== agent.account ||
         live.agent.fresh !== agent.fresh ||
+        live.agent.talk !== agent.talk ||
         live.agent.instructions !== agent.instructions ||
         (live.agent.traits ?? []).join() !== (agent.traits ?? []).join() ||
         JSON.stringify(live.agent.specialty) !== JSON.stringify(agent.specialty))
@@ -530,7 +531,8 @@ export class Jobs {
       const resume = spare ? undefined : this.deps.store.session(agent.id, slot);
       resumed = resume !== undefined;
       const env = this.deps.accountEnv?.(agent);
-      const mcpUrl = this.deps.gateway ? await this.deps.gateway.ready() : undefined;
+      // An agent that only talks gets none of Rumpus's tools (PLAN.md 5.26).
+      const mcpUrl = this.deps.gateway && !agent.talk ? await this.deps.gateway.ready() : undefined;
       const token = mcpUrl
         ? this.deps.gateway?.issue({ agentId: agent.id, channelId: channel.id, ...(opts.scope ? { slot } : {}) })
         : undefined;
@@ -551,7 +553,10 @@ export class Jobs {
           mode: agent.mode,
           ...(agent.model ? { model: agent.model } : {}),
           ...(resume ? { resume } : {}),
-          systemPrompt: systemPrompt(agent, { user: me.name, language: me.language }, layerSet),
+          systemPrompt: agent.talk
+            ? talkPrompt(agent, { user: me.name, language: me.language })
+            : systemPrompt(agent, { user: me.name, language: me.language }, layerSet),
+          ...(agent.talk ? { talk: true } : {}),
           ...(mcpUrl && token ? { mcp: { url: mcpUrl, token } } : {}),
           ...(env ? { env } : {}),
         },
