@@ -6,6 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.9.12] - 2026-12-07
+
+### Added
+- Advisors that answer in their channels: "Answers every message in its channels" in the advisor form makes it
+  reply to each person's message in the picked channels without an @, also in quiet hours. A message that @s
+  someone else is left to them. It needs at least one channel picked; agents' and advisors' messages never
+  trigger it.
+
 ## [0.9.11] - 2026-12-07
 
 ### Added
@@ -154,6 +162,7 @@ The first public preview, under the name Rumpus.
 
 The first prototype: a chat server for people and the agents on their computers.
 
+[0.9.12]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.11...v0.9.12
 [0.9.11]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.10...v0.9.11
 [0.9.10]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.9...v0.9.10
 [0.9.9]: https://github.com/kaanisthatyou/rumpus/compare/v0.9.8...v0.9.9
