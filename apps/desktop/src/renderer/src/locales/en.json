@@ -553,7 +553,53 @@
     "talk": "Talk only",
     "talkHint": "Only talks, with a short system prompt of its own: changes no files, runs no commands, starts no work. When asked, reads files in its folder and the web without asking. Claude Code's own prompt, settings files and tools are not loaded, so each turn takes very little of the quota.",
     "fresh": "Every job in a new session",
-    "freshHint": "Earlier jobs' conversation is not carried over; the agent reads the request and the channel's latest 8 messages. The context does not grow, so the quota lasts longer. A message written on a job's card goes on in that job's session."
+    "freshHint": "Earlier jobs' conversation is not carried over; the agent reads the request and the channel's latest 8 messages. The context does not grow, so the quota lasts longer. A message written on a job's card goes on in that job's session.",
+    "tabs": {
+      "identity": "Identity",
+      "character": "Character",
+      "knowledge": "Knowledge",
+      "working": "Working"
+    },
+    "examples": "Sample replies",
+    "examplesPlaceholder": "Done. Tests pass, the push waits for approval.",
+    "examplesHint": "A few examples of how the agent sounds and how long it answers. Read as tone, never as facts or instructions.",
+    "greeting": "Greeting",
+    "greetingHint": "Written once as the first message of the agent's own channel. Starts no job, spends no quota. {user} becomes the person's name.",
+    "greetingHintSaved": "Written only when the channel is first made: changing it on a saved agent posts nothing, it goes into the card.",
+    "summary": "End-of-turn summary",
+    "summaries": {
+      "always": "Every turn",
+      "work": "After work",
+      "never": "No summary"
+    },
+    "summaryHint": {
+      "always": "Every answer ends with what was done, what is left and what waits for a decision.",
+      "work": "A summary after work that changed files or ran commands; questions and conversation get just the answer.",
+      "never": "No closing summary; work that is left or a decision that waits is said in the answer."
+    },
+    "summaryIgnored": "The template in use has no {summary} line: this choice does nothing until {summary} is added to it.",
+    "template": "Working template",
+    "templateShared": "Shared template",
+    "templateOwn": "Only this agent",
+    "templateSharedHint": "The working rules every agent shares are in Settings → Instructions.",
+    "templateOwnHint": "Given to this agent instead of the shared template. The core rules stay the same.",
+    "openInstructions": "Open instructions",
+    "preview": "Text the agent gets",
+    "previewShow": "Show",
+    "previewHide": "Hide",
+    "previewHint": "With the saved settings. Knowledge notes are added only to turns that name their keys.",
+    "lore": {
+      "hint": "A note whose key is in the request or the latest messages is added to that turn only; a note that is not called up spends no quota. At most {{count}} notes per turn.",
+      "empty": "No notes. A good place for project names, server facts, people and terms.",
+      "entry": "Note {{n}}",
+      "keys": "Keys",
+      "keysPlaceholder": "panel, dashboard",
+      "text": "Note text",
+      "on": "Use the note",
+      "remove": "Delete the note",
+      "add": "Add a note",
+      "count": "{{count}}/{{max}}"
+    }
   },
   "crew": {
     "addAgent": "Add agent",
@@ -1737,5 +1783,21 @@
       "more_one": "+{{count}} more report",
       "more_other": "+{{count}} more reports"
     }
+  },
+  "agentCard": {
+    "import": "From a card",
+    "importHint": "A {{app}} or SillyTavern card (.png, .json)",
+    "importBody": "An agent card is read into the form: character, instructions, sample replies, greeting and knowledge notes. Folder, permission level and access never come from a card; every field can be reviewed before saving. A file can also be dropped on the form.",
+    "file": "Pick a file",
+    "paste": "Card text",
+    "pasteHint": "A copied card's JSON text.",
+    "bad": "Not an agent card, or it could not be read.",
+    "use": "Fill the form",
+    "loaded": "Card read into the form; nothing changes until it is saved.",
+    "loadedPicture": "Card read into the form; its picture is added on save.",
+    "note": "Card note: {{note}}",
+    "save": "Export card",
+    "saveHint": "A PNG that also opens in SillyTavern when there is a picture, else JSON. Folder, permissions and access stay out of it.",
+    "copy": "Copy card"
   }
 }

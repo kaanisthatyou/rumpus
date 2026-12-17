@@ -273,7 +273,8 @@ export interface AppState {
   /** The workspace's channel groups, all of them (shown at once, then kept; an admin's). */
   saveGroups(groups: ChannelGroup[]): Promise<boolean>;
   deleteWorkspace(id: string): Promise<boolean>;
-  saveAgent(input: AgentInput): Promise<boolean>;
+  /** `picture`: a data URL to give the agent once it is saved (a card's picture). */
+  saveAgent(input: AgentInput, picture?: string): Promise<boolean>;
   deleteAgent(id: string): Promise<boolean>;
   newSession(agentId: string, channelId: string): Promise<void>;
   stopJob(id: string): Promise<void>;
@@ -1206,9 +1207,10 @@ export const useApp = create<AppState>((set, get) => {
       return true;
     },
 
-    async saveAgent(input) {
+    async saveAgent(input, picture) {
       const agent = await attempt(() => core.call('agents.save', input));
       if (!agent) return false;
+      if (picture) await attempt(() => core.call('agents.picture', { id: agent.id, data: picture }));
       set({ agentDialog: undefined, specialistDialog: undefined });
       await get().loadWorkspace();
       return true;

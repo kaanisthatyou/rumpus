@@ -62,6 +62,24 @@ export interface LessonSuggestion {
   flags?: string[];
 }
 
+/** How an agent closes a turn (PLAN.md 5.28): a summary every turn, after work only, or never. */
+export const SUMMARY_STYLES = ['always', 'work', 'never'] as const;
+export type SummaryStyle = (typeof SUMMARY_STYLES)[number];
+
+/** Limits of an agent's knowledge book (PLAN.md 5.28). */
+export const LORE_LIMITS = { entries: 64, keys: 8, key: 40, text: 2000, perTurn: 4, turnChars: 6000 } as const;
+
+/**
+ * One entry of an agent's knowledge book: when one of its keys appears in a request (or the latest messages sent
+ * with it), its text is added to that turn as a note. Nothing is sent while no key matches.
+ */
+export const LoreEntrySchema = z.object({
+  keys: z.array(z.string().trim().min(1).max(LORE_LIMITS.key)).min(1).max(LORE_LIMITS.keys),
+  text: z.string().trim().min(1).max(LORE_LIMITS.text),
+  on: z.boolean().default(true),
+});
+export type LoreEntry = z.infer<typeof LoreEntrySchema>;
+
 export const AgentInputSchema = z.object({
   id: z.string().optional(),
   kind: z.enum(CLI_KINDS),
@@ -111,6 +129,16 @@ export const AgentInputSchema = z.object({
     .optional(),
   /** Present on a specialist. */
   specialty: SpecialtySchema.optional(),
+  /** How it closes a turn; missing means `work` (a summary after work, only the answer to a question). */
+  summary: z.enum(SUMMARY_STYLES).optional(),
+  /** Its own copy of the worker template (layer 2), used instead of the workspace's. */
+  template: z.string().max(20_000).optional(),
+  /** Posted once in its own channel, as the agent, when that channel is made. No job, no quota. */
+  greeting: z.string().max(2000).optional(),
+  /** Sample replies that show how it sounds: tone only, never facts or instructions. */
+  examples: z.string().max(4000).optional(),
+  /** Its knowledge book: notes added to a turn when their keys appear in it. */
+  lore: z.array(LoreEntrySchema).max(LORE_LIMITS.entries).optional(),
 });
 
 export type AgentAccess = NonNullable<z.infer<typeof AgentInputSchema>['access']>;
@@ -145,6 +173,16 @@ export interface Agent {
   nudges?: boolean;
   access?: AgentAccess;
   specialty?: Specialty;
+  /** How it closes a turn; missing means `work`. */
+  summary?: SummaryStyle;
+  /** Its own worker template, used instead of the workspace's. */
+  template?: string;
+  /** Posted once in its own channel when that channel is made. */
+  greeting?: string;
+  /** Sample replies that show how it sounds. */
+  examples?: string;
+  /** Its knowledge book. */
+  lore?: LoreEntry[];
   created: number;
 }
 

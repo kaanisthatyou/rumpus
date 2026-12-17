@@ -55,6 +55,8 @@ export interface RumpusBridge {
     /** Opens a folder in the system's file manager (folders only). */
     openFolder(path: string): Promise<void>;
     copy(text: string): Promise<void>;
+    /** Asks where to save a file the page made (a `.png` or `.json` agent card) and writes it; false when not saved. */
+    saveFile(name: string, data: Uint8Array): Promise<boolean>;
     appInfo(): Promise<AppInfo>;
     setTitleBar(colors: { background: string; symbols: string }): Promise<void>;
     /** The text size: everything in the window drawn at this factor (0.8 to 1.3). */

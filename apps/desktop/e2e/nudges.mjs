@@ -107,12 +107,14 @@ try {
   await page.getByRole('button', { name: L.crew.add, exact: true }).click();
   const form = page.getByRole('dialog', { name: L.agentForm.new });
   await form.waitFor();
-  // Off by default (Kaan, 2026-11-23): turned on here.
+  // Off by default (Kaan, 2026-11-23): turned on here, on the form's Working tab.
+  await form.getByText(L.agentForm.tabs.working, { exact: true }).click();
   const nudgeSwitch = form.getByRole('switch', { name: L.agentForm.nudges });
   assert.equal(await nudgeSwitch.getAttribute('aria-checked'), 'false');
   await nudgeSwitch.click();
   assert.equal(await nudgeSwitch.getAttribute('aria-checked'), 'true');
   await form.getByText(L.agentForm.nudgesHint).waitFor();
+  await form.getByText(L.agentForm.tabs.identity, { exact: true }).click();
   await page.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
   await page.getByText(project).waitFor();
   await page.getByRole('button', { name: L.agentForm.save }).click();
@@ -152,6 +154,7 @@ try {
   // Turned off in the agent's settings: a new wait brings no reminder.
   await page.locator('.who', { hasText: '@claude' }).getByRole('button', { name: L.agentForm.edit }).click();
   const edit = page.getByRole('dialog', { name: L.agentForm.edit });
+  await edit.getByText(L.agentForm.tabs.working, { exact: true }).click();
   await edit.getByRole('switch', { name: L.agentForm.nudges }).click();
   await edit.getByRole('button', { name: L.agentForm.save }).click();
   await edit.waitFor({ state: 'detached' });

@@ -33,7 +33,7 @@ import { openCodex } from './drivers/codex.js';
 import type { AgentSession, Attachment, DriverEvent, OpenSession } from './drivers/types.js';
 import { newId } from './ids.js';
 import { type Launch, resolveLaunch } from './proc.js';
-import { type PromptLayers, systemPrompt, talkPrompt, turnPrompt } from './prompts.js';
+import { lorePrompt, type PromptLayers, systemPrompt, talkPrompt, turnPrompt } from './prompts.js';
 import type { Snapshots } from './snapshots.js';
 import type { WorkspaceStore } from './store.js';
 
@@ -146,6 +146,8 @@ const ASK_MS = 10 * 60_000;
 
 const MENTION = /(^|[^\w@])@([a-z0-9][a-z0-9-]{0,31})\b/g;
 const EMIT_EVERY_MS = 120;
+/** How many of the latest messages sent with a request the knowledge book looks at, besides the request. */
+const LORE_SCAN = 4;
 
 const slotOf = (channelId: string, scope?: string) => (scope ? `${channelId}#${scope}` : channelId);
 /** The scope a handed-over part runs in: a session of its own, closed when the part ends. */
@@ -626,8 +628,11 @@ export class Jobs {
     const notes = refs.notes.length ? `\n\n<references>\n${refs.notes.join('\n')}\n</references>` : '';
     const cited = request.cite ? this.deps.citation?.(request) : undefined;
     const report = channel.reports ? `\n\n${REPORT_HINT}` : '';
+    // The knowledge book (PLAN.md 5.28): entries called up by the request and the latest messages sent with it.
+    const lore = lorePrompt(agent, [request.text, ...context.slice(-LORE_SCAN).map((m) => m.text)]);
     live.session.send(
       turnPrompt(request, context, channel.name, history || 20) +
+        (lore ? `\n\n${lore}` : '') +
         notes +
         (cited ? `\n\n${cited.note}` : '') +
         report +

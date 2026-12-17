@@ -13,6 +13,7 @@ const bridge: RumpusBridge = {
     openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
     openFolder: (path) => ipcRenderer.invoke('shell:openFolder', path),
     copy: (text) => ipcRenderer.invoke('shell:copy', text),
+    saveFile: (name, data) => ipcRenderer.invoke('shell:saveFile', name, data),
     appInfo: () => ipcRenderer.invoke('shell:appInfo'),
     setTitleBar: (colors) => ipcRenderer.invoke('shell:setTitleBar', colors),
     setZoom: (factor) => ipcRenderer.invoke('shell:setZoom', factor),

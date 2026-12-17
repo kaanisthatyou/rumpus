@@ -135,7 +135,9 @@ try {
   const form = page.getByRole('dialog', { name: L.agentForm.new });
   await form.getByText(desktop).waitFor();
   await form.getByText(L.agentForm.folderDefault, { exact: true }).waitFor();
-  // Character presets: picking one drops its opposite.
+  // The form's parts are tabs (PLAN.md 5.28). Character presets: picking one drops its opposite.
+  const tab = (dialog, id) => dialog.getByText(L.agentForm.tabs[id], { exact: true }).click();
+  await tab(form, 'character');
   const trait = (id) => form.getByRole('button', { name: L.traits[id].name, exact: true });
   await trait('fast').click();
   await trait('careful').click();
@@ -144,6 +146,18 @@ try {
   assert.equal(await trait('careful').getAttribute('aria-pressed'), 'true');
   await form.getByText(L.traits.tests.hint).waitFor();
   await shot(page, 'agent-form');
+  // A knowledge note and the summary style.
+  await tab(form, 'knowledge');
+  await form.getByText(L.agentForm.lore.empty).waitFor();
+  await form.getByRole('button', { name: L.agentForm.lore.add }).click();
+  await form.getByLabel(L.agentForm.lore.keys).fill('panel, dashboard');
+  await form.getByLabel(L.agentForm.lore.text).fill('Panel 8443 portunda.');
+  await form.getByText(`${L.agentForm.tabs.knowledge} · 1`, { exact: true }).waitFor();
+  await shot(page, 'agent-knowledge');
+  await tab(form, 'working');
+  await form.getByText(L.agentForm.summaries.never, { exact: true }).click();
+  await form.getByText(L.agentForm.summaryHint.never).waitFor();
+  await shot(page, 'agent-working');
   await form.getByRole('button', { name: L.agentForm.save }).click();
   await form.waitFor({ state: 'detached' });
   await crew.getByText('@claude').waitFor();
@@ -222,6 +236,10 @@ try {
   await page.locator('.who', { hasText: '@claude' }).getByRole('button', { name: L.agentForm.edit }).click();
   const edit = page.getByRole('dialog', { name: L.agentForm.edit });
   await edit.getByLabel(L.accounts.spareField).selectOption({ label: 'Felix' });
+  await tab(edit, 'working');
+  // What was saved comes back: the summary style and the note.
+  await edit.getByText(L.agentForm.summaryHint.never).waitFor();
+  await edit.getByText(`${L.agentForm.tabs.knowledge} · 1`, { exact: true }).waitFor();
   await edit.getByRole('switch', { name: L.agentForm.fresh }).click();
   await edit.getByText(L.agentForm.freshHint).waitFor();
   await shot(page, 'agent-spare');

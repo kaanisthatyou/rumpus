@@ -111,6 +111,14 @@ function webBridge(): RumpusBridge {
       copy: async (text) => {
         await navigator.clipboard?.writeText(text).catch(() => {});
       },
+      // A phone downloads it the browser's way.
+      saveFile: async (name, data) => {
+        const url = URL.createObjectURL(new Blob([data as BlobPart]));
+        const link = Object.assign(document.createElement('a'), { href: url, download: name });
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+        return true;
+      },
       appInfo: async () => ({ version: '', platform: 'web', packaged: true }),
       setTitleBar: async () => {},
       // A phone has its own text size (the browser's and the system's).

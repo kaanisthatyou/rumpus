@@ -1,7 +1,7 @@
 import { existsSync, renameSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BRAND } from '@rumpus/protocol';
+import { BRAND, CARD_MAX_BYTES } from '@rumpus/protocol';
 import {
   app,
   BrowserWindow,
@@ -367,6 +367,24 @@ function registerIpc(): void {
     if (!win) return null;
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
     return r.canceled ? null : (r.filePaths[0] ?? null);
+  });
+  // A file the page made (an agent card, PLAN.md 5.28), written where the person picks: PNG or JSON only.
+  handle('shell:saveFile', async (_e, name, data) => {
+    if (!win || typeof name !== 'string' || !(data instanceof Uint8Array) || data.length > CARD_MAX_BYTES) return false;
+    const ext = /\.(png|json)$/i.exec(name)?.[1]?.toLowerCase();
+    if (!ext) return false;
+    // Characters a file name cannot hold become dashes (control characters too).
+    const base = [...name]
+      .map((c) => (c.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(c) ? '-' : c))
+      .join('')
+      .slice(-80);
+    const r = await dialog.showSaveDialog(win, {
+      defaultPath: join(app.getPath('downloads'), base),
+      filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+    });
+    if (r.canceled || !r.filePath) return false;
+    writeFileSync(r.filePath, data);
+    return true;
   });
   handle('shell:openExternal', async (_e, url) => {
     if (typeof url === 'string' && /^https:\/\//.test(url)) await shell.openExternal(url);

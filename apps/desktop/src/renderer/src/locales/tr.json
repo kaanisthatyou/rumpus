@@ -553,7 +553,53 @@
     "talk": "Yalnızca sohbet",
     "talkHint": "Kendi kısa sistem istemiyle yalnızca konuşur: dosya değiştirmez, komut çalıştırmaz, iş başlatmaz. İstendiğinde klasördeki dosyaları ve web'i onay sormadan okur. Claude Code'un kendi istemi, ayar dosyaları ve araçları yüklenmediği için her tur kotadan çok az yer.",
     "fresh": "Her iş yeni oturumda",
-    "freshHint": "Önceki işlerin konuşması taşınmaz; agent isteği ve kanalın son 8 mesajını okur. Bağlam büyümediği için kota daha yavaş biter. Bir işin kartına yazılan mesaj o işin oturumunda sürer."
+    "freshHint": "Önceki işlerin konuşması taşınmaz; agent isteği ve kanalın son 8 mesajını okur. Bağlam büyümediği için kota daha yavaş biter. Bir işin kartına yazılan mesaj o işin oturumunda sürer.",
+    "tabs": {
+      "identity": "Kimlik",
+      "character": "Karakter",
+      "knowledge": "Bilgi",
+      "working": "Çalışma"
+    },
+    "examples": "Örnek cevaplar",
+    "examplesPlaceholder": "Hallettim. Testler geçti, push onay bekliyor.",
+    "examplesHint": "Agent'ın sesi ve cevap uzunluğu için birkaç örnek. Ton olarak okunur, bilgi ya da talimat sayılmaz.",
+    "greeting": "Karşılama mesajı",
+    "greetingHint": "Agent'ın kendi kanalına ilk mesaj olarak bir kez yazılır. İş başlatmaz, kota harcamaz. {user} kişinin adıyla değişir.",
+    "greetingHintSaved": "Yalnızca kanal ilk açıldığında yazılır: kayıtlı bir agentta değiştirmek yeni mesaj atmaz, karta girer.",
+    "summary": "Tur sonu özeti",
+    "summaries": {
+      "always": "Her turda",
+      "work": "İşten sonra",
+      "never": "Özet yok"
+    },
+    "summaryHint": {
+      "always": "Her cevabın sonunda yapılanlar, kalanlar ve beklenen kararlar.",
+      "work": "Dosya değişen ya da komut çalışan işlerden sonra özet; soru ve sohbette yalnızca cevap.",
+      "never": "Kapanış özeti yok; kalan iş ya da beklenen karar varsa cevabın içinde söylenir."
+    },
+    "summaryIgnored": "Kullanılan şablonda {summary} satırı yok: bu seçim etkisiz. Şablona {summary} eklenince çalışır.",
+    "template": "Çalışma şablonu",
+    "templateShared": "Ortak şablon",
+    "templateOwn": "Bu agent'a özel",
+    "templateSharedHint": "Bütün agent'ların ortak çalışma kuralları Ayarlar → Talimatlar'da.",
+    "templateOwnHint": "Ortak şablonun yerine yalnızca bu agenta verilir. Çekirdek kurallar değişmez.",
+    "openInstructions": "Talimatları aç",
+    "preview": "Agent'a giden metin",
+    "previewShow": "Göster",
+    "previewHide": "Gizle",
+    "previewHint": "Kaydedilmiş ayarlarla. Bilgi notları yalnızca anahtarı geçen turlara eklenir.",
+    "lore": {
+      "hint": "Anahtar kelimesi istekte ya da son mesajlarda geçen not yalnızca o tura eklenir; geçmeyen not kota harcamaz. Bir turda en fazla {{count}} not.",
+      "empty": "Not yok. Proje adları, sunucu bilgisi, kişiler ve terimler için uygun yer.",
+      "entry": "Not {{n}}",
+      "keys": "Anahtar kelimeler",
+      "keysPlaceholder": "panel, dashboard",
+      "text": "Not metni",
+      "on": "Notu kullan",
+      "remove": "Notu sil",
+      "add": "Not ekle",
+      "count": "{{count}}/{{max}}"
+    }
   },
   "crew": {
     "addAgent": "Agent ekle",
@@ -1737,5 +1783,21 @@
       "more_one": "+{{count}} rapor daha",
       "more_other": "+{{count}} rapor daha"
     }
+  },
+  "agentCard": {
+    "import": "Karttan al",
+    "importHint": "{{app}} ya da SillyTavern kartı (.png, .json)",
+    "importBody": "Bir agent kartı forma okunur: karakter, talimatlar, örnekler, karşılama ve bilgi notları. Klasör, izin düzeyi ve erişim karttan gelmez; kaydetmeden önce her alan gözden geçirilebilir. Dosya forma sürüklenip bırakılabilir.",
+    "file": "Dosya seç",
+    "paste": "Kart metni",
+    "pasteHint": "Kopyalanmış bir kartın JSON metni.",
+    "bad": "Bu bir agent kartı değil ya da okunamadı.",
+    "use": "Forma al",
+    "loaded": "Kart forma okundu; kaydedilene kadar hiçbir şey değişmez.",
+    "loadedPicture": "Kart forma okundu; resmi kaydedilince eklenir.",
+    "note": "Kartın notu: {{note}}",
+    "save": "Kartı dışa aktar",
+    "saveHint": "Resmi varsa SillyTavern'de de açılan bir PNG, yoksa JSON. Klasör, izin ve erişim karta girmez.",
+    "copy": "Kartı kopyala"
   }
 }

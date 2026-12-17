@@ -665,7 +665,33 @@ A worker already works that way in its own channel; an advisor did not.
   chatter is separate and can stay Off.
 - **Test.** `packages/core/test/advisors.test.ts` ("answers every person in its channels...").
 
-## 6. Architecture
+### 5.28 Agent cards and the agent's own shape (2026-12-17, Kaan)
+
+Kaan wanted agents as customizable as SillyTavern's characters, and shareable. He also had not found that the
+shared worker template (the line that made every turn end with a summary) was editable: what exists has to be
+findable where people look. Spec: `docs/specs/2026-12-17-agent-cards.md`.
+
+- **New fields on an agent**, text only, owner-only like its instructions: `summary` (`always` / `work` /
+  `never`; missing is `work`), filled into the worker template's `{summary}` line (`SUMMARY_TEXT`); `template`
+  (its own layer 2, used instead of the workspace's); `examples` (sample replies, in the owner's layer as tone);
+  `greeting` (posted once as the agent's message when its own channel is made: no job, no quota); `lore` (the
+  knowledge book: up to 64 entries of keys and a note).
+- **The knowledge book goes into the turn, not the system prompt** (`lorePrompt`, `<knowledge>` block): a key
+  matches at the start of a word in the request or the 4 latest messages sent with it, folding case the Turkish way
+  (I, İ, ı, i). At most 4 entries and 6000 characters a turn. Nothing is sent when nothing matches.
+- **Agent cards** (`packages/protocol/src/cards.ts`): `{"rumpus": "agent-card", "v": 1}` with name, handle, a
+  note, traits, instructions, summary, template, greeting, examples, lore and a picture. Export writes a PNG (the
+  agent's picture with `rumpus` and SillyTavern `chara` text chunks, so it opens in both) or JSON; main's
+  `shell.saveFile` asks where. Import reads Rumpus cards and SillyTavern v1/v2/v3 cards (JSON, or PNG `ccv3` /
+  `chara` chunks; `{{char}}` becomes the name, `{{user}}` becomes `{user}`, the character book becomes lore). A
+  card never carries a folder, a mode, access, an account or connectors: an imported agent starts read-only and
+  owner-only, and the card only fills the form until the person saves (principles 2 and 4).
+- **The agent form in tabs:** Identity, Character, Knowledge, Working; the Working tab links to Settings →
+  Instructions and shows the exact saved prompt.
+- **Tests.** `packages/core/test/cards.test.ts` (round trips, SillyTavern v2 PNG and v3/v1 JSON, limits, rights
+  dropped, matching), `packages/core/test/customize.test.ts` (summary styles, an old edited template, own template,
+  examples, the greeting, knowledge in a turn only when called up); `e2e/layout.mjs` (tabs, a note, the summary).
+
 
 ### 6.1 Stack
 

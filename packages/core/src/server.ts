@@ -116,7 +116,7 @@ import { PEER_PORT, PeerClient, PeerError, type PeerRequest, PeerServer, peerTar
 import { PHONE_PORT, PhoneServer } from './phone.js';
 import { killTree, type Launch, openConsole, type Runner, resolveLaunch, run } from './proc.js';
 import { EMPTY_STATUS, ProjectGit, progressMarkdown, projectOf, projectPrompt, readProgressFile } from './projects.js';
-import { CORE_RULES, rosterPrompt, systemPrompt } from './prompts.js';
+import { CORE_RULES, fill, rosterPrompt, systemPrompt } from './prompts.js';
 import { Races } from './races.js';
 import { runReadTool } from './readTools.js';
 import { nextRun, Routines } from './routines.js';
@@ -3418,15 +3418,38 @@ export class Core {
       owner: existing?.owner ?? this.deviceId,
       ...(p.access ? { access: p.access } : existing?.access ? { access: existing.access } : {}),
       ...(specialty ? { specialty } : {}),
+      // Its character and knowledge (PLAN.md 5.28): text only, like its instructions.
+      ...(p.summary ? { summary: p.summary } : {}),
+      ...(p.template?.trim() ? { template: p.template } : {}),
+      ...(p.greeting?.trim() ? { greeting: p.greeting.trim() } : {}),
+      ...(p.examples?.trim() ? { examples: p.examples.trim() } : {}),
+      ...(p.lore?.length ? { lore: p.lore } : {}),
       created: existing?.created ?? Date.now(),
     };
     store.commit({ type: 'agent.saved', data: agent });
     const own = store.channels().find((c) => c.kind === 'agent' && c.agentId === agent.id);
     if (!own) {
-      store.commit({
-        type: 'channel.created',
-        data: { id: newId(), name: agent.handle, kind: 'agent', agentId: agent.id, topic: '', created: Date.now() },
-      });
+      const channel = {
+        id: newId(),
+        name: agent.handle,
+        kind: 'agent' as const,
+        agentId: agent.id,
+        topic: '',
+        created: Date.now(),
+      };
+      store.commit({ type: 'channel.created', data: channel });
+      // Its greeting opens its channel, as its own message: no job and no quota.
+      if (agent.greeting) {
+        const message: Message = {
+          id: newId(),
+          channelId: channel.id,
+          author: { kind: 'agent', id: agent.id, name: agent.name },
+          text: fill(agent.greeting, { user: this.me().name || 'the user', agent: agent.name, handle: agent.handle }),
+          created: Date.now(),
+        };
+        store.commit({ type: 'message.posted', data: message });
+        this.emit('message.added', message);
+      }
     } else if (own.name !== agent.handle) {
       store.commit({ type: 'channel.renamed', data: { id: own.id, name: agent.handle } });
     }
@@ -4460,7 +4483,7 @@ export class Core {
       core: CORE_RULES,
       worker: instructions.worker(),
       workspace: instructions.workspace(),
-      variables: ['agent', 'handle', 'cli', 'user', 'folder', 'mode', 'language'],
+      variables: ['agent', 'handle', 'cli', 'user', 'folder', 'mode', 'language', 'summary'],
     };
   }
 
