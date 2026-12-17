@@ -6,7 +6,27 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-17
+
+### Added
+- Agent cards: an agent's character and knowledge as one file. "Export card" in the agent's settings writes a PNG
+  (its picture, with the card inside) or JSON; "From a card" in the new-agent form reads one, picked, dropped on the
+  form or pasted. SillyTavern character cards (v1, v2, v3, PNG or JSON) import too, with their description,
+  personality, scenario, first message, example messages and character book; a PNG Rumpus writes also opens in
+  SillyTavern. A card never carries a folder, a permission level, access or a login, and nothing is saved until Save.
+- A knowledge book per agent: notes with keys. A note whose key appears in a request (or the latest messages sent
+  with it) is added to that turn only, so notes cost nothing until they are needed. Up to 64 notes, 4 per turn.
+- Sample replies: a few examples of how the agent sounds, given as tone.
+- A greeting: the first message in a new agent's own channel, written without a job.
+- An end-of-turn summary setting per agent: every turn, after work, or none.
+- A working template of the agent's own, in place of the shared one in Settings → Instructions.
+- The exact text an agent gets, shown in its settings.
+
 ### Changed
+- The agent form is in four tabs: Identity, Character, Knowledge, Working.
+- Agents end with a summary after work only; a question or a conversation gets just the answer. The shared working
+  template now ends with `{summary}`; a template edited earlier keeps its own line, and Settings → Instructions
+  offers the new default.
 - Settings → Agents → Accounts always offers "Sign in", so a login that reached its time limit is renewed in place.
 - A job card shows the tokens written to the prompt cache apart from the rest of the new input. A conversation
   resumed after its cache expired writes all of it again, which showed as hundreds of thousands of "new" tokens for
@@ -21,6 +41,27 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 - A turn that ends without a step, an answer or a token is shown as failed, not as done.
 - A job with a message written while it worked counts each of its turns once: the card showed the turn twice while
   it ran and only the last turn once it ended.
+
+## [0.9.12] - 2026-12-07
+
+### Added
+- Advisors that answer in their channels: "Answers every message in its channels" in the advisor form makes it
+  reply to each person's message in the picked channels without an @, also in quiet hours. A message that @s
+  someone else is left to them. It needs at least one channel picked; agents' and advisors' messages never
+  trigger it.
+
+## [0.9.11] - 2026-12-07
+
+### Added
+- Workers that only talk (Claude Code): "Talk only" in the agent form gives it a few lines of prompt of its own
+  instead of Claude Code's, no settings files, no slash commands and none of Rumpus's tools. It reads files in
+  its folder and the web without asking, never changes anything, and each turn takes a small part of the quota.
+- Advisors that read the web: "Reads the web" in the advisor form lets it read public web pages, and search
+  through a SearXNG address set under Settings → Providers. Addresses on this computer, the local network and
+  Tailscale are never opened for it. An advisor no longer needs a project folder to use tools.
+
+
+
 
 ## [0.9.12] - 2026-12-07
 
