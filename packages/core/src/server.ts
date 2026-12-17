@@ -479,6 +479,10 @@ export class Core {
       },
       'accounts.remove': async (p) => {
         if (typeof p?.id !== 'string' || !this.accounts.get(p.id)) throw new CoreError('not_found');
+        // An agent points at the account by its id: adding the same login again would not bring the agent back to it.
+        for (const ws of this.open.values())
+          if (ws.store.agents().some((a) => a.owner === this.deviceId && (a.account === p.id || a.spare === p.id)))
+            throw new CoreError('account_in_use');
         this.accounts.remove(p.id);
         return this.accountList(false);
       },

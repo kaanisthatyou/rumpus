@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Channel, CliAccount, Frame, Job, Quota, Response, WorkspaceState } from '@rumpus/protocol';
@@ -105,6 +105,32 @@ describe('several logins per CLI', () => {
     sessions[0]?.emit({ type: 'quota', quota: { windows: { five_hour: { used: 0.4 } }, at: 1 } });
     const quota = await call<Record<string, Quota>>('quota.get');
     expect(Object.keys(quota)).toEqual([`claude-code:${second?.id}`]);
+
+    // An agent runs on it: removing it is refused, or the agent would fall back to the default login unseen.
+    await expect(call('accounts.remove', { id: second?.id })).rejects.toThrow('account_in_use');
+
+    // Gone from the list some other way (the file edited by hand): the job fails and says why, and no CLI starts.
+    sessions[0]?.emit({ type: 'end', ok: true, final: 'done' });
+    const listFile = join(appDir, 'accounts.json');
+    const kept = readFileSync(listFile, 'utf8');
+    writeFileSync(listFile, JSON.stringify({ accounts: [] }));
+    const before = sessions.length;
+    await call('messages.send', { channelId: genel, text: '@tugba again' });
+    const last = async () => (await call<{ jobs: Job[] }>('messages.list', { channelId: genel })).jobs.at(-1);
+    for (let i = 0; i < 100 && (await last())?.state !== 'failed'; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(await last()).toMatchObject({ state: 'failed', error: 'account_missing' });
+    expect(sessions).toHaveLength(before);
+    writeFileSync(listFile, kept);
+
+    // The agent on another login: the account can go.
+    await call('agents.save', {
+      id: ws.agents[0]?.id,
+      kind: 'claude-code',
+      name: 'Claude Tugba',
+      handle: 'tugba',
+      folder,
+      mode: 'read',
+    });
 
     // Forgetting the account keeps its folder: the CLI's files are not Rumpus's to delete.
     expect(await call<CliAccount[]>('accounts.remove', { id: second?.id })).toEqual([]);

@@ -368,9 +368,15 @@ export interface JobStep {
 }
 
 export interface Usage {
+  /** New input: what the model read fresh, including what it wrote to the prompt cache (`written`). */
   in: number;
   cached: number;
   out: number;
+  /**
+   * The part of `in` written to the prompt cache. A conversation resumed after its cache expired writes all of it
+   * again, so one short message can show hundreds of thousands of new tokens: this tells the two apart.
+   */
+  written?: number;
 }
 
 /** One contestant of a race: an agent, its job, and the branch its work is committed to. */

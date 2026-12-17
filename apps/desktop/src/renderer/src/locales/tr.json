@@ -346,6 +346,7 @@
     "friend_self": "Bu, bu bilgisayarın kendi arkadaş kodu.",
     "friend_refused": "İstek kabul edilmedi: kod başka bir cihaza ait ya da karşı tarafta bekleyen istek sınırı dolu.",
     "account_taken": "Bu klasörü zaten bir hesap kullanıyor.",
+    "account_in_use": "Bu hesapla çalışan bir agent var. Girişi yenilemek için Giriş yap'ı kullanın ya da önce agent'a başka bir hesap seçin.",
     "reports_only": "Bu bir rapor kanalı: yalnızca rutinler ve agentlar yazar."
   },
   "channel": {
@@ -433,6 +434,7 @@
     "more_one": "{{count}} adım daha",
     "more_other": "{{count}} adım daha",
     "usage": "{{in}} yeni · {{cached}} önbellek · {{out}} çıktı",
+    "usageWritten": "{{in}} yeni · {{written}} önbelleğe yazılan · {{cached}} önbellek · {{out}} çıktı",
     "watch": "Canlı izle",
     "steer": "Çalışırken yaz",
     "follow": "Devam et",
@@ -447,6 +449,8 @@
     "error": {
       "cli_missing": "CLI bu bilgisayarda bulunamadı.",
       "folder_missing": "Agent klasörü bulunamadı.",
+      "account_missing": "Agent'ın hesabı artık bu bilgisayarda yok. Agent ayarlarından hesabını yeniden seçin.",
+      "empty_turn": "CLI hiçbir adım atmadan ve token harcamadan bitti. Mesaj yeniden gönderilebilir.",
       "auth_failed": "CLI girişi geçersiz. Ayarlar → CLI agentları üzerinden yeniden giriş yapılır.",
       "exited": "CLI beklenmedik şekilde kapandı.",
       "app_closed": "Uygulama kapanırken iş yarıda kaldı.",

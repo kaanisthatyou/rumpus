@@ -218,6 +218,7 @@ export class ClaudeParser {
           usage: {
             in: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
             cached: u.cache_read_input_tokens ?? 0,
+            written: u.cache_creation_input_tokens ?? 0,
           },
         });
       } else if (e.type === 'message_delta') {
@@ -267,6 +268,7 @@ export class ClaudeParser {
         in: (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0),
         cached: u.cache_read_input_tokens ?? 0,
         out: u.output_tokens ?? 0,
+        written: u.cache_creation_input_tokens ?? 0,
       };
       const isError = Boolean(ev.is_error);
       this.emit({

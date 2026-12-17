@@ -5,7 +5,7 @@ import { Button, Chip, Icon, LiveDot, Track } from '@rumpus/ui';
 import { motion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { elapsed, tokens } from '../channel/format';
+import { elapsed, usageLine } from '../channel/format';
 import { useNow } from '../channel/JobCard';
 import { JobChanges } from '../channel/JobChanges';
 import { Markdown } from '../channel/Markdown';
@@ -76,11 +76,7 @@ function Lane({
       )}
       {job && !running && (
         <p className="lane__numbers l-mono">
-          {t('job.usage', {
-            in: tokens(job.usage.in, lang),
-            cached: tokens(job.usage.cached, lang),
-            out: tokens(job.usage.out, lang),
-          })}
+          {usageLine(t, job.usage, lang)}
           {job.cost ? ` · $${job.cost.toFixed(4)}` : ''}
         </p>
       )}

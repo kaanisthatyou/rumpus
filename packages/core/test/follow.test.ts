@@ -14,11 +14,24 @@ const pause = (ms = 10) => new Promise((r) => setTimeout(r, ms));
 async function setup() {
   const bin = tmp('rumpus-bin-');
   writeFileSync(join(bin, 'claude'), '');
-  const sessions: { opts: SessionOptions; emit: (e: DriverEvent) => void; sent: string[] }[] = [];
+  const sessions: {
+    opts: SessionOptions;
+    emit: (e: DriverEvent) => void;
+    sent: string[];
+    handle: { background: number };
+  }[] = [];
   const open: OpenSession = (opts, emit) => {
     const sent: string[] = [];
-    sessions.push({ opts, emit, sent });
-    return { steering: 'live', busy: false, send: (text) => sent.push(text), stop: () => {}, dispose: () => {} };
+    const handle = {
+      steering: 'live' as const,
+      busy: false,
+      background: 0,
+      send: (text: string) => sent.push(text),
+      stop: () => {},
+      dispose: () => {},
+    };
+    sessions.push({ opts, emit, sent, handle });
+    return handle;
   };
   const core = new Core({
     appDir: tmp('rumpus-follow-'),
@@ -140,5 +153,72 @@ describe('going on from the box', () => {
     first.emit({ type: 'end', ok: true, final: 'here' });
     await settle();
     expect((await jobs()).every((j) => j.state === 'done')).toBe(true);
+  });
+
+  // Kaan, 2026-12-16: the job before had a render running in the background. "Devam et" resumed its conversation in a
+  // second CLI, which ended at once with nothing done (a card that said "done"); the next message started the render
+  // again beside the first, and the two deleted each other's frames.
+  it('goes on in the session that keeps a background command, and a follow-up to that card too', async () => {
+    const { call, nth, sessions, genel, jobs, settle } = await setup();
+    await call('messages.send', { channelId: genel, text: '@felix render the video' });
+    const first = await nth(1);
+    first.emit({ type: 'session', id: 'session-1' });
+    first.handle.background = 1;
+    first.emit({ type: 'tasks', running: 1 });
+    first.emit({ type: 'end', ok: true, final: 'rendering in the background' });
+    await settle();
+    const renderJob = (await jobs()).at(-1) as Job;
+
+    await call('messages.send', { channelId: genel, text: 'start from the town instead', follow: renderJob.id });
+    for (let i = 0; i < 100 && first.sent.length < 2; i++) await pause();
+    expect(sessions).toHaveLength(1);
+    expect(first.sent[1]).toContain('start from the town instead');
+    const second = (await jobs()).at(-1) as Job;
+    expect(second.id).not.toBe(renderJob.id);
+    first.emit({ type: 'end', ok: true, final: 'changed the first shot' });
+    await settle();
+
+    // Written on the second card: still the same conversation.
+    await call('messages.send', { channelId: genel, text: 'slower please', follow: second.id });
+    for (let i = 0; i < 100 && first.sent.length < 3; i++) await pause();
+    expect(sessions).toHaveLength(1);
+    expect(first.sent[2]).toContain('slower please');
+    first.emit({ type: 'end', ok: true, final: 'slower' });
+    await settle();
+  });
+
+  it('does not call a turn that did nothing done', async () => {
+    const { call, nth, genel, jobs, settle } = await setup();
+    await call('messages.send', { channelId: genel, text: '@felix anything' });
+    const first = await nth(1);
+    first.emit({ type: 'end', ok: true, usage: { in: 0, cached: 0, out: 0 } });
+    await settle();
+    expect((await jobs()).at(-1)).toMatchObject({ state: 'failed', error: 'empty_turn' });
+  });
+
+  // A card's tokens are its own job's: every turn once, never the turns of the job before (Kaan, 2026-12-16).
+  it("counts a job's turns once each, and cache writes apart", async () => {
+    const { call, nth, genel, jobs, settle } = await setup();
+    await call('messages.send', { channelId: genel, text: '@felix first' });
+    const first = await nth(1);
+    first.emit({ type: 'session', id: 'session-1' });
+    first.emit({ type: 'usage', usage: { in: 5000, cached: 1000, written: 4990 } });
+    first.emit({ type: 'usage', usage: { out: 50 } });
+    first.emit({ type: 'end', ok: true, final: 'one', usage: { in: 5000, cached: 1000, out: 50, written: 4990 } });
+    await settle();
+    const one = (await jobs()).at(-1) as Job;
+    expect(one.usage).toEqual({ in: 5000, cached: 1000, out: 50, written: 4990 });
+
+    // The next job in the same conversation starts from nothing; a message while it works is a second turn of it.
+    await call('messages.send', { channelId: genel, text: 'and more', follow: one.id });
+    const next = await nth(2);
+    const two = (await jobs()).at(-1) as Job;
+    await call('jobs.steer', { id: two.id, text: 'also this' });
+    next.emit({ type: 'usage', usage: { in: 10, cached: 6000, written: 0 } });
+    next.emit({ type: 'end', ok: true, final: 'two', usage: { in: 10, cached: 6000, out: 20 }, more: true });
+    next.emit({ type: 'usage', usage: { in: 30, cached: 6100 } });
+    next.emit({ type: 'end', ok: true, final: 'three', usage: { in: 30, cached: 6100, out: 40 } });
+    await settle();
+    expect((await jobs()).find((j) => j.id === two.id)?.usage).toEqual({ in: 40, cached: 12_100, out: 60 });
   });
 });

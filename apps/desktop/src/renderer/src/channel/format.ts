@@ -31,6 +31,25 @@ export function tokens(n: number, lang: string): string {
   return `${v.toLocaleString(lang, { maximumFractionDigits: 1 })}k`;
 }
 
+/**
+ * A job's tokens in words. What was written to the prompt cache is shown apart from the rest of the new input: a
+ * conversation resumed after its cache expired writes all of it again, which reads as a huge new input otherwise.
+ */
+export function usageLine(
+  t: (key: string, values: Record<string, string>) => string,
+  usage: { in: number; cached: number; out: number; written?: number },
+  lang: string,
+): string {
+  const written = Math.min(usage.written ?? 0, usage.in);
+  const values = {
+    in: tokens(usage.in - written, lang),
+    written: tokens(written, lang),
+    cached: tokens(usage.cached, lang),
+    out: tokens(usage.out, lang),
+  };
+  return written > 0 ? t('job.usageWritten', values) : t('job.usage', values);
+}
+
 export function dayKey(ms: number): string {
   const d = new Date(ms);
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;

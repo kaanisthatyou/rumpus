@@ -346,6 +346,7 @@
     "friend_self": "This is this computer's own friend code.",
     "friend_refused": "The request was not taken: the code belongs to another device, or too many requests wait there.",
     "account_taken": "An account already uses this folder.",
+    "account_in_use": "An agent runs on this account. Use Sign in to renew its login, or give the agent another account first.",
     "reports_only": "This is a report channel: only routines and agents write in it."
   },
   "channel": {
@@ -433,6 +434,7 @@
     "more_one": "{{count}} more step",
     "more_other": "{{count}} more steps",
     "usage": "{{in}} new · {{cached}} cached · {{out}} output",
+    "usageWritten": "{{in}} new · {{written}} written to cache · {{cached}} cached · {{out}} output",
     "watch": "Watch live",
     "steer": "Write while it works",
     "follow": "Go on",
@@ -447,6 +449,8 @@
     "error": {
       "cli_missing": "The CLI was not found on this computer.",
       "folder_missing": "The agent's folder was not found.",
+      "account_missing": "The agent's account is no longer on this computer. Pick its account again in the agent's settings.",
+      "empty_turn": "The CLI ended without a step and without spending tokens. The message can be sent again.",
       "auth_failed": "The CLI sign-in is not valid. Sign in again under Settings → CLI agents.",
       "exited": "The CLI closed unexpectedly.",
       "app_closed": "The job was cut off when the app closed.",

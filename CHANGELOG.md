@@ -6,6 +6,22 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+### Changed
+- Settings → Agents → Accounts always offers "Sign in", so a login that reached its time limit is renewed in place.
+- A job card shows the tokens written to the prompt cache apart from the rest of the new input. A conversation
+  resumed after its cache expired writes all of it again, which showed as hundreds of thousands of "new" tokens for
+  one short message.
+
+### Fixed
+- An agent whose account was removed no longer runs on the default login without a word: its job fails and says to
+  pick the account again. An account an agent runs on (or keeps as its spare) cannot be removed.
+- Going on from a card whose job left a command running in the background (a render, a build) continues in that
+  same session. It opened a second session on the same conversation: that one ended at once as "done" with nothing
+  done, and the next message started the work again beside the first.
+- A turn that ends without a step, an answer or a token is shown as failed, not as done.
+- A job with a message written while it worked counts each of its turns once: the card showed the turn twice while
+  it ran and only the last turn once it ended.
+
 ## [0.9.12] - 2026-12-07
 
 ### Added

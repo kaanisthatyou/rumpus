@@ -20,7 +20,7 @@ import { EfficiencyMeter } from '../overview/Meter';
 import { AgentAvatar } from '../people/AgentAvatar';
 import { core } from '../rpc';
 import { useApp } from '../store';
-import { clock, dayKey, dayLabel, elapsed, tokens } from './format';
+import { clock, dayKey, dayLabel, elapsed, tokens, usageLine } from './format';
 import { Markdown } from './Markdown';
 
 const EMPTY: Message[] = [];
@@ -781,15 +781,7 @@ export function ReportDialog({ id }: { id: string }) {
                     {elapsed(job.started, job.ended)}
                   </span>
                 )}
-                {job && (
-                  <span className="l-mono">
-                    {t('job.usage', {
-                      in: tokens(job.usage.in, i18n.language),
-                      cached: tokens(job.usage.cached, i18n.language),
-                      out: tokens(job.usage.out, i18n.language),
-                    })}
-                  </span>
-                )}
+                {job && <span className="l-mono">{usageLine(t, job.usage, i18n.language)}</span>}
                 {job?.cost !== undefined && job.cost > 0 && <span className="l-mono">${job.cost.toFixed(2)}</span>}
               </div>
               {report && (report.decisions?.length ?? 0) > 0 && <Decisions report={report} request={request} />}

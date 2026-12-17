@@ -121,13 +121,13 @@ describe('ClaudeParser', () => {
     ]);
     expect(events).toEqual([
       { type: 'session', id: 's1' },
-      { type: 'usage', usage: { in: 15, cached: 100 } },
+      { type: 'usage', usage: { in: 15, cached: 100, written: 5 } },
       { type: 'delta', text: 'Bak' },
       { type: 'tool', id: 't1', label: 'read', arg: 'src/a.ts' },
       { type: 'tool_result', id: 't1', ok: true, preview: 'file body' },
       { type: 'text', text: 'Bitti.' },
       { type: 'usage', usage: { out: 7 } },
-      { type: 'end', ok: true, final: 'Bitti.', cost: 0.0123, usage: { in: 15, cached: 100, out: 7 } },
+      { type: 'end', ok: true, final: 'Bitti.', cost: 0.0123, usage: { in: 15, cached: 100, out: 7, written: 5 } },
     ]);
   });
 

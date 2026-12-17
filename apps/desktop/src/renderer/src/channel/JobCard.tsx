@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
 import { AgentAvatar } from '../people/AgentAvatar';
 import { useApp } from '../store';
-import { elapsed, tokens } from './format';
+import { elapsed, usageLine } from './format';
 import { JobChanges } from './JobChanges';
 
 const SHOWN = 6;
@@ -166,11 +166,7 @@ export function JobCard({ job, agent }: { job: Job; agent: Agent | undefined }) 
       {!running && <JobChanges job={job} mine={!owner} />}
       <div className="job__foot">
         <span className="job__usage l-mono">
-          {t('job.usage', {
-            in: tokens(job.usage.in, lang),
-            cached: tokens(job.usage.cached, lang),
-            out: tokens(job.usage.out, lang),
-          })}
+          {usageLine(t, job.usage, lang)}
           {job.cost ? ` · $${job.cost.toFixed(4)}` : ''}
         </span>
         {!owner && (

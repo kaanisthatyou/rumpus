@@ -26,6 +26,7 @@ import {
   REPORT_DECISIONS_MAX,
   splitResult,
   type TranscriptEntry,
+  type Usage,
 } from '@rumpus/protocol';
 import { openClaude } from './drivers/claude.js';
 import { openCodex } from './drivers/codex.js';
@@ -99,6 +100,11 @@ interface Live {
   lastText: string;
   /** Text the agent wrote that is not in the channel yet: it goes there once a tool call follows it. */
   unposted?: string;
+  /**
+   * What the current job's finished turns used. A turn's own report (the CLI's result) adds to it; the usage the
+   * stream reported meanwhile only shows the turn in progress, so a turn is never counted twice.
+   */
+  turns?: Usage;
   /** The last note posted while the job ran, in case the answer turns out to be the same text. */
   posted?: { id: string; text: string };
   /** The instruction layers the session was started with; a change starts a new process (same conversation). */
@@ -499,13 +505,15 @@ export class Jobs {
     if (!open) return this.fail(job, 'driver_missing');
     if (!cli?.path) return this.fail(job, 'cli_missing');
     if (!isDir(agent.folder)) return this.fail(job, 'folder_missing');
+    // Its login was removed from this computer: running on the default one would spend another account's quota unseen.
+    if (agent.account && this.deps.hasAccount?.(agent.account) === false) return this.fail(job, 'account_missing');
     // The folder as it is before the agent's first step. It is taken while the CLI starts; the agent gets its
     // request only once it is there.
     const taken = this.deps.snapshots?.before(job.id, agent.folder).catch(() => {});
 
     const key = this.key(agent.id, slot);
     let live = this.live.get(key);
-    let resumed = false;
+    let resumed = Boolean(live && opts.follow);
     const layerSet = this.deps.layers?.(base) ?? {};
     const layers = JSON.stringify(layerSet);
     const toolset = this.deps.toolset?.(base) ?? '';
@@ -570,6 +578,7 @@ export class Jobs {
     }
     live.agent = agent;
     live.job = job;
+    live.turns = job.usage;
     live.lastText = '';
     live.unposted = undefined;
     live.posted = undefined;
@@ -745,7 +754,29 @@ export class Jobs {
     const scope = `${SPEC}${request.id}`;
     const session = this.deps.store.session(agent.id, slotOf(channel.id, `${SPEC}${earlier.requestId}`));
     if (session) this.deps.store.setSession(agent.id, slotOf(channel.id, scope), session);
+    // The earlier job's CLI may still run: idle after its turn, or keeping a background command (a render). A second
+    // process resuming the same conversation forked it: the new one ended at once with nothing done, the next one
+    // started the render again beside the first (Kaan, 2026-12-16). The job goes on in the process that holds it.
+    const holder = this.holder(agent.id, channel.id, earlier, session);
+    if (holder) {
+      return this.start(agent, channel, request, undefined, {
+        scope: holder.slot.slice(channel.id.length + 1),
+        follow: true,
+      });
+    }
     return this.start(agent, channel, request, undefined, { scope, follow: true });
+  }
+
+  /** The live session of an agent's job session in a channel that holds a conversation: its last job, or its id. */
+  private holder(agentId: string, channelId: string, earlier: Job, session: string | undefined): Live | undefined {
+    const mine = [...this.live.values()].filter(
+      (l) => l.agent.id === agentId && l.channelId === channelId && l.slot.startsWith(`${channelId}#${SPEC}`),
+    );
+    return (
+      mine.find((l) => l.job?.requestId === earlier.requestId) ??
+      mine.find((l) => l.slot === slotOf(channelId, `${SPEC}${earlier.requestId}`)) ??
+      (session ? mine.find((l) => this.deps.store.session(agentId, l.slot) === session) : undefined)
+    );
   }
 
   /** A person's answer to the approval a job waits on. */
@@ -1129,14 +1160,7 @@ export class Jobs {
         this.transcript(job.id, { t: 'denied', label: e.label, ...(e.arg ? { arg: e.arg } : {}), at });
         break;
       case 'usage':
-        next = {
-          ...job,
-          usage: {
-            in: job.usage.in + (e.usage.in ?? 0),
-            cached: job.usage.cached + (e.usage.cached ?? 0),
-            out: job.usage.out + (e.usage.out ?? 0),
-          },
-        };
+        next = { ...job, usage: addUsage(job.usage, e.usage) };
         break;
       case 'notice':
         next = {
@@ -1164,8 +1188,10 @@ export class Jobs {
         live.job = next;
         return;
       case 'end': {
+        const used = e.usage ? addUsage(live.turns ?? ZERO, e.usage) : job.usage;
+        live.turns = used;
         if (e.more) {
-          live.job = { ...job, ...(e.usage ? { usage: addUsage(job.usage, e.usage) } : {}) };
+          live.job = { ...job, usage: used };
           if (e.final) live.lastText = e.final;
           this.save(live.job, true);
           return;
@@ -1173,27 +1199,38 @@ export class Jobs {
         if (live.queue.length > 0) {
           // Messages that arrived during the turn: the next turn of the same job.
           const queued = live.queue.splice(0).join('\n\n');
-          live.job = { ...job, ...(e.usage ? { usage: addUsage(job.usage, e.usage) } : {}) };
+          live.job = { ...job, usage: used };
           live.session.send(queued);
           this.save(live.job, true);
           return;
         }
         if (!e.ok && this.moveToSpare(live, job, e.error)) return;
         const { approval: _done, ...settled } = job;
+        const answer = (e.final ?? live.lastText).trim();
+        // The CLI answered without reading anything, writing anything or taking a step: nothing happened, and a card
+        // that says "done" hides it (a second process on a conversation another one still held ended that way).
+        const empty =
+          e.ok &&
+          !answer &&
+          used.in + used.cached + used.out === 0 &&
+          !job.steps.some((s) => s.kind === 'tool') &&
+          !this.pictures.has(job.id) &&
+          !this.decisions.has(job.id);
+        const ok = e.ok && !empty;
         const ended: Job = {
           ...settled,
-          state: e.ok ? 'done' : 'failed',
+          state: ok ? 'done' : 'failed',
           preview: undefined,
           ended: at,
-          ...(e.usage ? { usage: e.usage } : {}),
+          usage: used,
           ...(e.cost !== undefined ? { cost: e.cost } : {}),
-          ...(!e.ok ? { error: job.error ?? e.error ?? 'failed' } : {}),
+          ...(empty ? { error: 'empty_turn' } : !e.ok ? { error: job.error ?? e.error ?? 'failed' } : {}),
         };
         live.job = ended;
-        this.transcript(job.id, { t: 'end', ok: e.ok, ...(e.error ? { error: e.error } : {}), at });
+        const error = empty ? 'empty_turn' : e.error;
+        this.transcript(job.id, { t: 'end', ok, ...(error ? { error } : {}), at });
         this.save(ended, true);
         this.settleChanges(job.id);
-        const answer = (e.final ?? live.lastText).trim();
         // A job that ended on a tool call has its last note as its answer: the note gives way to the answer.
         if (answer && live.posted && live.posted.text.trim() === answer) {
           this.deps.store.commit({ type: 'message.deleted', data: { id: live.posted.id } });
@@ -1262,6 +1299,7 @@ export class Jobs {
       started: at,
     };
     live.job = job;
+    live.turns = job.usage;
     live.lastText = '';
     live.unposted = undefined;
     live.posted = undefined;
@@ -1416,8 +1454,16 @@ export class Jobs {
   }
 }
 
-function addUsage(a: { in: number; cached: number; out: number }, b: { in: number; cached: number; out: number }) {
-  return { in: a.in + b.in, cached: a.cached + b.cached, out: a.out + b.out };
+const ZERO: Usage = { in: 0, cached: 0, out: 0 };
+
+function addUsage(a: Usage, b: Partial<Usage>): Usage {
+  const written = (a.written ?? 0) + (b.written ?? 0);
+  return {
+    in: a.in + (b.in ?? 0),
+    cached: a.cached + (b.cached ?? 0),
+    out: a.out + (b.out ?? 0),
+    ...(written > 0 ? { written } : {}),
+  };
 }
 
 function oneLine(text: string): string {

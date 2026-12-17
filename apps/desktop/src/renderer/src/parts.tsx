@@ -295,8 +295,14 @@ function Accounts() {
                   </span>
                 </div>
                 <Chip {...(stateTone(a.state) ? { tone: stateTone(a.state) } : {})}>{t(`agent.state.${a.state}`)}</Chip>
-                {a.state !== 'ready' && a.state !== 'missing' && (
-                  <Button size="sm" icon="login" onClick={() => void login(a.kind, a.id)}>
+                {/* Also while it reads as signed in: a login past its time limit can still say so. */}
+                {a.state !== 'missing' && (
+                  <Button
+                    size="sm"
+                    icon="login"
+                    {...(a.state === 'ready' ? { variant: 'quiet' as const } : {})}
+                    onClick={() => void login(a.kind, a.id)}
+                  >
                     {t('agent.login')}
                   </Button>
                 )}

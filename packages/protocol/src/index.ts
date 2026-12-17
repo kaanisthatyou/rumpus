@@ -668,6 +668,7 @@ export const ERROR_CODES = [
   'handle_taken',
   'folder_missing',
   'account_taken',
+  'account_in_use',
   'cli_missing',
   'busy',
   'invalid_advisor',
