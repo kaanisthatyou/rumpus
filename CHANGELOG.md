@@ -6,6 +6,17 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-21
+
+### Added
+- Antigravity CLI agents: Google's `agy` runs as an agent on the Google login it is signed in with; no API key is
+  needed. Its models are listed in the agent's settings, a message written while it works reaches it, and edits and
+  commands outside the agent's permission level are refused or wait for approval on the job card.
+
+### Fixed
+- Windows: on a computer that also runs Rumpus from source, the installed app's notifications and taskbar button no
+  longer show Electron's name and icon.
+
 ## [0.10.0] - 2026-12-17
 
 ### Added
