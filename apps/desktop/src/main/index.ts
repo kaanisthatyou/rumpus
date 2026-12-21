@@ -52,7 +52,10 @@ function adoptFormerData(): void {
     app.setPath('userData', former);
   }
 }
-app.setAppUserModelId(BRAND.appId);
+// Windows takes the name and icon of notifications and the taskbar button from the Start menu shortcut with this
+// id, and Electron writes one ("Electron") for a development run. That run has an id of its own, or its shortcut
+// would stand in for the installed app's.
+app.setAppUserModelId(app.isPackaged ? BRAND.appId : `${BRAND.appId}.dev`);
 
 const here = import.meta.dirname;
 const appDir = app.getPath('userData');
