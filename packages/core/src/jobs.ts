@@ -28,6 +28,7 @@ import {
   type TranscriptEntry,
   type Usage,
 } from '@rumpus/protocol';
+import { openAntigravity } from './drivers/antigravity.js';
 import { openClaude } from './drivers/claude.js';
 import { openCodex } from './drivers/codex.js';
 import type { AgentSession, Attachment, DriverEvent, OpenSession } from './drivers/types.js';
@@ -40,6 +41,7 @@ import type { WorkspaceStore } from './store.js';
 export const DRIVERS: Partial<Record<CliKind, OpenSession>> = {
   'claude-code': openClaude,
   codex: openCodex,
+  antigravity: openAntigravity,
 };
 
 export interface JobsDeps {

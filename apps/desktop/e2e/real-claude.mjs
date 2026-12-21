@@ -68,7 +68,7 @@ const until = async (fn, what, ms) => {
 
 try {
   await page.getByRole('heading', { name: L.shell.crew }).waitFor();
-  await page.getByRole('button', { name: L.crew.add, exact: true }).click();
+  await page.getByRole('button', { name: L.crew.add, exact: true }).first().click();
   await page.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
   // The model field is a list from the CLI; a name it lacks is typed after "other".
   await page.getByLabel(L.agentForm.model, { exact: true }).selectOption(' other');

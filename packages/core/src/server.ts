@@ -1125,7 +1125,8 @@ export class Core {
   private readonly modelCache = new Map<string, { at: number; list: Promise<CliModels> }>();
 
   private async cliModels(kind: unknown, account: unknown, refresh: boolean): Promise<CliModels> {
-    if (kind !== 'claude-code' && kind !== 'codex') throw new CoreError('bad_request', 'kind');
+    if (kind !== 'claude-code' && kind !== 'codex' && kind !== 'antigravity')
+      throw new CoreError('bad_request', 'kind');
     const entry = typeof account === 'string' && account ? this.accounts.get(account) : undefined;
     if (typeof account === 'string' && account && entry?.kind !== kind) throw new CoreError('not_found', 'account');
     const key = `${kind}:${entry?.id ?? ''}`;

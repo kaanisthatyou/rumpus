@@ -428,7 +428,8 @@
       "spare": "Out of quota: continues on the spare login",
       "wait_quota": "Out of quota: continues once it resets",
       "follow": "Goes on in the earlier job's session",
-      "woke": "A background command ended: goes on by itself"
+      "woke": "A background command ended: goes on by itself",
+      "session_lost": "Goes on in a new session: the CLI no longer has the earlier one"
     },
     "denied": "Refused",
     "more_one": "{{count}} more step",
@@ -458,7 +459,8 @@
       "stopped": "Stopped.",
       "failed": "The job ended with an error.",
       "denied_by_owner": "The agent's owner did not approve the job.",
-      "over_budget": "The job's budget ran out; the job was stopped."
+      "over_budget": "The job's budget ran out; the job was stopped.",
+      "read_only_broken": "The job was stopped: a file was changed or a command ran although the agent is read-only. A rule in the CLI's own permission settings let it through."
     },
     "approval": {
       "title": "Waiting for approval",
@@ -1423,7 +1425,7 @@
       "hide": "Hide the setup steps",
       "agent": {
         "title": "A CLI agent is added",
-        "hint": "Claude Code or Codex installed on this computer becomes an agent working in a folder.",
+        "hint": "Claude Code, Codex or Antigravity CLI installed on this computer becomes an agent working in a folder.",
         "act": "Add an agent"
       },
       "specialist": {

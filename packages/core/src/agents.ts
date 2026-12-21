@@ -80,6 +80,19 @@ export function parseOpenCodeAuth(r: RunResult): AuthReading {
   return /●/.test(r.stdout) ? { state: 'ready' } : { state: 'unknown' };
 }
 
+/**
+ * `agy login --status`: "Signed in as <email> (Google OAuth)." with exit code 0, or "not signed in" with 1 (seen with
+ * agy 1.6.1). The address is dropped. GEMINI_API_KEY alone changes nothing for this CLI: its own settings decide.
+ */
+export function parseAntigravityAuth(r: RunResult): AuthReading {
+  const text = `${r.stdout}\n${r.stderr}`;
+  if (/not signed in/i.test(text)) return { state: 'signed-out' };
+  if (r.code === 0 && /signed in/i.test(text)) {
+    return { state: 'ready', ...(/oauth/i.test(text) ? { auth: 'subscription' } : {}) };
+  }
+  return { state: r.code === 1 ? 'signed-out' : 'unknown' };
+}
+
 const GOOGLE_KEYS = ['GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_GENAI_USE_VERTEXAI'];
 
 export const SPECS: readonly KindSpec[] = [
@@ -138,13 +151,23 @@ export const SPECS: readonly KindSpec[] = [
     bin: 'agy',
     extraDirs: ({ home, env, platform }) =>
       platform === 'win32'
-        ? [join(env.LOCALAPPDATA ?? join(home, 'AppData', 'Local'), 'agy', 'bin')]
+        ? [
+            join(env.LOCALAPPDATA ?? join(home, 'AppData', 'Local'), 'agy', 'bin'),
+            // winget puts its folder on PATH, which an app started before the installation does not see.
+            join(
+              env.LOCALAPPDATA ?? join(home, 'AppData', 'Local'),
+              'Microsoft/WinGet/Packages/Google.AntigravityCLI_Microsoft.Winget.Source_8wekyb3d8bbwe',
+            ),
+          ]
         : [join(home, '.local', 'bin')],
-    keyEnv: GOOGLE_KEYS,
+    // Google's terms allow other programs to run the unmodified CLI on its own login (2026-12): no key is needed.
+    authArgs: ['login', '--status'],
+    parseAuth: parseAntigravityAuth,
+    loginArgs: ['login'],
     install: {
       windows: 'irm https://antigravity.google/cli/install.ps1 | iex',
       linux: '',
-      docs: 'https://antigravity.google/docs/cli/headless/',
+      docs: 'https://antigravity.google/docs/cli/',
     },
   },
 ];

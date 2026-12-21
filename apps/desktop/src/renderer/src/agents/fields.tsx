@@ -10,6 +10,12 @@ import { useApp } from '../store';
 /** The select's value for "type a name" (model ids never start with a space). */
 const OTHER_MODEL = ' other';
 
+/** What a model's name looks like, for a name typed by hand. */
+const MODEL_EXAMPLE: Partial<Record<CliKind, string>> = {
+  codex: 'gpt-6-sol',
+  antigravity: 'gemini-helium-high',
+};
+
 /**
  * The model an agent runs on: the CLI's default, one of the models the CLI lists for the agent's login (read from the
  * CLI, no tokens), or a name typed by hand when the list lacks it or the CLI cannot give one.
@@ -102,7 +108,7 @@ export function ModelField({
           aria-label={t('agentForm.modelName')}
           value={value}
           maxLength={80}
-          placeholder={kind === 'codex' ? 'gpt-6-sol' : 'claude-opus-5-5'}
+          placeholder={MODEL_EXAMPLE[kind] ?? 'claude-opus-5-5'}
           onChange={(e) => onChange(e.target.value)}
         />
       )}

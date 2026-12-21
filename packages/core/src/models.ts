@@ -1,12 +1,13 @@
 // Which models a CLI offers, as the CLI itself lists them, without spending tokens: Claude Code answers the
 // stream-json `initialize` control request with its model menu (checked with 2.1.325), and Codex lists its models
 // over `codex app-server` with `model/list` (checked with codex-cli 0.169.0, which answers without a login).
+// Antigravity prints its list with `agy models` (checked with agy 1.6.1).
 // Rumpus only starts the CLI, asks, and stops it; nothing is sent to a model.
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import type { CliKind, CliModel, CliModels } from '@rumpus/protocol';
 import { LineReader } from './drivers/types.js';
-import { killTree, type Launch } from './proc.js';
+import { killTree, type Launch, run } from './proc.js';
 
 /** How long a CLI may take to list its models (Claude Code reads its settings and plugins first). */
 export const MODELS_TIMEOUT_MS = 30_000;
@@ -60,6 +61,16 @@ export function parseCodexModels(result: unknown): CliModels & { next?: string }
   return { models, ...(defaultName ? { defaultName } : {}), ...(next ? { next } : {}) };
 }
 
+/** `agy models`: a line per model, its id and its name with a tab between them. */
+export function parseAntigravityModels(stdout: string): CliModels {
+  const models: CliModel[] = [];
+  for (const line of stdout.split('\n')) {
+    const [id, name] = line.split('\t').map((s) => s.trim());
+    if (id && name && !models.some((m) => m.id === id)) models.push({ id, name });
+  }
+  return { models };
+}
+
 /**
  * Starts the CLI, asks for its models and stops it. Never throws: a CLI that cannot say gives an empty list and the
  * form falls back to typing a name.
@@ -70,6 +81,13 @@ export function listModels(
   env: Record<string, string> | undefined,
   timeoutMs = MODELS_TIMEOUT_MS,
 ): Promise<CliModels> {
+  if (kind === 'antigravity') {
+    const procEnv: NodeJS.ProcessEnv = { ...process.env, ...env, ...launch.env };
+    if (!launch.env?.ELECTRON_RUN_AS_NODE) delete procEnv.ELECTRON_RUN_AS_NODE;
+    return run(launch.file, [...launch.args, 'models'], { timeoutMs, env: procEnv }).then((r) =>
+      parseAntigravityModels(r.stdout),
+    );
+  }
   if (kind !== 'claude-code' && kind !== 'codex') return Promise.resolve({ models: [] });
   return new Promise((resolve) => {
     const procEnv: NodeJS.ProcessEnv = { ...process.env, ...env };

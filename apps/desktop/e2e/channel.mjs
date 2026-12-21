@@ -161,7 +161,7 @@ try {
   await page.getByRole('heading', { name: L.shell.crew }).waitFor();
 
   // Add the agent from the suggestion of the installed (fake) CLI.
-  await page.getByRole('button', { name: L.crew.add, exact: true }).click();
+  await page.getByRole('button', { name: L.crew.add, exact: true }).first().click();
   await page.getByRole('dialog', { name: L.agentForm.new }).waitFor();
   await page.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
   await page.getByText(project).waitFor();

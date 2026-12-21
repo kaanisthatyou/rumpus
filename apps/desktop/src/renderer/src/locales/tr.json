@@ -428,7 +428,8 @@
       "spare": "Kota bitti, yedek girişle sürüyor",
       "wait_quota": "Kota bitti, yenilenince sürecek",
       "follow": "Önceki işin oturumunda sürüyor",
-      "woke": "Arka plan komutu bitti, kendiliğinden sürüyor"
+      "woke": "Arka plan komutu bitti, kendiliğinden sürüyor",
+      "session_lost": "Yeni oturumda sürüyor: önceki oturum CLI'da artık yok"
     },
     "denied": "Reddedildi",
     "more_one": "{{count}} adım daha",
@@ -458,7 +459,8 @@
       "stopped": "Durduruldu.",
       "failed": "İş hatayla bitti.",
       "denied_by_owner": "Agent'ın sahibi işi onaylamadı.",
-      "over_budget": "İş bütçesi doldu; iş durduruldu."
+      "over_budget": "İş bütçesi doldu; iş durduruldu.",
+      "read_only_broken": "İş durduruldu: agent salt okunur olduğu halde bir dosya değişti ya da komut çalıştı. CLI'ın kendi izin ayarlarındaki bir kural buna izin vermiş."
     },
     "approval": {
       "title": "Onay bekliyor",
@@ -1423,7 +1425,7 @@
       "hide": "Kurulum adımlarını gizle",
       "agent": {
         "title": "CLI agent eklenir",
-        "hint": "Bu bilgisayarda kurulu Claude Code ya da Codex, bir klasörde çalışan agent olur.",
+        "hint": "Bu bilgisayarda kurulu Claude Code, Codex ya da Antigravity CLI, bir klasörde çalışan agent olur.",
         "act": "Agent ekle"
       },
       "specialist": {

@@ -188,7 +188,7 @@ try {
 
   // Kaan's agent, open to editors: Arda's mention runs on Kaan's computer and the answer comes back.
   p = kaan.page;
-  await p.getByRole('button', { name: L.crew.add, exact: true }).click();
+  await p.getByRole('button', { name: L.crew.add, exact: true }).first().click();
   dialog = p.getByRole('dialog', { name: L.agentForm.new });
   await dialog.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
   await dialog.getByText(L.agentForm.access.members, { exact: true }).click();

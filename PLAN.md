@@ -776,7 +776,8 @@ to hide what a CLI cannot do.
 | Claude Code | yes | stream-json in and out, mid-turn steering, interrupt, `rate_limit_event` quota windows, `--mcp-config --strict-mcp-config`, `claude auth status --json` |
 | Codex | yes | `codex exec --json`, resume, sandbox modes, temporary `CODEX_HOME` for connectors; app-server driver later for steering |
 | OpenCode | yes | `run --format json`, `OPENCODE_CONFIG_CONTENT`, `OPENCODE_PERMISSION` |
-| Gemini CLI / Antigravity `agy` | API key or Vertex only | Google forbids third-party use of its OAuth login; warn on OAuth |
+| Antigravity CLI (`agy`) | yes (2026-12-21) | `agy acp` on the CLI's own login: Google's terms and FAQ now allow the unmodified CLI to be run from another program. Steering, resume, images, approvals on the job card, Rumpus's MCP endpoint per session. At read, edits and commands are refused by the driver, and a job that changed something unasked (a rule in the person's own CLI settings) is stopped. The person's own MCP servers load too (refused at read, asked at edit). A tool call may take 3 minutes at most, so an approval of a connector call that waits longer fails. No quota windows yet (`agy usage` prints them) |
+| Gemini CLI | API key or Vertex only | Retired for consumer accounts in June 2026; no driver |
 | Generic ACP | v1.x | Qwen Code, Copilot CLI, Cursor, Kimi and others; no steering or quota there |
 
 Windows details: resolve `.cmd` shims to the real executable, send prompts on stdin (never through `cmd` quoting),

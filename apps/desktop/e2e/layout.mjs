@@ -131,7 +131,7 @@ try {
   await crew.waitFor();
 
   // An agent without a picked folder: the form shows the default one and saving needs nothing more.
-  await page.getByRole('button', { name: L.crew.add, exact: true }).click();
+  await page.getByRole('button', { name: L.crew.add, exact: true }).first().click();
   const form = page.getByRole('dialog', { name: L.agentForm.new });
   await form.getByText(desktop).waitFor();
   await form.getByText(L.agentForm.folderDefault, { exact: true }).waitFor();

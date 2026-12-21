@@ -106,7 +106,7 @@ try {
   await page.getByRole('button', { name: L.shell.home, exact: true }).first().waitFor();
   // Something to look at: an agent, a job with steps, a board card, an idea, a saved command.
   await tryTo('agent', async () => {
-    await page.getByRole('button', { name: L.crew.add, exact: true }).click({ timeout: 5000 });
+    await page.getByRole('button', { name: L.crew.add, exact: true }).first().click({ timeout: 5000 });
     await page.getByRole('dialog', { name: L.agentForm.new }).waitFor();
     await page.getByRole('button', { name: L.agentForm.save }).click();
     await page.getByRole('dialog').waitFor({ state: 'detached', timeout: 5000 });

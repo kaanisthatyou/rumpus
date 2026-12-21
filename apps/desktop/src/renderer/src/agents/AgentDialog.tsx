@@ -26,7 +26,7 @@ import { FolderField, ModelField, SpareField, spareOf, TraitPicker } from './fie
 import './agentform.css';
 
 /** CLIs Rumpus can run jobs with today. */
-export const RUNNABLE: CliKind[] = ['claude-code', 'codex'];
+export const RUNNABLE: CliKind[] = ['claude-code', 'codex', 'antigravity'];
 
 /** Asks before an agent is deleted: one stray click on the dialog's button deleted one once (2026-11-30). */
 export function askDeleteAgent(agent: Agent, t: TFunction): void {
@@ -51,7 +51,11 @@ export const slug = (name: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 32);
 
-const DEFAULT_NAMES: Partial<Record<CliKind, string>> = { 'claude-code': 'Claude', codex: 'Codex' };
+const DEFAULT_NAMES: Partial<Record<CliKind, string>> = {
+  'claude-code': 'Claude',
+  codex: 'Codex',
+  antigravity: 'Gemini',
+};
 
 /** The form's four parts (PLAN.md 5.28): who it is and what it may do, how it sounds, what it knows, how it works. */
 type Tab = 'identity' | 'character' | 'knowledge' | 'working';

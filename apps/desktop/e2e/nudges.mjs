@@ -104,7 +104,7 @@ await app.evaluate(({ BrowserWindow }) =>
 try {
   await page.getByRole('heading', { name: L.shell.crew }).waitFor();
   const side = page.getByRole('complementary', { name: L.shell.channels });
-  await page.getByRole('button', { name: L.crew.add, exact: true }).click();
+  await page.getByRole('button', { name: L.crew.add, exact: true }).first().click();
   const form = page.getByRole('dialog', { name: L.agentForm.new });
   await form.waitFor();
   // Off by default (Kaan, 2026-11-23): turned on here, on the form's Working tab.

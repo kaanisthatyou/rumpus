@@ -89,7 +89,7 @@ try {
   const side = page.getByRole('complementary', { name: L.shell.channels });
 
   // An agent from the installed (fake) CLI.
-  await page.getByRole('button', { name: L.crew.add, exact: true }).click();
+  await page.getByRole('button', { name: L.crew.add, exact: true }).first().click();
   await page.getByRole('dialog', { name: L.agentForm.new }).waitFor();
   await page.getByRole('button', { name: L.agentForm.pick, exact: true }).click();
   await page.getByText(project).waitFor();

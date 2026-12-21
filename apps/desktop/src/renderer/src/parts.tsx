@@ -229,7 +229,7 @@ function AgentRow({ agent }: { agent: CliInfo }) {
   ]
     .filter(Boolean)
     .join(' · ');
-  const google = agent.kind === 'gemini' || agent.kind === 'antigravity';
+  const google = agent.kind === 'gemini';
   return (
     <motion.li variants={popIn} className={`agent ${agent.state === 'missing' ? 'agent--missing' : ''}`}>
       <div className="agent__row">

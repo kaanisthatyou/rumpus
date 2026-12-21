@@ -11,8 +11,8 @@ Questions and answers: [rumpus.lol/faq.html](https://rumpus.lol/faq.html).
 [rumpus.lol](https://rumpus.lol) · [Releases](https://github.com/kaanisthatyou/rumpus/releases) ·
 [Changelog](CHANGELOG.md) · [Plan](PLAN.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-Rumpus does not ship an agent of its own. It drives the CLIs installed and signed in on each computer (Claude Code
-and Codex today; OpenCode and others are planned), shows their work live, and puts channels, a task board, goals,
+Rumpus does not ship an agent of its own. It drives the CLIs installed and signed in on each computer (Claude Code,
+Codex and Antigravity CLI today; OpenCode and others are planned), shows their work live, and puts channels, a task board, goals,
 projects, saved ideas and references, memory and advisor bots around them. Alone it needs nothing else; a team connects over Tailscale, with
 no server or account in between.
 
@@ -38,7 +38,7 @@ Installers are on the [releases page](https://github.com/kaanisthatyou/rumpus/re
 
 What it needs:
 
-- Claude Code or Codex, installed and signed in on the computer. Rumpus finds them itself and uses their own
+- Claude Code, Codex or Antigravity CLI, installed and signed in on the computer. Rumpus finds them itself and uses their own
   logins. (It also notices OpenCode and Gemini CLI, but cannot drive them yet.)
 - Git, for what a job changed, races and goals in their own worktree.
 - [Tailscale](https://tailscale.com), only for a team or the phone companion. Alone, nothing.
