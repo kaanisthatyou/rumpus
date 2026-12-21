@@ -3,6 +3,18 @@
 import { appendFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
+if (process.argv[2] === 'usage') {
+  const bucket = {
+    id: 'gemini-weekly',
+    window: 'weekly',
+    remaining_fraction: 0.75,
+    reset_time: '2026-12-28T10:29:27Z',
+  };
+  const data = { groups: [{ name: 'Gemini Models', buckets: [bucket] }] };
+  console.log(JSON.stringify({ status: 'SUCCESS', command: { name: 'usage', data } }));
+  process.exit(0);
+}
+
 const cwd = process.cwd();
 const log = (o) => process.env.FAKE_AGY_LOG && appendFileSync(process.env.FAKE_AGY_LOG, `${JSON.stringify(o)}\n`);
 log({ argv: process.argv.slice(2) });

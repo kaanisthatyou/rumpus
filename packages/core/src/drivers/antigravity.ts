@@ -8,12 +8,13 @@
 // - In its default mode it asks before every edit and command, except in the system's temporary folder. A person's
 //   own rules in the CLI's settings can let calls through unasked; a read-only job that changes something that way is
 //   stopped.
+// - The quota is not part of ACP: `agy usage --json` prints it, without a model call.
 // - `_meta.antigravity.systemPrompt.append` adds to the system prompt, for a new and for a resumed session.
 import { type ChildProcess, spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { isAbsolute, relative, resolve } from 'node:path';
-import { type AgentMode, BRAND, MCP_NAME, type Usage } from '@rumpus/protocol';
-import { killTree } from '../proc.js';
+import { type AgentMode, BRAND, MCP_NAME, type Quota, type Usage } from '@rumpus/protocol';
+import { killTree, run } from '../proc.js';
 import {
   type AgentSession,
   type Attachment,
@@ -129,6 +130,36 @@ function usageOf(raw: unknown): Usage | undefined {
   return { in: u.inputTokens, cached: Number(u.cachedReadTokens ?? 0), out: Number(u.outputTokens ?? 0) };
 }
 
+const USAGE_TIMEOUT_MS = 30_000;
+
+/** The CLI's window names in Rumpus's. Only `weekly` was seen (agy 1.6.1); a window with another name is left out. */
+const windowName = (window: string): string | undefined =>
+  /^week/i.test(window) ? 'seven_day' : /^(5|five)[ _-]?h/i.test(window) ? 'five_hour' : undefined;
+
+/**
+ * What `agy usage --json` says is left, as a quota. Models come in groups with limits of their own; only Gemini's is
+ * read, so another group that ran out does not make the login look empty.
+ */
+export function parseAntigravityQuota(stdout: string, at = Date.now()): Quota | undefined {
+  let groups: unknown;
+  try {
+    groups = obj(obj(obj(JSON.parse(stdout)).command).data).groups;
+  } catch {
+    return undefined;
+  }
+  const windows: Quota['windows'] = {};
+  for (const group of Array.isArray(groups) ? groups.map(obj) : []) {
+    for (const bucket of Array.isArray(group.buckets) ? group.buckets.map(obj) : []) {
+      const name = windowName(str(bucket.window));
+      const left = bucket.remaining_fraction;
+      if (!name || !str(bucket.id).startsWith('gemini') || typeof left !== 'number') continue;
+      const resets = Math.floor(Date.parse(str(bucket.reset_time)) / 1000);
+      windows[name] = { used: Math.min(1, Math.max(0, 1 - left)), ...(resets > 0 ? { resets } : {}) };
+    }
+  }
+  return Object.keys(windows).length > 0 ? { windows, at } : undefined;
+}
+
 class AntigravitySession implements AgentSession {
   readonly steering = 'live' as const;
   private proc: ChildProcess | undefined;
@@ -153,6 +184,8 @@ class AntigravitySession implements AgentSession {
   private refusals = 0;
   private idle: NodeJS.Timeout | undefined;
   private stderr = '';
+  /** Counts the quota readings: an earlier one that answers late does not replace a newer one. */
+  private readings = 0;
   /** The instructions lead the first prompt when the CLI cannot take them as a system prompt. */
   private lead = '';
 
@@ -303,6 +336,7 @@ class AntigravitySession implements AgentSession {
       if (model.error) return this.broken(model.error);
     }
     this.ready = true;
+    void this.readQuota();
     for (const p of this.waiting.splice(0)) this.prompt(p.text, p.images);
   }
 
@@ -391,6 +425,19 @@ class AntigravitySession implements AgentSession {
       ...(ok ? {} : { error: error ? limitWords(message) : stop }),
       usage: this.used,
     });
+    void this.readQuota();
+  }
+
+  /** Asks the CLI what is left of the login's quota. One that cannot say leaves the last known quota as it is. */
+  private async readQuota(): Promise<void> {
+    const { opts } = this;
+    const reading = ++this.readings;
+    const r = await run(opts.launch.file, [...opts.launch.args, 'usage', '--json'], {
+      timeoutMs: USAGE_TIMEOUT_MS,
+      env: cliEnv(opts),
+    });
+    const quota = parseAntigravityQuota(r.stdout);
+    if (quota && reading === this.readings) this.emit({ type: 'quota', quota });
   }
 
   private armIdle(): void {

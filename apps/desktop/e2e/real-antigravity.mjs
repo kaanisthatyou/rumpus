@@ -90,6 +90,12 @@ try {
   console.log('answer 1:', first.replace(/\s+/g, ' ').slice(0, 200));
   assert.match(first, /bütçe|harcama|Kumbara/i);
 
+  const quota = page.locator('.quota', { hasText: L.agent.kind.antigravity }).first();
+  await quota.waitFor({ timeout: 30_000 });
+  console.log('quota:', (await quota.innerText()).replace(/\s+/g, ' '));
+  assert.match(await quota.innerText(), /%\d+/);
+  await shot('quota');
+
   await composer.fill('@gemini rumpus MCP sunucusunun list_cards aracını çağır ve panoda kaç kart olduğunu söyle.');
   await composer.press('Enter');
   await until(async () => (await answers.count()) >= 2, 'second answer');

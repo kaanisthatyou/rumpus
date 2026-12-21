@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { AgentMode } from '@rumpus/protocol';
 import { afterEach, describe, expect, it } from 'vitest';
 import { parseAntigravityAuth } from '../src/agents.js';
-import { brokeReadOnly, openAntigravity, readCall } from '../src/drivers/antigravity.js';
+import { brokeReadOnly, openAntigravity, parseAntigravityQuota, readCall } from '../src/drivers/antigravity.js';
 import type { AgentSession, DriverEvent, SessionOptions } from '../src/drivers/types.js';
 import { parseAntigravityModels } from '../src/models.js';
 
@@ -56,7 +56,8 @@ describe('the Antigravity driver', () => {
     expect(t.s.busy).toBe(true);
     await end;
     expect(t.s.busy).toBe(false);
-    expect(t.events).toEqual([
+    // The quota comes from a command of its own, at any point of the turn.
+    expect(t.events.filter((e) => e.type !== 'quota')).toEqual([
       { type: 'session', id: 's1' },
       { type: 'usage', usage: { in: 100, cached: 0, out: 10 } },
       { type: 'tool', id: 'call_1', label: 'read', arg: 'a.txt' },
@@ -85,6 +86,20 @@ describe('the Antigravity driver', () => {
       { type: 'text', text: 'What is the fruit?' },
       { type: 'image', mimeType: 'image/png', data: 'AAAA' },
     ]);
+  });
+
+  it("reports the login's quota while a turn runs, and again after it", async () => {
+    const t = session('read');
+    const during = t.next('quota');
+    t.s.send('HOLD');
+    const quota = { windows: { seven_day: { used: 0.25, resets: 1798453767 } } };
+    expect(await during).toMatchObject({ type: 'quota', quota });
+    expect(t.s.busy).toBe(true);
+    const end = t.next('end');
+    const after = t.next('quota');
+    t.s.send('Add PINEAPPLE');
+    await end;
+    expect(await after).toMatchObject({ type: 'quota', quota });
   });
 
   it('puts the instructions first in the prompt for a CLI that takes no system prompt', async () => {
@@ -234,6 +249,24 @@ describe('what the Antigravity CLI prints', () => {
       state: 'signed-out',
     });
     expect(parseAntigravityAuth(r('something else', 0))).toEqual({ state: 'unknown' });
+  });
+
+  it("reads what is left of Gemini's windows, and nothing from an answer it does not know", () => {
+    const of = (...buckets: object[]) =>
+      parseAntigravityQuota(JSON.stringify({ command: { data: { groups: [{ buckets }] } } }), 5);
+    const weekly = { id: 'gemini-weekly', window: 'weekly', remaining_fraction: 0, reset_time: '2026-12-28T10:29:27Z' };
+    expect(of(weekly, { id: 'other-weekly', window: 'weekly', remaining_fraction: 1 })).toEqual({
+      windows: { seven_day: { used: 1, resets: 1798453767 } },
+      at: 5,
+    });
+    expect(of({ id: 'gemini-weekly', window: 'weekly', remaining_fraction: 1 })).toEqual({
+      windows: { seven_day: { used: 0 } },
+      at: 5,
+    });
+    expect(of({ ...weekly, window: 'monthly' })).toBeUndefined();
+    expect(of({ ...weekly, remaining_fraction: undefined })).toBeUndefined();
+    expect(parseAntigravityQuota('not signed in')).toBeUndefined();
+    expect(parseAntigravityQuota('null')).toBeUndefined();
   });
 
   it('reads the models and nothing else', () => {
