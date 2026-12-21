@@ -6,6 +6,11 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-21
+
+### Added
+- Antigravity CLI agents: the login's quota is shown like the other CLIs' once one of its agents has run.
+
 ## [0.11.0] - 2026-12-21
 
 ### Added
