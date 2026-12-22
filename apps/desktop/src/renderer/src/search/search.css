@@ -1,0 +1,435 @@
+/* Message search: the opener in a channel's header, and the panel in the crew panel's place. */
+
+.mfind-open {
+  flex: 0 1 200px;
+  min-width: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--mute);
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+  transition:
+    border-color var(--t-fast),
+    color var(--t-fast);
+}
+.mfind-open:hover {
+  color: var(--ink);
+  border-color: var(--line-3);
+}
+@container page (max-width: 640px) {
+  .mfind-open {
+    flex: none;
+    width: 34px;
+    justify-content: center;
+    background: none;
+    border-color: transparent;
+  }
+  .mfind-open > :not(.l-icon) {
+    display: none;
+  }
+}
+
+.mfind {
+  flex: 0 0 380px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--side);
+  border-left: 1px solid var(--line);
+}
+.mfind--over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  width: min(400px, calc(100% - 80px));
+  border-left: 1px solid var(--line-2);
+  box-shadow: -28px 0 56px -32px rgb(0 0 0 / 70%);
+}
+@media (max-width: 760px) {
+  .shell > .mfind {
+    position: absolute;
+    inset: 0 0 calc(58px + env(safe-area-inset-bottom, 0px)) 0;
+    z-index: 6;
+    width: auto;
+    border: 0;
+  }
+}
+.mfind ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mfind__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 52px;
+  padding: 0 8px 0 10px;
+  border-bottom: 1px solid var(--line);
+}
+[data-density='compact'] .mfind__head {
+  height: 44px;
+}
+.mfind__field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-2);
+  background: var(--card);
+  color: var(--meta);
+}
+.mfind__field:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.mfind__field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.mfind__field input::placeholder {
+  color: var(--meta);
+}
+.mfind__clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--mute);
+}
+.mfind__clear:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.mfind__chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 0;
+}
+.mfind__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 3px 0 9px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--card));
+  font-size: 12.5px;
+}
+.mfind__chip b {
+  min-width: 0;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mfind__key {
+  color: var(--accent-ink);
+}
+.mfind__chip button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--mute);
+}
+.mfind__chip button:hover {
+  background: var(--active);
+  color: var(--ink);
+}
+.mfind__note {
+  margin: 10px 12px 0;
+  font-size: 12px;
+  color: var(--warn);
+  overflow-wrap: anywhere;
+}
+.mfind__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 8px;
+}
+.mfind h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 6px 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--meta);
+}
+.mfind__option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: var(--r);
+  text-align: left;
+  font-size: 13px;
+}
+.mfind__option.is-active {
+  background: var(--active);
+}
+.mfind__option b {
+  flex: none;
+  max-width: 60%;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mfind__face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  color: var(--mute);
+}
+.mfind__detail {
+  min-width: 0;
+  color: var(--meta);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mfind__day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 8px 0;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.mfind__day input {
+  flex: 1;
+  min-width: 0;
+  color-scheme: dark;
+}
+[data-theme='light'] .mfind__day input {
+  color-scheme: light;
+}
+.mfind__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 0 12px;
+}
+.mfind__tabs {
+  display: flex;
+  gap: 14px;
+}
+.mfind__tabs button {
+  height: 30px;
+  font-size: 13px;
+  color: var(--mute);
+  border-bottom: 2px solid transparent;
+}
+.mfind__tabs button:hover {
+  color: var(--ink);
+}
+.mfind__tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 500;
+  border-bottom-color: var(--accent);
+}
+.mfind__results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 8px;
+  padding: 10px 8px 16px;
+  border-top: 1px solid var(--line);
+  transition: opacity var(--t-fast);
+}
+.mfind__results[aria-busy='true'] {
+  opacity: 0.6;
+}
+.mfind__results section {
+  margin-top: 14px;
+}
+.mfind__count {
+  margin: 0 6px;
+  font-size: 12px;
+  color: var(--mute);
+}
+.mfind__none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 36px 16px;
+  color: var(--meta);
+  font-size: 13px;
+  text-align: center;
+}
+.mfind__none p {
+  margin: 0;
+}
+.mfind__hit {
+  margin-bottom: 6px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+  transition: border-color var(--t-fast);
+}
+.mfind__hit:hover {
+  border-color: var(--line-3);
+}
+.mfind__open {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: inherit;
+  text-align: left;
+}
+.mfind__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mfind__by {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.mfind__by b {
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mfind__by time {
+  flex: none;
+  font-size: 11px;
+  color: var(--meta);
+}
+.mfind__title {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.mfind__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.mfind mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+  color: var(--ink);
+}
+.mfind__pics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 10px 10px 48px;
+}
+.mfind__pics .pics {
+  margin: 0;
+}
+.mfind__pics .pics__item,
+.mfind__ref {
+  width: 84px;
+  height: 60px;
+  border-radius: var(--r-sm);
+}
+.mfind__ref {
+  border: 1px solid var(--line-2);
+  object-fit: cover;
+}
+.mfind__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+  padding-top: 10px !important;
+}
+.mfind__shot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r);
+  border: 1px solid var(--line-2);
+  background: var(--card-2);
+  color: var(--meta);
+  overflow: hidden;
+}
+.mfind__shot:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.mfind__shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mfind__next {
+  display: flex;
+  margin: 12px auto 0;
+}
+
+/* ------------------------------------------------------------------ older messages, opened from a result */
+
+.past-more {
+  align-self: center;
+  margin: 8px auto;
+}
+.past-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 20px 6px;
+  padding: 6px 8px 6px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line-2);
+  background: var(--card);
+  color: var(--mute);
+  font-size: 12.5px;
+}

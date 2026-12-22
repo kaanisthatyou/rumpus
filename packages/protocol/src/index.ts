@@ -12,6 +12,7 @@ import {
   type WorkspaceSlot,
 } from './profile.js';
 import type { RegistryServer } from './registry.js';
+import type { MessageFind, MessagesFound } from './search.js';
 import type {
   Advisor,
   AdvisorInput,
@@ -59,6 +60,7 @@ export * from './presence.js';
 export * from './profile.js';
 export * from './providers.js';
 export * from './registry.js';
+export * from './search.js';
 export * from './specialists.js';
 export * from './traits.js';
 export * from './workspace.js';
@@ -192,6 +194,7 @@ export const SHORTCUTS = {
   nextWaiting: 'Ctrl+Shift+ArrowDown',
   sidebar: 'Ctrl+B',
   crew: 'Ctrl+Shift+B',
+  find: 'Ctrl+F',
   /** Global: works while another app is in front (never Ctrl Space, which editors use). */
   quickEntry: 'Ctrl+Alt+Space',
 } as const;
@@ -500,7 +503,8 @@ export interface CoreMethods {
   /** Posts a routine's message now, whatever its time (its owner only). */
   'routines.run': { params: { id: string }; result: { ok: true } };
   'messages.list': {
-    params: { channelId: string; before?: number; limit?: number };
+    /** The newest before `before`; the ones after `after`; or `around` a message, as many on each side. */
+    params: { channelId: string; before?: number; after?: number; around?: string; limit?: number };
     result: { messages: Message[]; jobs: Job[] };
   };
   'messages.send': {
@@ -522,6 +526,8 @@ export interface CoreMethods {
   'messages.edit': { params: { id: string; text: string }; result: Message };
   'messages.delete': { params: { id: string }; result: { ok: true } };
   'messages.search': { params: { query: string; limit?: number }; result: Message[] };
+  /** Messages by words, author, channel, content and day, a page at a time (PLAN.md 5.29). */
+  'messages.find': { params: MessageFind; result: MessagesFound };
   'agents.save': { params: AgentInput; result: Agent };
   'agents.delete': { params: { id: string }; result: { ok: true } };
   /** Sets or clears (null) the picture of an agent of this computer: a data URL as for `profile.picture`. */

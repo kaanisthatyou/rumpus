@@ -131,6 +131,10 @@ export interface AppState {
   messages: Record<string, Message[]>;
   /** Per channel: what arrived since it was last open, and whether it mentions this person. */
   unread: Unread;
+  /** An older part of a channel shown instead of its newest messages (a search result opened in place). */
+  past?: { channelId: string; messages: Message[]; older: boolean; newer: boolean } | undefined;
+  /** The message to bring into sight and light up. */
+  jump?: { channelId: string; id: string } | undefined;
   /** Per channel: how many of its latest messages were unread when it was last opened (the "new" line). */
   fresh: Record<string, { count: number; at: number }>;
   /** The Overview page's numbers, loaded when it opens. */
@@ -263,6 +267,10 @@ export interface AppState {
   /** Narrows the crew panel to its strip or opens it: beside the page in a wide window, over it in a narrow one. */
   toggleCrew(): void;
   openChannel(id: string): Promise<void>;
+  /** Opens a message where it stands, loading the part of its channel around it when it is an older one. */
+  jumpTo(channelId: string, id: string): Promise<void>;
+  /** More of the older part shown: before its first message or after its last. */
+  morePast(way: 'older' | 'newer'): Promise<void>;
   /** `follow`: the job whose conversation the message goes on in. */
   send(text: string, opts?: { follow?: string }): Promise<boolean>;
   /** Points the box of a job's channel at it (the card's button), or `off` closes going on there for that card. */
@@ -425,6 +433,16 @@ const loadingFaces = new Set<string>();
 export const WIDE = '(min-width: 1180px)';
 /** The narrow layout: a phone, or a window as narrow as one. */
 export const PHONE = '(max-width: 760px)';
+
+/** Jobs that came with a page of messages; a running one is known better here. */
+function withJobs(now: Record<string, Job>, page: Job[]): Record<string, Job> {
+  const jobs = { ...now };
+  for (const j of page) if (!jobs[j.id] || jobs[j.id]?.state !== 'running') jobs[j.id] = j;
+  return jobs;
+}
+
+/** How many messages of an older part of a channel are loaded at once, on each side. */
+const PAST = 60;
 
 function upsert(list: Message[], m: Message): Message[] {
   const i = list.findIndex((x) => x.id === m.id);
@@ -766,6 +784,9 @@ export const useApp = create<AppState>((set, get) => {
       core.on('workspace.activity', ({ id }) => set((s) => ({ activity: { ...s.activity, [id]: true } })));
       core.on('message.updated', (m) =>
         set((s) => ({
+          ...(s.past?.messages.some((x) => x.id === m.id)
+            ? { past: { ...s.past, messages: upsert(s.past.messages, m) } }
+            : {}),
           messages: { ...s.messages, [m.channelId]: upsert(s.messages[m.channelId] ?? [], m) },
           ...(s.workspace?.reportChannels?.includes(m.channelId)
             ? { reportFeed: { ...s.reportFeed, messages: upsert(s.reportFeed.messages, m) } }
@@ -774,6 +795,7 @@ export const useApp = create<AppState>((set, get) => {
       );
       core.on('message.deleted', ({ id, channelId }) =>
         set((s) => ({
+          ...(s.past ? { past: { ...s.past, messages: s.past.messages.filter((m) => m.id !== id) } } : {}),
           messages: { ...s.messages, [channelId]: (s.messages[channelId] ?? []).filter((m) => m.id !== id) },
           ...(s.workspace?.reportChannels?.includes(channelId)
             ? { reportFeed: { ...s.reportFeed, messages: s.reportFeed.messages.filter((m) => m.id !== id) } }
@@ -1068,16 +1090,60 @@ export const useApp = create<AppState>((set, get) => {
           s.channelId === id && s.view === 'channel'
             ? s.fresh
             : { ...s.fresh, [id]: { count: read?.count ?? 0, at: Date.now() } };
-        return { channelId: id, view: 'channel', panel: undefined, crewPeek: false, unread, fresh };
+        return { channelId: id, view: 'channel', panel: undefined, crewPeek: false, unread, fresh, past: undefined };
       });
       void core.call('channels.read', { channelId: id }).catch(() => {});
       lastChannel.set(id, get().workspace?.id);
       const page = await attempt(() => core.call('messages.list', { channelId: id, limit: 150 }));
       if (!page) return;
+      set((s) => ({ messages: { ...s.messages, [id]: page.messages }, jobs: withJobs(s.jobs, page.jobs) }));
+    },
+
+    async jumpTo(channelId, id) {
+      if (get().workspace?.reportChannels?.includes(channelId)) return get().openReport(id);
+      await get().openChannel(channelId);
+      if (!(get().messages[channelId] ?? []).some((m) => m.id === id)) {
+        const page = await attempt(() => core.call('messages.list', { channelId, around: id, limit: PAST }));
+        // Another channel was opened meanwhile.
+        if (!page || get().channelId !== channelId) return;
+        const at = page.messages.findIndex((m) => m.id === id);
+        set((s) => ({
+          past: {
+            channelId,
+            messages: page.messages,
+            older: at + 1 >= PAST,
+            newer: page.messages.length - at - 1 >= PAST,
+          },
+          jobs: withJobs(s.jobs, page.jobs),
+        }));
+      }
+      if (get().channelId === channelId) set({ jump: { channelId, id } });
+    },
+
+    async morePast(way) {
+      const past = get().past;
+      const edge = way === 'older' ? past?.messages[0] : past?.messages.at(-1);
+      if (!past || !edge) return;
+      const { channelId } = past;
+      const page = await attempt(() =>
+        core.call('messages.list', {
+          channelId,
+          limit: PAST,
+          ...(way === 'older' ? { before: edge.created } : { after: edge.created }),
+        }),
+      );
+      if (!page) return;
       set((s) => {
-        const jobs = { ...s.jobs };
-        for (const j of page.jobs) if (!jobs[j.id] || jobs[j.id]?.state !== 'running') jobs[j.id] = j;
-        return { messages: { ...s.messages, [id]: page.messages }, jobs };
+        if (s.past?.channelId !== channelId) return {};
+        const jobs = withJobs(s.jobs, page.jobs);
+        const messages = page.messages.reduce(upsert, s.past.messages);
+        const full = page.messages.length >= PAST;
+        if (way === 'older') return { past: { ...s.past, messages, older: full }, jobs };
+        // It reached the newest messages: the two parts are one again.
+        const newest = s.messages[channelId] ?? [];
+        if (!full || newest.some((m) => m.id === page.messages.at(-1)?.id))
+          return { past: undefined, messages: { ...s.messages, [channelId]: newest.reduce(upsert, messages) }, jobs };
+        return { past: { ...s.past, messages }, jobs };
       });
     },
 
@@ -1104,6 +1170,8 @@ export const useApp = create<AppState>((set, get) => {
           }),
         ),
       );
+      // What was sent stands under the newest messages.
+      if (ok && get().past) set({ past: undefined });
       if (ok && (refs.length || cite))
         set((s) => {
           const { [channelId]: _sent, ...citing } = s.citing;

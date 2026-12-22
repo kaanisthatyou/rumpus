@@ -391,6 +391,63 @@
       "taken": "A channel already has this name."
     }
   },
+  "find": {
+    "title": "Search messages",
+    "short": "Search",
+    "close": "Close the search",
+    "clear": "Clear the search",
+    "more": "Add a word or filter",
+    "narrow": "Filters",
+    "suggestions": "Suggestions",
+    "here": "this channel",
+    "onlyHere": "Search here",
+    "day": "From the calendar",
+    "noValue": "No matching name.",
+    "remove": "Remove the filter {{filter}}",
+    "unknown": "Filter value not recognized: {{filter}}",
+    "words": {
+      "from": "from",
+      "in": "in",
+      "has": "has",
+      "before": "before",
+      "after": "after",
+      "on": "on"
+    },
+    "hints": {
+      "from": "The person, agent or advisor who wrote it",
+      "in": "The channel it is in",
+      "has": "An image, link, file or code",
+      "before": "Before a day",
+      "after": "After a day",
+      "on": "On one day"
+    },
+    "has": {
+      "image": "image",
+      "link": "link",
+      "file": "file",
+      "code": "code"
+    },
+    "views": {
+      "messages": "Messages",
+      "images": "Images"
+    },
+    "sort": "Change the order",
+    "sorts": {
+      "newest": "Newest first",
+      "oldest": "Oldest first"
+    },
+    "searching": "Searching",
+    "failed": "The search could not be made.",
+    "retry": "Try again",
+    "none": "No matching messages.",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "next": "More results",
+    "older": "Older messages",
+    "newer": "Newer messages",
+    "past": "An older part of the channel is shown.",
+    "toNewest": "Go to the newest"
+  },
   "groups": {
     "create": "Create group",
     "namePlaceholder": "Group name",
@@ -682,6 +739,7 @@
   },
   "shortcuts": {
     "title": "Shortcuts",
+    "find": "Search messages",
     "palette": "Search and command palette",
     "settings": "Settings",
     "prevChannel": "Previous channel",

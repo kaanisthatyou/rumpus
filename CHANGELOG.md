@@ -7,6 +7,9 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 ## [Unreleased]
 
 ### Added
+- Message search (`Ctrl F`, or the field in a channel's header): words with filters for who wrote it, the channel, what it
+  holds (image, link, file, code) and the day, in Turkish or English. Results stand by channel or as a grid of images, and
+  one opens at its place in the channel, however old it is.
 - A right click on a workspace in the rail opens its menu: open, mark as read, mute, icon, banner, look, and for a team
   invite, copy an invite link and delete. It also works on a workspace that is not open.
 - The personal workspace can have a name, a line about it, an icon and a banner of its own, kept on this computer.
@@ -30,6 +33,8 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
   hidden, the rail shows the person's picture with the same menu.
 
 ### Fixed
+- Searches find Turkish words whatever their I: `IŞIK`, `ışık` and `isik` are one word.
+- A message found with `Ctrl K` opens at its place, not at the end of its channel.
 - Links to files and folders in messages open: a folder in the file manager, a document or picture in its own program.
   Programs and scripts are never run from a link; they are shown in their folder. `http://` links open too.
 

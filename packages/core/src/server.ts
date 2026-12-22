@@ -696,10 +696,17 @@ export class Core {
       'messages.list': async (p) => {
         const { store } = this.workspace();
         if (!p || typeof p.channelId !== 'string') throw new CoreError('bad_request');
-        const messages = store.messages(p.channelId, {
-          ...(typeof p.before === 'number' ? { before: p.before } : {}),
-          limit: Math.min(Math.max(Number(p.limit) || 100, 1), 300),
-        });
+        const limit = Math.min(Math.max(Number(p.limit) || 100, 1), 300);
+        const middle = typeof p.around === 'string' ? store.message(p.around) : undefined;
+        if (p.around !== undefined && middle?.channelId !== p.channelId) throw new CoreError('not_found');
+        const messages = middle
+          ? [
+              ...store.messages(p.channelId, { before: middle.created + 1, limit }),
+              ...store.messagesAfter(p.channelId, middle.created, limit),
+            ]
+          : typeof p.after === 'number'
+            ? store.messagesAfter(p.channelId, p.after, limit)
+            : store.messages(p.channelId, { ...(typeof p.before === 'number' ? { before: p.before } : {}), limit });
         const ids = messages.map((m) => m.id);
         return { messages, jobs: store.jobsFor(ids) };
       },
@@ -732,6 +739,14 @@ export class Core {
       'messages.search': async (p) => {
         if (typeof p?.query !== 'string') throw new CoreError('bad_request');
         return this.workspace().store.search(p.query, Math.min(Number(p.limit) || 50, 200));
+      },
+      'messages.find': async (p) => {
+        if (!p || typeof p !== 'object') throw new CoreError('bad_request');
+        return this.workspace().store.find({
+          ...p,
+          limit: Math.min(Math.max(Math.floor(Number(p.limit)) || 25, 1), 100),
+          offset: Math.max(Math.floor(Number(p.offset)) || 0, 0),
+        });
       },
       'agents.save': async (p) => this.saveAgent(p),
       'agents.picture': async (p) => this.setAgentPicture(p?.id, p?.data),

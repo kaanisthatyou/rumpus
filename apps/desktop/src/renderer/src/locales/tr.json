@@ -391,6 +391,63 @@
       "taken": "Bu adda bir kanal var."
     }
   },
+  "find": {
+    "title": "Mesajlarda ara",
+    "short": "Ara",
+    "close": "Aramayı kapat",
+    "clear": "Aramayı temizle",
+    "more": "Kelime ya da süzgeç ekle",
+    "narrow": "Süzgeçler",
+    "suggestions": "Öneriler",
+    "here": "bu kanal",
+    "onlyHere": "Burada ara",
+    "day": "Takvimden",
+    "noValue": "Eşleşen ad yok.",
+    "remove": "{{filter}} süzgecini kaldır",
+    "unknown": "Süzgecin değeri tanınmadı: {{filter}}",
+    "words": {
+      "from": "kimden",
+      "in": "kanal",
+      "has": "içeren",
+      "before": "önce",
+      "after": "sonra",
+      "on": "tarih"
+    },
+    "hints": {
+      "from": "Mesajı yazan kişi, agent ya da danışman",
+      "in": "Mesajın bulunduğu kanal",
+      "has": "Görsel, bağlantı, dosya ya da kod",
+      "before": "Bir günden önce",
+      "after": "Bir günden sonra",
+      "on": "Belirli bir gün"
+    },
+    "has": {
+      "image": "görsel",
+      "link": "bağlantı",
+      "file": "dosya",
+      "code": "kod"
+    },
+    "views": {
+      "messages": "Mesajlar",
+      "images": "Görseller"
+    },
+    "sort": "Sıralamayı değiştir",
+    "sorts": {
+      "newest": "Yeniden eskiye",
+      "oldest": "Eskiden yeniye"
+    },
+    "searching": "Aranıyor",
+    "failed": "Arama yapılamadı.",
+    "retry": "Yeniden dene",
+    "none": "Eşleşen mesaj yok.",
+    "count_one": "{{count}} sonuç",
+    "count_other": "{{count}} sonuç",
+    "next": "Daha fazla sonuç",
+    "older": "Daha eski mesajlar",
+    "newer": "Daha yeni mesajlar",
+    "past": "Kanalın eski bir bölümü gösteriliyor.",
+    "toNewest": "En yeniye git"
+  },
   "groups": {
     "create": "Grup oluştur",
     "namePlaceholder": "Grup adı",
@@ -682,6 +739,7 @@
   },
   "shortcuts": {
     "title": "Kısayollar",
+    "find": "Mesajlarda ara",
     "palette": "Arama ve komut paleti",
     "settings": "Ayarlar",
     "prevChannel": "Önceki kanal",
