@@ -24,7 +24,9 @@ import {
   MESSAGE_IMAGES_MAX,
   type MemorySuggestion,
   type Message,
+  type MessageFind,
   type MessageImage,
+  type MessagesFound,
   type Profile,
   type Project,
   type ProjectStatus,
@@ -38,6 +40,7 @@ import {
 import type { SignedEvent } from './identity.js';
 import { Clock, newId } from './ids.js';
 import type { Genesis, Member } from './membership.js';
+import { FTS_REBUILD, findSql } from './search.js';
 
 type Row = Record<string, unknown>;
 
@@ -64,13 +67,6 @@ CREATE INDEX IF NOT EXISTS messages_by_channel ON messages (channel_id, created)
 CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
   text, content = 'messages', content_rowid = 'rowid', tokenize = 'unicode61 remove_diacritics 2'
 );
-CREATE TRIGGER IF NOT EXISTS messages_ai AFTER INSERT ON messages BEGIN
-  INSERT INTO messages_fts (rowid, text) VALUES (new.rowid, new.text);
-END;
-CREATE TRIGGER IF NOT EXISTS messages_au AFTER UPDATE OF text ON messages BEGIN
-  INSERT INTO messages_fts (messages_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
-  INSERT INTO messages_fts (rowid, text) VALUES (new.rowid, new.text);
-END;
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY, channel_id TEXT NOT NULL, request_id TEXT NOT NULL, data TEXT NOT NULL, started INTEGER NOT NULL
 );
@@ -100,9 +96,6 @@ CREATE TABLE IF NOT EXISTS memory (id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS memory_suggestions (id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS entity_at (entity TEXT PRIMARY KEY, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS heads (author TEXT PRIMARY KEY, n INTEGER NOT NULL);
-CREATE TRIGGER IF NOT EXISTS messages_ad AFTER DELETE ON messages BEGIN
-  INSERT INTO messages_fts (messages_fts, rowid, text) VALUES ('delete', old.rowid, old.text);
-END;
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL, deleted INTEGER NOT NULL DEFAULT 0
 );
@@ -322,6 +315,10 @@ export class WorkspaceStore {
     if (!columns.includes('result')) this.db.exec('ALTER TABLE messages ADD COLUMN result TEXT');
     if (!columns.includes('routine')) this.db.exec('ALTER TABLE messages ADD COLUMN routine TEXT');
     if (!columns.includes('extra')) this.db.exec('ALTER TABLE messages ADD COLUMN extra TEXT');
+    if (this.meta('fts') !== '2') {
+      this.db.exec(`BEGIN; ${FTS_REBUILD} COMMIT;`);
+      this.setMeta('fts', '2');
+    }
     this.migrateEvents();
     this.clock = new Clock(deviceId);
     const latest = this.db.prepare('SELECT MAX(at) AS at FROM events').get() as Row | undefined;
@@ -960,6 +957,16 @@ export class WorkspaceStore {
     return rows.map(toMessage).reverse();
   }
 
+  /** The oldest `limit` messages after `after` (ms), returned oldest first. */
+  messagesAfter(channelId: string, after: number, limit = 100): Message[] {
+    const rows = this.db
+      .prepare(
+        'SELECT * FROM messages WHERE channel_id = ? AND deleted = 0 AND created > ? ORDER BY created, rowid LIMIT ?',
+      )
+      .all(channelId, after, limit) as Row[];
+    return rows.map(toMessage);
+  }
+
   /**
    * An agent's messages since `since` with questions for a person (`decisions`) that nobody answered yet: no
    * person's message cites them, and, outside the reports, no person wrote in their channel after them.
@@ -1080,20 +1087,19 @@ export class WorkspaceStore {
   }
 
   search(query: string, limit = 50): Message[] {
-    const terms = query
-      .split(/\s+/)
-      .map((w) => w.replace(/["*]/g, ''))
-      .filter(Boolean)
-      .map((w) => `"${w}"*`)
-      .join(' ');
-    if (!terms) return [];
+    return this.find({ text: query, limit }).messages;
+  }
+
+  /** A page of the messages a search asks for (PLAN.md 5.29), and how many there are in all. */
+  find(find: MessageFind): MessagesFound {
+    const q = findSql(find, this.deviceId);
+    if (!q) return { messages: [], total: 0 };
+    const order = find.sort === 'oldest' ? 'ASC' : 'DESC';
     const rows = this.db
-      .prepare(
-        `SELECT m.* FROM messages_fts f JOIN messages m ON m.rowid = f.rowid
-         WHERE messages_fts MATCH ? AND m.deleted = 0 ORDER BY m.created DESC LIMIT ?`,
-      )
-      .all(terms, limit) as Row[];
-    return rows.map(toMessage);
+      .prepare(`SELECT m.* ${q.sql} ORDER BY m.created ${order}, m.rowid ${order} LIMIT ? OFFSET ?`)
+      .all(...q.args, find.limit ?? 50, find.offset ?? 0) as Row[];
+    const total = this.db.prepare(`SELECT COUNT(*) AS n ${q.sql}`).get(...q.args) as Row;
+    return { messages: rows.map(toMessage), total: Number(total.n) };
   }
 
   routines(): Routine[] {

@@ -27,6 +27,8 @@ import {
 import { ProjectPage } from '../projects/ProjectView';
 import { RecordsView } from '../records/RecordsView';
 import { RoutinesView } from '../routines/RoutinesView';
+import { SearchPanel } from '../search/SearchPanel';
+import { clearSearch, closeSearch, useSearch } from '../search/state';
 import { PHONE, useApp, type View, WIDE } from '../store';
 import { enablePush, pushState } from '../web';
 import { ChannelList, NavButton } from './ChannelList';
@@ -908,9 +910,19 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
   // layout. In between, the strip stands there and the panel or the live view opens over the page.
   const beside = phone || wide;
   const strip = !phone && (!wide || crew === 'strip');
-  const over = beside ? undefined : watching ? 'live' : peek ? 'crew' : undefined;
+  const finding = useSearch((s) => s.open);
+  const over = beside ? undefined : finding ? 'find' : watching ? 'live' : peek ? 'crew' : undefined;
   useTaskbar();
 
+  // The search stands where these open: whichever is asked for last is the one to see.
+  useEffect(() => {
+    if (watching || peek || panel) closeSearch();
+  }, [watching, peek, panel]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a search belongs to the workspace it was typed in
+  useEffect(() => {
+    closeSearch();
+    clearSearch();
+  }, [wsId]);
   useEffect(() => {
     if (beside && peek) useApp.setState({ crewPeek: false });
   }, [beside, peek]);
@@ -953,7 +965,9 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
         <Placeholder view={view} />
       )}
       <AnimatePresence mode="wait">
-        {beside && watching ? (
+        {beside && finding ? (
+          <SearchPanel key="find" over={phone} />
+        ) : beside && watching ? (
           <LiveView key={watching} jobId={watching} />
         ) : strip ? (
           <CrewStrip key="strip" covered={over === 'crew'} />
@@ -962,6 +976,7 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
         )}
       </AnimatePresence>
       <AnimatePresence>
+        {over === 'find' && <SearchPanel key="find-over" over />}
         {over === 'live' && watching && <LiveView key={`over-${watching}`} jobId={watching} over />}
         {over === 'crew' && (
           <motion.button

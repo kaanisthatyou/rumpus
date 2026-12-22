@@ -6,7 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+### Added
+- Message search (`Ctrl F`, or the field in a channel's header): words with filters for who wrote it, the channel, what it
+  holds (image, link, file, code) and the day, in Turkish or English. Results stand by channel or as a grid of images, and
+  one opens at its place in the channel, however old it is.
+
 ### Fixed
+- Searches find Turkish words whatever their I: `IŞIK`, `ışık` and `isik` are one word.
+- A message found with `Ctrl K` opens at its place, not at the end of its channel.
 - Links to files and folders in messages open: a folder in the file manager, a document or picture in its own program.
   Programs and scripts are never run from a link; they are shown in their folder. `http://` links open too.
 

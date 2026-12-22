@@ -263,6 +263,7 @@ portal on Wayland, and one searchable panel (`Ctrl /`). Defaults:
 |---|---|
 | `Ctrl Alt Space` (global) | The island (quick entry, 2026-11-16): a see-through layer over the screen the pointer is on, with a floating text box to message or task an agent from anywhere, in any workspace (choosing one there opens it in the app too, since the island hears the open workspace's agents); above it runs a short conversation (2026-11-16): this person's messages on the right, and on the left one card per job of their agents that keeps the place it began in, shows the line being written while it works (graphite) and turns into the answer (the accent) when it ends; the earlier text it wrote folds into a note list. A message that went into a job already running gets that job's answer below it. The feed is as tall as what it holds up to a cap, then scrolls and keeps to its newest line unless scrolled up, when a button says newer lines are there (never tool calls, commands or code blocks). Clicks pass through except over the box and the bubbles; it stays up when another window takes focus, the key again or Esc puts it away. The title bar names the key |
 | `Ctrl K` | Search and command palette |
+| `Ctrl F` | Search messages (5.29) |
 | `Ctrl Space` | Push to talk (inside Rumpus, toggle) |
 | `Alt ↑ / ↓` | Previous / next channel |
 | `Ctrl Shift ↑ / ↓` | Previous / next item that needs attention |
@@ -692,6 +693,24 @@ findable where people look. Spec: `docs/specs/2026-12-17-agent-cards.md`.
   dropped, matching), `packages/core/test/customize.test.ts` (summary styles, an old edited template, own template,
   examples, the greeting, knowledge in a turn only when called up); `e2e/layout.mjs` (tabs, a note, the summary).
 
+
+### 5.29 Message search (2026-12-22, Kaan)
+
+Kaan asked for Discord's search.
+
+- **Where.** A field in the channel's header and `Ctrl F` open a panel in the crew panel's place (over the page in a
+  narrow window, the whole page on a phone). The whole workspace is searched; "Search here" is the first suggestion.
+- **The line** (`packages/protocol/src/search.ts`): words, "quoted phrases" and `from:` `in:` `has:` `before:` `after:`
+  `on:`, with their Turkish names in either UI language. A finished filter becomes a chip; one whose value names
+  nothing is said so and not applied. Several authors, channels or kinds match any of them; different filters all hold.
+- **`has:`** image (an agent's, or a reference with a picture), link, file (a `file:` link or a Windows path), code.
+- **The core** (`messages.find`, `packages/core/src/search.ts`): bound parameters only, a page and the total. Left out:
+  deleted channels, and reminders (5.23) meant for someone else. `messages.search` stays for the palette and agents.
+- **The Turkish I.** The full-text tokenizer keeps `ı` apart from `i`, so the index holds it as `i`, like the words
+  asked for. A database from before is reindexed once when it opens (`meta.fts`).
+- **Opening a result** older than the loaded messages shows the part of the channel around it (`messages.list` with
+  `around`), with buttons for older and newer ones and a way back to the newest.
+- **Tests.** `packages/protocol/test/search.test.ts`, `packages/core/test/search.test.ts`, `e2e/search.mjs`.
 
 ### 6.1 Stack
 

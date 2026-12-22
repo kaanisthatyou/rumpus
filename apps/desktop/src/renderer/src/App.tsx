@@ -14,6 +14,7 @@ import { ProfilePopover } from './people/ProfileCard';
 import { ProjectDialog } from './projects/ProjectDialog';
 import { RaceDialog } from './races/RaceDialog';
 import { RoutineDialog } from './routines/RoutinesView';
+import { openSearch } from './search/state';
 import { SettingsDialog } from './settings/SettingsDialog';
 import { ConfirmDialog } from './shell/ConfirmDialog';
 import { ContextMenuView } from './shell/ContextMenu';
@@ -126,6 +127,9 @@ export function App() {
           return go(() => s.toggleSidebar());
         case 'crew':
           return go(() => s.toggleCrew());
+        case 'find':
+          // Not under a dialog: the field would take the focus out of it.
+          return go(() => document.querySelector('.l-overlay') || openSearch());
         case 'quickEntry':
           // Reaches the page only when the key could not be registered globally.
           return go(() => void window.rumpus.quick.open());

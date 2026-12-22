@@ -162,7 +162,7 @@ export function Palette({ onSettings }: { onSettings: () => void }) {
         icon: 'search',
         label: m.text.length > 90 ? `${m.text.slice(0, 90)}…` : m.text,
         detail: `${m.author.kind === 'system' ? BRAND.name : m.author.name} · #${channel?.name ?? ''}`,
-        run: () => void s.openChannel(m.channelId),
+        run: () => void s.jumpTo(m.channelId, m.id),
       });
     }
     return matched;

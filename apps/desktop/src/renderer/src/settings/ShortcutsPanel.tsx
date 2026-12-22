@@ -19,6 +19,7 @@ export const ACTION_LABEL: Record<ShortcutAction, string> = {
   quickEntry: 'quickEntry',
   sidebar: 'sidebar',
   crew: 'crew',
+  find: 'find',
 };
 
 export function ShortcutsPanel() {

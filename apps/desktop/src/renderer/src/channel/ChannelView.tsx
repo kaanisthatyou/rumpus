@@ -23,6 +23,7 @@ import { nameStyle, PersonAvatar, PersonButton, usePerson } from '../people/peop
 import { RaceCard } from '../races/RaceCard';
 import { fillCommand, RefImage, readImage } from '../records/RecordsView';
 import { core } from '../rpc';
+import { SearchOpener } from '../search/SearchPanel';
 import { useApp } from '../store';
 import { clock, dayKey, dayLabel } from './format';
 import { InviteCard } from './InviteCard';
@@ -147,6 +148,7 @@ function MessageRow({
 
   return (
     <motion.article
+      data-msg={message.id}
       className={`msg msg--${a.kind} ${mentioned ? 'is-mention' : ''} ${compact ? 'msg--compact' : ''}`}
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0, transition: { type: 'spring', stiffness: 420, damping: 32 } }}
@@ -842,7 +844,10 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
 export function ChannelView({ channel }: { channel: Channel }) {
   const { t, i18n } = useTranslation();
   const agents = useApp((s) => s.workspace?.agents ?? []);
-  const stored = useApp((s) => s.messages[channel.id] ?? EMPTY);
+  const newest = useApp((s) => s.messages[channel.id] ?? EMPTY);
+  // An older part of the channel, opened from a search result, stands in for the newest messages.
+  const past = useApp((s) => (s.past?.channelId === channel.id ? s.past : undefined));
+  const stored = past?.messages ?? newest;
   const meId = useApp((s) => s.workspace?.me.id);
   // An agent's reminders (PLAN.md 5.23) are for one person: other members do not see them.
   const messages = useMemo(
@@ -868,9 +873,9 @@ export function ChannelView({ channel }: { channel: Channel }) {
   );
   // The line sits above the first of them and stays there while newer messages arrive.
   const firstNewAt = useMemo(() => {
-    if (!fresh?.count) return -1;
+    if (!fresh?.count || past) return -1;
     return messages.filter((m) => m.created <= fresh.at).length - fresh.count;
-  }, [fresh, messages]);
+  }, [fresh, messages, past]);
   const own = channel.kind === 'agent' ? agents.find((a) => a.id === channel.agentId) : undefined;
 
   const jobsByRequest = useMemo(() => {
@@ -885,10 +890,44 @@ export function ChannelView({ channel }: { channel: Channel }) {
     return map;
   }, [jobs, channel.id]);
 
+  // A message opened from a search: brought to the middle and lit up for a moment.
+  const jump = useApp((s) => (s.jump?.channelId === channel.id ? s.jump : undefined));
+  useEffect(() => {
+    if (!jump) return;
+    stick.current = false;
+    const row = list.current?.querySelector(`[data-msg="${CSS.escape(jump.id)}"]`);
+    row?.scrollIntoView({ block: 'center' });
+    row?.animate(
+      [
+        { background: 'color-mix(in srgb, var(--accent) 22%, transparent)' },
+        { background: 'color-mix(in srgb, var(--accent) 16%, transparent)', offset: 0.5 },
+        { background: 'transparent' },
+      ],
+      { duration: 2200, easing: 'ease-out' },
+    );
+    useApp.setState({ jump: undefined });
+  }, [jump]);
+
+  // More of an older part: the message at the edge keeps its place on the screen.
+  const keep = useRef<{ row: Element; top: number }>(undefined);
+  const more = (way: 'older' | 'newer') => {
+    const rows = list.current?.querySelectorAll('[data-msg]');
+    const row = way === 'older' ? rows?.[0] : rows?.[rows.length - 1];
+    if (row) keep.current = { row, top: row.getBoundingClientRect().top };
+    stick.current = false;
+    void useApp.getState().morePast(way);
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the messages on show change
+  useLayoutEffect(() => {
+    const held = keep.current;
+    keep.current = undefined;
+    if (held && list.current) list.current.scrollTop += held.row.getBoundingClientRect().top - held.top;
+  }, [messages]);
+
   // Keep the newest message in view while the reader is at the bottom.
   useEffect(() => {
     const el = list.current;
-    if (el && stick.current) el.scrollTop = el.scrollHeight;
+    if (el && stick.current && !past) el.scrollTop = el.scrollHeight;
   });
 
   return (
@@ -908,6 +947,7 @@ export function ChannelView({ channel }: { channel: Channel }) {
           <span className="chat__topic">{t('channel.channelHint')}</span>
         )}
         <span className="grow" />
+        <SearchOpener />
         {!own &&
           channel.kind === 'channel' &&
           (workspace?.kind === 'personal' || workspace?.role === 'admin') &&
@@ -951,6 +991,11 @@ export function ChannelView({ channel }: { channel: Channel }) {
           stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
         }}
       >
+        {past?.older && (
+          <Button size="sm" className="past-more" onClick={() => more('older')}>
+            {t('find.older')}
+          </Button>
+        )}
         {messages.length === 0 ? (
           <div className="empty">
             <span className="empty__bub">
@@ -1026,8 +1071,28 @@ export function ChannelView({ channel }: { channel: Channel }) {
             );
           })
         )}
+        {past?.newer && (
+          <Button size="sm" className="past-more" onClick={() => more('newer')}>
+            {t('find.newer')}
+          </Button>
+        )}
         <Typing channelId={channel.id} />
       </div>
+      {past && (
+        <div className="past-bar" role="status">
+          <Icon name="clock" size={14} />
+          <span className="grow">{t('find.past')}</span>
+          <Button
+            size="sm"
+            onClick={() => {
+              stick.current = true;
+              useApp.setState({ past: undefined });
+            }}
+          >
+            {t('find.toNewest')}
+          </Button>
+        </div>
+      )}
       <Composer channel={channel} agents={agents} />
     </main>
   );
