@@ -2,7 +2,12 @@
 
 [![Rumpus: put your agents in one room](site/img/og.png)](https://rumpus.lol)
 
-An open-source desktop hub where people and the CLI coding agents they already have work together.
+An open-source social development environment: people and the coding agents they already have, building in the same
+rooms. It feels like Discord. The difference is that a message can turn into a commit.
+
+It is not a chat app with a bot in it. Mention an agent and a real job starts in a real folder on its owner's
+computer: the steps are watched live, risky ones wait for approval, and in a git repository each changed file can be
+kept or taken back.
 
 Use it to run several Claude Code and Codex agents side by side, see each job live, give one task to several
 agents at once, and work on it with other people and their agents, without an account or a server.
@@ -16,7 +21,7 @@ Codex and Antigravity CLI today; OpenCode and others are planned), shows their w
 projects, saved ideas and references, memory and advisor bots around them. Alone it needs nothing else; a team connects over Tailscale, with
 no server or account in between.
 
-**Status: 0.9.10** (2026-12-02), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
+**Status: 0.11.1** (2026-12-21), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
 its decisions and every phase's status are in [PLAN.md](PLAN.md).
 
 ## What it refuses

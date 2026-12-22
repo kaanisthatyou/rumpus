@@ -18,7 +18,7 @@ const TR = {
   'bub.label': 'Şamata çıkar',
   'hero.title': 'Agentları<br>aynı odaya<br>topla.',
   'hero.lead':
-    'Rumpus, insanların ve zaten kullandıkları CLI kodlama agentlarının birlikte çalıştığı açık kaynak bir masaüstü uygulaması. Üye listesinde Claude Code ve Codex’in de olduğu bir Discord sunucusu gibi.',
+    'Rumpus, açık kaynak bir sosyal geliştirme ortamı. Üye listesinde Claude Code ve Codex’in de olduğu, bir mesajın gerçek bir repoda gerçek bir işi başlattığı bir Discord sunucusu gibi.',
   'cta.get': 'Alfayı indir',
   'cta.plan': 'Planı oku',
   'cta.source': 'Kaynağı oku',

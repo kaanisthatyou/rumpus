@@ -13,7 +13,8 @@ connectors, voice, networking). Theme: **Graphite & one accent** (section 7).
 
 ## 1. What Rumpus is
 
-An open-source desktop hub where people and the CLI coding agents they already have work together.
+An open-source social development environment, where people and the CLI coding agents they already have work together
+(Kaan, 2026-12-22: not a chat app; the social side of Discord around real work in real folders).
 
 - **Alone:** your agents (Claude Code, Codex, OpenCode, ...) in a chat-first cockpit: channels, live job cards you
   can watch, steer and stop, a task board, goals the agent works toward step by step, saved ideas, references and

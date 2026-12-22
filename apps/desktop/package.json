@@ -3,7 +3,7 @@
   "productName": "Rumpus",
   "private": true,
   "version": "0.11.1",
-  "description": "Open-source hub where people and their CLI coding agents work together",
+  "description": "Open-source social development environment for people and their CLI coding agents",
   "license": "Apache-2.0",
   "author": "Rumpus contributors",
   "homepage": "https://github.com/kaanisthatyou/rumpus",

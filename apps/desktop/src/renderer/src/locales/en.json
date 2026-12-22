@@ -24,7 +24,7 @@
       "agents": "CLI agents",
       "team": "Team connection"
     },
-    "tagline": "A shared workspace for people and CLI agents.",
+    "tagline": "A social development environment for people and CLI agents.",
     "language": {
       "body": "Interface language. Can be changed in Settings."
     },
