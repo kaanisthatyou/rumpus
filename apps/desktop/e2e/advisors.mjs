@@ -141,6 +141,20 @@ try {
   await crew.getByText('@elestirmen', { exact: true }).waitFor();
   await crew.getByText('@davut', { exact: true }).waitFor();
 
+  // An advisor has a card too: its model, its day's budget, and a mention put into the message box.
+  await page.getByRole('button', { name: /^genel/ }).click();
+  await crew.locator('.who__open', { hasText: '@davut' }).click();
+  const card = page.locator('.pcard-pop');
+  await card.getByText('fake-small', { exact: true }).waitFor();
+  await card.getByText(L.advisorForm.budget, { exact: true }).waitFor();
+  await shot(page, 'advisor-card');
+  await card.getByRole('button', { name: L.profile.mention }).click();
+  await card.waitFor({ state: 'detached' });
+  await until(
+    async () => (await page.getByRole('textbox', { name: 'Mesaj · #genel' }).inputValue()).startsWith('@davut'),
+    'the mention in the message box',
+  );
+
   // A mention: the advisor answers, and its suggested task lands on the board.
   await page.getByRole('button', { name: /^genel/ }).click();
   const composer = page.getByRole('textbox', { name: 'Mesaj · #genel' });

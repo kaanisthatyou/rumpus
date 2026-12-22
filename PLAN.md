@@ -693,6 +693,26 @@ findable where people look. Spec: `docs/specs/2026-12-17-agent-cards.md`.
   examples, the greeting, knowledge in a turn only when called up); `e2e/layout.mjs` (tabs, a note, the summary).
 
 
+### 5.30 Cards and the look of every workspace (2026-12-22, Kaan)
+
+Kaan found the cards opened from the crew panel careless, the picture button above all, and wanted Discord's server menu.
+
+- **One card for people, agents and advisors** (`people/ProfileCard.tsx`): banner, face, name, what is going on now (a
+  button to the job), quiet facts, quota or budget, and a foot with one main action and the rest as icons. The foot
+  stays in sight while the middle scrolls. An agent has no banner: its picture's colors stand there, blurred.
+- **A picture is changed where it is shown**: a pencil over it on hover or focus. With a picture there it asks change
+  or remove, without one it opens the file window. There is no separate picture button on a card.
+- Opened with the keyboard, a card takes the focus and gives it back; a menu over it takes the first Escape.
+- **Channel names have one check** (`channelNameProblem` in `packages/protocol/src/profile.ts`), used by the field while
+  a name is typed and by the core when it is saved. The field turns red (`--error`) with the reason under it.
+- **The rail's menu** (`shell/workspaceMenu.ts`) works on any workspace, open or not: `workspace.look` and
+  `workspace.picture` take an `id`. Rights are the same as before; the core checks them, the menu only hides lines.
+- **The personal workspace has a look too**: `look.saved` in its own log, which never leaves the computer, with its name
+  and icon also in `workspaces.json` for the rail. It has no roles, members or invites.
+- **Muting** is this person's (`mutedWorkspaces` in the settings): no sounds, notifications, toasts, phone messages or
+  mark in the rail. An approval that waits is still told, since work stands still without it.
+- Left out: notification levels per channel, timed muting, ordering and folders in the rail, a status set from the menu.
+
 ### 6.1 Stack
 
 - **Electron** (latest stable at the start, pinned), **TypeScript strict**, electron-vite.

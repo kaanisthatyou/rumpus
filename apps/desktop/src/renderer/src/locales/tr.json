@@ -378,7 +378,15 @@
     "deleteChannel": "#{{name}} kanalını sil",
     "deleteTitle": "#{{name}} silinsin mi?",
     "deleteBody": "Kanal ve içindeki mesajlar silinir. Ekip çalışma alanında diğer üyelerden de kalkar. Bu geri alınamaz.",
-    "deleteAction": "Kanalı sil"
+    "deleteAction": "Kanalı sil",
+    "nameAs": "#{{name}} olarak kaydedilir",
+    "nameError": {
+      "empty": "Ad boş olamaz.",
+      "long": "En çok {{max}} karakter.",
+      "start": "Harf ya da rakamla başlamalı.",
+      "characters": "Yalnızca harf, rakam ve tire.",
+      "taken": "Bu adda bir kanal var."
+    }
   },
   "groups": {
     "create": "Grup oluştur",
@@ -1625,7 +1633,13 @@
     "of": "{{name}} profili",
     "roles": "Roller",
     "online": "çevrimiçi",
-    "offline": "çevrimdışı"
+    "offline": "çevrimdışı",
+    "change": "Değiştir",
+    "changeAvatar": "Profil resmini değiştir",
+    "changeBanner": "Afişi değiştir",
+    "mention": "Bahset",
+    "owner": "Sahibi",
+    "modelDefault": "Varsayılan"
   },
   "wsForm": {
     "title": "Çalışma alanı",
@@ -1651,7 +1665,20 @@
     "delete": "Sunucuyu sil",
     "deleteTitle": "{{name}} silinsin mi?",
     "deleteBody": "Sunucu bu bilgisayardan silinir: kanalları, mesajları, işleri ve kayıtları. Diğer üyelerin kopyaları onlarda kalır. Geri dönmek için yeni bir davet gerekir.",
-    "deleteAction": "Sunucuyu sil"
+    "deleteAction": "Sunucuyu sil",
+    "personal": "Yalnızca bu bilgisayarda"
+  },
+  "wsMenu": {
+    "mute": "Sessize al",
+    "unmute": "Sesi aç",
+    "icon": "Simgeyi değiştir",
+    "iconRemove": "Simgeyi kaldır",
+    "banner": "Afişi değiştir",
+    "bannerRemove": "Afişi kaldır",
+    "edit": "Görünümü düzenle",
+    "invite": "Davet et",
+    "copyInvite": "Davet bağlantısını kopyala",
+    "inviteCopied": "Davet bağlantısı kopyalandı: düzenleyici, 24 saat"
   },
   "inviteCard": {
     "label": "Çalışma alanı daveti",

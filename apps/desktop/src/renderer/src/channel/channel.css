@@ -12,6 +12,15 @@
   width: 100%;
   height: 30px;
 }
+.side__new .l-field__error,
+.side__new .l-field__hint {
+  display: block;
+  margin: 5px 2px 0;
+  overflow-wrap: anywhere;
+}
+.side__new .l-field__hint:empty {
+  display: none;
+}
 /* The new channel's kind: a text channel or a report channel. */
 .side__kind {
   display: grid;

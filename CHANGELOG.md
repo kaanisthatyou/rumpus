@@ -6,6 +6,19 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+### Added
+- A right click on a workspace in the rail opens its menu: open, mark as read, mute, icon, banner, look, and for a team
+  invite, copy an invite link and delete. It also works on a workspace that is not open.
+- The personal workspace can have a name, a line about it, an icon and a banner of its own, kept on this computer.
+- A muted workspace makes no sounds and sends no notifications, except for an approval that waits.
+- Advisors have a card like agents and people: their model, when they speak, and what they spent of the day's budget.
+
+### Changed
+- The cards of agents and people are drawn anew: what an agent does now leads to its job, and a picture or a banner is
+  changed by pointing at it.
+- A channel name that cannot be used is marked in red with the reason while it is typed, and a name that will be
+  written differently shows how. A channel can no longer be renamed to a name another one has.
+
 ### Fixed
 - Links to files and folders in messages open: a folder in the file manager, a document or picture in its own program.
   Programs and scripts are never run from a link; they are shown in their folder. `http://` links open too.

@@ -226,7 +226,7 @@ try {
   const claudeRow = crew.locator('.who__open', { hasText: '@claude' });
   await claudeRow.click();
   const agentCard = page.locator('.pcard-pop');
-  await agentCard.getByText(`${L.profile.login}: ${L.profile.defaultLogin}`).waitFor();
+  await agentCard.getByText(L.profile.defaultLogin).waitFor();
   await agentCard.getByText(L.quota.window.five_hour).waitFor();
   await agentCard.getByRole('button', { name: L.profile.openChannel }).waitFor();
   await shot(page, 'agent-card');

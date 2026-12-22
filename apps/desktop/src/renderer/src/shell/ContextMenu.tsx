@@ -14,10 +14,27 @@ export function menuAt(e: MouseEvent<HTMLElement>): { x: number; y: number } {
   return { x: r.left + 16, y: r.bottom };
 }
 
-/** Opens a context menu for a right click. */
-export function openMenu(e: MouseEvent<HTMLElement>, label: string, items: MenuItem[]): void {
+/** Opens a context menu for a right click; `card` leaves the profile card open under it (the card's own menu). */
+export function openMenu(
+  e: MouseEvent<HTMLElement>,
+  label: string,
+  items: MenuItem[],
+  { card = false }: { card?: boolean } = {},
+): void {
   e.preventDefault();
-  useApp.setState({ menu: { ...menuAt(e), label, items }, profileCard: undefined });
+  const menu = { ...menuAt(e), label, items };
+  useApp.setState(card ? { menu } : { menu, profileCard: undefined });
+}
+
+/** Takes rules off the start and the end of a menu and never puts two together. */
+export function tidy(items: MenuItem[]): MenuItem[] {
+  const out: MenuItem[] = [];
+  for (const item of items) {
+    if ('rule' in item && (out.length === 0 || 'rule' in (out.at(-1) ?? {}))) continue;
+    out.push(item);
+  }
+  while (out.length > 0 && 'rule' in (out.at(-1) ?? {})) out.pop();
+  return out;
 }
 
 export function ContextMenuView({ menu }: { menu: ContextMenu }) {
@@ -33,6 +50,17 @@ export function ContextMenuView({ menu }: { menu: ContextMenu }) {
     setPos({ left, top });
     el.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
   }, [menu]);
+
+  // The focus goes back to what opened the menu, unless a line put it somewhere else (a field to type in).
+  const from = useRef(document.activeElement);
+  useEffect(() => {
+    const el = box.current;
+    const back = from.current;
+    return () => {
+      const now = document.activeElement;
+      if ((!now || now === document.body || el?.contains(now)) && back instanceof HTMLElement) back.focus();
+    };
+  }, []);
 
   useEffect(() => {
     const shut = () => useApp.setState({ menu: undefined });

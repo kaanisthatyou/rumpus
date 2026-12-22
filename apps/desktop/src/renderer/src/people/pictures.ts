@@ -85,3 +85,15 @@ export async function firstFrame(src: string): Promise<string | undefined> {
     return undefined;
   }
 }
+
+/** Asks for a picture file with the system's window, from a deed that has no field of its own (a menu's line). */
+export function askPicture(): Promise<File | undefined> {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = PICTURE_TYPES;
+    input.onchange = () => resolve(input.files?.[0]);
+    input.oncancel = () => resolve(undefined);
+    input.click();
+  });
+}

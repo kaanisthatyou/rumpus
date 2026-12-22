@@ -1,5 +1,6 @@
-// A team workspace as it presents itself: its name, a line about it, an icon for the rail, a banner, and its
-// roles (names with a color that admins give to members). Everyone sees it; admins change it.
+// A workspace as it presents itself: its name, a line about it, an icon for the rail, a banner, and in a team its
+// roles (names with a color that admins give to members). Everyone sees it; admins change it. The personal one is
+// this person's own: it has a look and no roles, and nobody is invited into it.
 import { LIMITS, type RoleTag } from '@rumpus/protocol';
 import { Button, Counter, IconButton, TextField } from '@rumpus/ui';
 import type { TFunction } from 'i18next';
@@ -7,7 +8,7 @@ import { motion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorLine } from '../parts';
-import { ColorPick, nameStyle, PicturePick, useFace, WorkspaceIcon } from '../people/people';
+import { ColorPick, nameStyle, PicturePick, useFace, WorkspaceIcon, workspaceTitle } from '../people/people';
 import { useApp } from '../store';
 
 /** Asks before a team workspace leaves this computer with everything in it; other members keep their copies. */
@@ -112,13 +113,14 @@ export function WorkspaceDialog() {
     return () => window.removeEventListener('keydown', onKey);
   }, [close]);
 
-  if (workspace?.kind !== 'team') return null;
-  const admin = workspace.role === 'admin';
+  if (!workspace) return null;
+  const team = workspace.kind === 'team';
+  const admin = !team || workspace.role === 'admin';
   const roles = workspace.roles ?? [];
   const members = workspace.members ?? [];
   const keepName = () => {
     const clean = name.trim();
-    if (!clean) setName(workspace.name);
+    if (!clean && team) setName(workspace.name);
     else if (clean !== workspace.name) void saveLook({ name: clean });
   };
   const keepAbout = () => {
@@ -153,13 +155,16 @@ export function WorkspaceDialog() {
             />
             <div className="wshead__row">
               <span className="wshead__icon">
-                <WorkspaceIcon name={workspace.name} icon={workspace.icon} />
+                <WorkspaceIcon name={workspaceTitle(t, workspace)} icon={workspace.icon} />
               </span>
               <div className="wshead__text">
-                <b>{workspace.name}</b>
+                <b>{workspaceTitle(t, workspace)}</b>
                 <span>
-                  {t('inviteCard.members', { count: members.length })} ·{' '}
-                  {t('inviteCard.online', { count: members.filter((m) => m.online).length })}
+                  {team
+                    ? `${t('inviteCard.members', { count: members.length })} · ${t('inviteCard.online', {
+                        count: members.filter((m) => m.online).length,
+                      })}`
+                    : t('wsForm.personal')}
                 </span>
               </div>
             </div>
@@ -172,6 +177,8 @@ export function WorkspaceDialog() {
                 value={name}
                 maxLength={LIMITS.workspaceName}
                 counted
+                {...(team ? {} : { placeholder: t('shell.workspace') })}
+                {...(team && !name.trim() ? { error: t('channel.nameError.empty') } : {})}
                 onChange={(e) => setName(e.target.value)}
                 onBlur={keepName}
                 onKeyDown={(e: { key: string }) => e.key === 'Enter' && keepName()}
@@ -213,65 +220,67 @@ export function WorkspaceDialog() {
           ) : (
             <p className="muted">{t('wsForm.adminOnly')}</p>
           )}
-          <section className="roles" aria-label={t('wsForm.roles')}>
-            <h3>
-              <span className="grow">{t('wsForm.roles')}</span>
-              <span className="l-mono">
-                {roles.length} / {LIMITS.roles}
-              </span>
-            </h3>
-            <p className="muted">{t('wsForm.rolesHint')}</p>
-            {roles.length === 0 ? (
-              <p className="crew__none">{t('wsForm.noRoles')}</p>
-            ) : (
-              <ul className="roles__list">
-                {roles.map((r) => (
-                  <RoleRow key={r.id} role={r} admin={admin} />
-                ))}
-              </ul>
-            )}
-            {admin && roles.length < LIMITS.roles && (
-              <form
-                className="roles__add"
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!role.trim()) return;
-                  if (await saveRole({ name: role.trim(), color: roleColor })) {
-                    setRole('');
-                    setRoleColor('');
-                  }
-                }}
-              >
-                <div className="role__line">
-                  <input
-                    className="l-input grow"
-                    value={role}
-                    maxLength={LIMITS.roleName}
-                    placeholder={t('wsForm.roleName')}
-                    aria-label={t('wsForm.roleName')}
-                    onChange={(e) => setRole(e.target.value)}
-                  />
-                  <Counter value={role.length} max={LIMITS.roleName} />
-                  <Button size="sm" icon="plus" type="submit" disabled={!role.trim()}>
-                    {t('wsForm.roleAdd')}
-                  </Button>
-                </div>
-                {role.trim() && (
-                  <ColorPick
-                    label={t('wsForm.newRoleColor')}
-                    value={roleColor}
-                    none={t('profile.colorNone')}
-                    onChange={setRoleColor}
-                  />
-                )}
-              </form>
-            )}
-            {admin && <p className="muted">{t('wsForm.assignHint')}</p>}
-          </section>
+          {team && (
+            <section className="roles" aria-label={t('wsForm.roles')}>
+              <h3>
+                <span className="grow">{t('wsForm.roles')}</span>
+                <span className="l-mono">
+                  {roles.length} / {LIMITS.roles}
+                </span>
+              </h3>
+              <p className="muted">{t('wsForm.rolesHint')}</p>
+              {roles.length === 0 ? (
+                <p className="crew__none">{t('wsForm.noRoles')}</p>
+              ) : (
+                <ul className="roles__list">
+                  {roles.map((r) => (
+                    <RoleRow key={r.id} role={r} admin={admin} />
+                  ))}
+                </ul>
+              )}
+              {admin && roles.length < LIMITS.roles && (
+                <form
+                  className="roles__add"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!role.trim()) return;
+                    if (await saveRole({ name: role.trim(), color: roleColor })) {
+                      setRole('');
+                      setRoleColor('');
+                    }
+                  }}
+                >
+                  <div className="role__line">
+                    <input
+                      className="l-input grow"
+                      value={role}
+                      maxLength={LIMITS.roleName}
+                      placeholder={t('wsForm.roleName')}
+                      aria-label={t('wsForm.roleName')}
+                      onChange={(e) => setRole(e.target.value)}
+                    />
+                    <Counter value={role.length} max={LIMITS.roleName} />
+                    <Button size="sm" icon="plus" type="submit" disabled={!role.trim()}>
+                      {t('wsForm.roleAdd')}
+                    </Button>
+                  </div>
+                  {role.trim() && (
+                    <ColorPick
+                      label={t('wsForm.newRoleColor')}
+                      value={roleColor}
+                      none={t('profile.colorNone')}
+                      onChange={setRoleColor}
+                    />
+                  )}
+                </form>
+              )}
+              {admin && <p className="muted">{t('wsForm.assignHint')}</p>}
+            </section>
+          )}
           <ErrorLine />
         </div>
         <footer className="agentform__foot">
-          {admin && (
+          {team && admin && (
             <Button
               icon="userPlus"
               onClick={() => {
@@ -282,9 +291,11 @@ export function WorkspaceDialog() {
               {t('shell.invite')}
             </Button>
           )}
-          <Button variant="quiet" icon="trash" onClick={() => askDeleteWorkspace(t, workspace)}>
-            {t('wsForm.delete')}
-          </Button>
+          {team && (
+            <Button variant="quiet" icon="trash" onClick={() => askDeleteWorkspace(t, workspace)}>
+              {t('wsForm.delete')}
+            </Button>
+          )}
           <span className="grow" />
           <Button variant="quiet" onClick={close}>
             {t('common.close')}

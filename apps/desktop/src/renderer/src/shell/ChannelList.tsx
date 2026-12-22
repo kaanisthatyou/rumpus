@@ -2,15 +2,15 @@
 // group"). Groups are the workspace's, like Discord's categories: every member sees the same ones and an admin
 // arranges them; whether a group is closed is each person's own. A channel moves into a group by dragging it there
 // or from its right-click menu.
-import type { Channel, ChannelGroup } from '@rumpus/protocol';
+import { type Channel, type ChannelGroup, channelNameProblem, cleanChannelName, LIMITS } from '@rumpus/protocol';
 import { Icon, IconButton, type IconName } from '@rumpus/ui';
 import { motion } from 'motion/react';
-import { type ButtonHTMLAttributes, type DragEvent, type MouseEvent, useMemo, useState } from 'react';
+import { type ButtonHTMLAttributes, type DragEvent, type MouseEvent, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
 import { specialistIcon } from '../agents/SpecialistDialog';
-import { type MenuItem, useApp } from '../store';
-import { openMenu } from './ContextMenu';
+import { useApp } from '../store';
+import { openMenu, tidy } from './ContextMenu';
 
 /** What a dragged channel carries. */
 const DRAG = 'application/x-rumpus-channel';
@@ -72,27 +72,41 @@ function UnreadCount({ unread }: { unread: { count: number; mention?: boolean } 
 
 const dragged = (e: DragEvent): boolean => e.dataTransfer.types.includes(DRAG);
 
-/** A name typed in place (a new group, a group's or a channel's new name): Enter keeps it, Esc and leaving drop it. */
+/**
+ * A name typed in place (a new group, a group's or a channel's new name): Enter keeps it, Esc and leaving drop it.
+ * What cannot be a name is said under the field while it is typed, and Enter does nothing until it is put right.
+ */
 function NameField({
   label,
   placeholder,
   initial = '',
+  check,
+  preview,
   onDone,
   onCancel,
 }: {
   label: string;
   placeholder?: string;
   initial?: string;
+  /** Why the typed name cannot be kept, in words; nothing when it can. */
+  check: (name: string) => string | undefined;
+  /** The name as it will be kept, when that is not what was typed. */
+  preview?: (name: string) => string | undefined;
   onDone: (name: string) => Promise<boolean> | boolean;
   onCancel: () => void;
 }) {
   const [name, setName] = useState(initial);
+  const [typed, setTyped] = useState(false);
+  const note = useId();
+  const wrong = typed ? check(name) : undefined;
+  const hint = wrong || !typed ? undefined : preview?.(name);
   return (
     <form
       className="side__new"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (!name.trim()) return onCancel();
+        if (!typed && !name.trim()) return onCancel();
+        if (check(name)) return setTyped(true);
         if (await onDone(name.trim())) onCancel();
       }}
     >
@@ -101,27 +115,25 @@ function NameField({
         // biome-ignore lint/a11y/noAutofocus: the field opens on request, typing is the next step
         autoFocus
         value={name}
-        maxLength={40}
+        // Longer than a name may be, so that a name that is too long is told and not cut without a word.
+        maxLength={LIMITS.channelName * 2}
         aria-label={label}
+        aria-invalid={wrong ? true : undefined}
+        aria-describedby={wrong || hint ? note : undefined}
         placeholder={placeholder}
         onFocus={(e) => e.currentTarget.select()}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => {
+          setName(e.target.value);
+          setTyped(true);
+        }}
         onKeyDown={(e) => e.key === 'Escape' && onCancel()}
         onBlur={onCancel}
       />
+      <span id={note} className={wrong ? 'l-field__error' : 'l-field__hint'} aria-live="polite">
+        {wrong ?? hint}
+      </span>
     </form>
   );
-}
-
-/** Takes rules off the start and the end of a menu and never puts two together. */
-function tidy(items: MenuItem[]): MenuItem[] {
-  const out: MenuItem[] = [];
-  for (const item of items) {
-    if ('rule' in item && (out.length === 0 || 'rule' in (out.at(-1) ?? {}))) continue;
-    out.push(item);
-  }
-  while (out.length > 0 && 'rule' in (out.at(-1) ?? {})) out.pop();
-  return out;
 }
 
 export function ChannelList() {
@@ -166,6 +178,22 @@ export function ChannelList() {
   );
   const manage = workspace?.kind === 'personal' || workspace?.role === 'admin';
   const plain = listed.filter((c) => c.kind === 'channel').length;
+  const reports = (workspace?.reportChannels?.length ?? 0) > 0;
+
+  /** A channel's typed name against the rules and the other channels' names (`self` is the one being renamed). */
+  const channelCheck = (self?: string) => (name: string) => {
+    const taken = listed.filter((c) => c.kind === 'channel' && c.id !== self).map((c) => c.name);
+    const problem = channelNameProblem(name, reports ? [...taken, 'reports'] : taken);
+    return problem && t(`channel.nameError.${problem}`, { max: LIMITS.channelName });
+  };
+  const channelPreview = (name: string) => {
+    const clean = cleanChannelName(name);
+    return clean && clean !== name ? t('channel.nameAs', { name: clean }) : undefined;
+  };
+  const groupCheck = (name: string) => {
+    const problem = !name.trim() ? 'empty' : name.trim().length > LIMITS.channelName ? 'long' : undefined;
+    return problem && t(`channel.nameError.${problem}`, { max: LIMITS.channelName });
+  };
 
   const save = (next: ChannelGroup[]) => {
     if (!manage) return;
@@ -347,6 +375,8 @@ export function ChannelList() {
           key={c.id}
           label={t('groups.renameChannel')}
           initial={c.name}
+          check={channelCheck(c.id)}
+          preview={channelPreview}
           onDone={(name) => useApp.getState().renameChannel(c.id, name)}
           onCancel={() => setRenaming(undefined)}
         />
@@ -411,6 +441,8 @@ export function ChannelList() {
           <NameField
             label={t('channel.create')}
             placeholder={t('channel.namePlaceholder')}
+            check={channelCheck()}
+            preview={channelPreview}
             onDone={(name) => createChannel(name)}
             onCancel={() => setCreating(false)}
           />
@@ -419,6 +451,7 @@ export function ChannelList() {
           <NameField
             label={t('groups.create')}
             placeholder={t('groups.namePlaceholder')}
+            check={groupCheck}
             onDone={(name) => addGroup(name, naming.with)}
             onCancel={() => setNaming(undefined)}
           />
@@ -449,6 +482,7 @@ export function ChannelList() {
               <NameField
                 label={t('groups.rename')}
                 initial={g.name}
+                check={groupCheck}
                 onDone={(name) => {
                   change(g.id, (x) => ({ ...x, name: name.slice(0, 40) }));
                   return true;

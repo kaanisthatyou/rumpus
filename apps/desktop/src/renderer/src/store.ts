@@ -203,8 +203,20 @@ export interface AppState {
    * The profile card over the page: whose, and where it was opened from (`x` is where it stands to the right of
    * what was clicked, `left` where its right edge stands when it goes to the left instead).
    */
-  /** A profile card over the page: a person's by device id, or with `agent` set an agent's by its id. */
-  profileCard?: { id: string; x: number; left: number; y: number; name?: string; agent?: boolean } | undefined;
+  /** A person's card by device id, or an agent's or an advisor's by its id with `agent` or `advisor` set. */
+  profileCard?:
+    | {
+        id: string;
+        x: number;
+        left: number;
+        y: number;
+        name?: string;
+        agent?: boolean;
+        advisor?: boolean;
+        /** Opened with the keyboard: the card takes the focus. */
+        keys?: boolean;
+      }
+    | undefined;
   /** A question before something that cannot be undone (deleting a channel or a workspace). */
   confirm?: Confirm | undefined;
   /** The open context menu. */
@@ -313,7 +325,11 @@ export interface AppState {
   /** Sets one of this person's pictures from a data URL, or takes it away (null). */
   setPicture(slot: PictureSlot, data: string | null): Promise<void>;
   saveLook(patch: { name?: string; about?: string }): Promise<boolean>;
-  setWorkspacePicture(slot: WorkspaceSlot, data: string | null): Promise<void>;
+  /** The open workspace's picture, or with `id` another one's. */
+  setWorkspacePicture(slot: WorkspaceSlot, data: string | null, id?: string): Promise<void>;
+  /** Everything in a workspace counts as read. */
+  readWorkspace(id: string): Promise<void>;
+  muteWorkspace(id: string, on: boolean): Promise<void>;
   /** Gives an agent of this computer a picture from a data URL, or takes it away (null). */
   setAgentPicture(id: string, data: string | null): Promise<void>;
   saveRole(input: RoleInput): Promise<boolean>;
@@ -499,7 +515,7 @@ export const useApp = create<AppState>((set, get) => {
     const agent = ws.agents.find((a) => a.id === agentId);
     const job = m.jobId ? get().jobs[m.jobId] : undefined;
     const mine = ws.kind !== 'team' || !agent?.owner || agent.owner === ws.me.id || (job ? concernsMe(job, ws) : false);
-    if (!mine) return;
+    if (!mine || muted()) return;
     sound('report');
     // Reading the Reports page in a window in front: the card is right there.
     if (get().view === 'reports' && !away()) return;
@@ -544,6 +560,12 @@ export const useApp = create<AppState>((set, get) => {
       });
     }, 600);
   }
+
+  /** The open workspace is muted: nothing of it is heard or notified, except an approval that waits. */
+  const muted = (): boolean => {
+    const { settings, workspace } = get();
+    return Boolean(workspace && settings?.mutedWorkspaces?.includes(workspace.id));
+  };
 
   /** One of the app's sounds, unless they are turned off in Settings. */
   function sound(which: Sound): void {
@@ -681,7 +703,7 @@ export const useApp = create<AppState>((set, get) => {
         // background: an OS notification under the sender's own name (a bot's with its owner's).
         const ws = get().workspace;
         const from = ws ? senderOf(m, ws) : undefined;
-        if (ws && from && away() && !told) {
+        if (ws && from && away() && !told && !muted()) {
           const channel = ws.channels.find((c) => c.id === m.channelId)?.name ?? '';
           noticeMessage({
             title: `#${channel} · ${ws.name}`,
@@ -751,7 +773,7 @@ export const useApp = create<AppState>((set, get) => {
         const ws = get().workspace;
         const worked = before?.state === 'running' || before?.state === 'attention';
         const asks = job.state === 'attention' && before?.state !== 'attention' && runsHere(job, ws);
-        const ended = worked && (job.state === 'done' || job.state === 'failed') && concernsMe(job, ws);
+        const ended = worked && (job.state === 'done' || job.state === 'failed') && concernsMe(job, ws) && !muted();
         if (asks) sound('attention');
         else if (ended) sound(job.state === 'done' ? 'done' : 'failed');
         if ((asks || ended) && away()) {
@@ -1361,9 +1383,22 @@ export const useApp = create<AppState>((set, get) => {
       return Boolean(workspace);
     },
 
-    async setWorkspacePicture(slot, data) {
-      const workspace = await attempt(() => core.call('workspace.picture', { slot, data }));
-      if (workspace) set({ workspace });
+    async setWorkspacePicture(slot, data, id) {
+      const workspace = await attempt(() => core.call('workspace.picture', { slot, data, ...(id ? { id } : {}) }));
+      if (workspace && workspace.id === get().workspace?.id) set({ workspace });
+    },
+
+    async readWorkspace(id) {
+      if (!(await attempt(() => core.call('workspaces.read', { id })))) return;
+      set((s) => ({
+        activity: { ...s.activity, [id]: false },
+        ...(s.workspace?.id === id ? { unread: NO_UNREAD } : {}),
+      }));
+    },
+
+    async muteWorkspace(id, on) {
+      const rest = (get().settings?.mutedWorkspaces ?? []).filter((x) => x !== id);
+      await get().patch({ mutedWorkspaces: on ? [...rest, id] : rest });
     },
 
     async setAgentPicture(id, data) {

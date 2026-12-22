@@ -28,6 +28,8 @@ import {
   CoreError,
   type CoreEvents,
   type CoreMethods,
+  channelNameProblem,
+  cleanChannelName,
   cleanProfile,
   cleanTraits,
   commandName,
@@ -241,7 +243,6 @@ const GLOBAL_EVENTS = new Set<EventName>([
 type Handler<M extends MethodName> = (params: CoreMethods[M]['params']) => Promise<CoreMethods[M]['result']>;
 
 const MAX_TEXT = LIMITS.message;
-const CHANNEL_NAME = /^[\p{Ll}\p{N}][\p{Ll}\p{N}-]{0,39}$/u;
 
 /** A workspace's database file. */
 const DB_FILE = 'rumpus.db';
@@ -418,11 +419,13 @@ export class Core {
         if (typeof p?.blob !== 'string' || !faces.has(p.blob)) throw new CoreError('not_found');
         return faces.picture(p.blob);
       },
-      'workspace.look': async (p) => this.saveLook({ name: p?.name, about: p?.about }),
+      'workspace.look': async (p) =>
+        this.within(this.lookTarget(p?.id), () => this.saveLook({ name: p?.name, about: p?.about })),
       'workspace.picture': async (p) => {
         if (!(WORKSPACE_SLOTS as readonly unknown[]).includes(p?.slot)) throw new CoreError('bad_request', 'slot');
+        const target = this.lookTarget(p.id);
         const picture = p.data === null ? null : this.faces().savePicture(p.data);
-        return this.saveLook({ [p.slot]: picture });
+        return this.within(target, () => this.saveLook({ [p.slot]: picture }));
       },
       'roles.save': async (p) => this.saveRole(p),
       'roles.delete': async (p) => {
@@ -588,6 +591,13 @@ export class Core {
         const { store } = this.workspace();
         if (typeof p?.channelId !== 'string' || !store.channel(p.channelId)) throw new CoreError('not_found');
         store.setMeta(`read.${p.channelId}`, String(Date.now()));
+        return { ok: true as const };
+      },
+      'workspaces.read': async (p) => {
+        const ws = this.lookTarget(p?.id);
+        const now = String(Date.now());
+        for (const c of ws.store.channels()) if (!c.reports) ws.store.setMeta(`read.${c.id}`, now);
+        this.within(ws, () => this.changed());
         return { ok: true as const };
       },
       'overview.get': async () => this.overview(),
@@ -1066,6 +1076,7 @@ export class Core {
   /** A push to the phones that are not looking at the app; nothing when phones are off. */
   private pushToPhones(kind: 'approval' | 'join' | 'message', args: Record<string, string>): void {
     if (!this.phone?.running) return;
+    if (kind === 'message' && this.settings.get().mutedWorkspaces.includes(this.workspace().id)) return;
     const tr = this.settings.get().language === 'tr';
     const titles = {
       approval: tr ? 'Onay bekliyor' : 'Waiting for approval',
@@ -1304,15 +1315,32 @@ export class Core {
     }
   }
 
-  private saveTeams(list: TeamEntry[]): void {
+  /** The personal workspace's name and icon, kept beside the teams so the rail shows them before it is opened. */
+  private personalLook(): { name: string; icon?: ImageRef } {
+    try {
+      const data = JSON.parse(readFileSync(join(this.dataDir(), 'workspaces.json'), 'utf8')) as {
+        personal?: { name?: unknown; icon?: unknown };
+      };
+      const icon = ImageRefSchema.safeParse(data.personal?.icon);
+      return {
+        name: typeof data.personal?.name === 'string' ? data.personal.name.slice(0, LIMITS.workspaceName) : '',
+        ...(icon.success ? { icon: icon.data } : {}),
+      };
+    } catch {
+      return { name: '' };
+    }
+  }
+
+  private saveTeams(list: TeamEntry[], personal = this.personalLook()): void {
     mkdirSync(this.dataDir(), { recursive: true });
-    writeFileSync(join(this.dataDir(), 'workspaces.json'), JSON.stringify({ v: 1, list }, null, 1));
+    const named = personal.name || personal.icon ? { personal } : {};
+    writeFileSync(join(this.dataDir(), 'workspaces.json'), JSON.stringify({ v: 1, ...named, list }, null, 1));
     this.emit('workspaces.changed', this.registry());
   }
 
   private registry(): WorkspaceSummary[] {
     return [
-      { id: 'personal', name: '', kind: 'personal', created: 0 },
+      { id: 'personal', ...this.personalLook(), kind: 'personal', created: 0, manage: true },
       ...this.teams().map(
         (t): WorkspaceSummary => ({
           id: t.id,
@@ -1322,6 +1350,7 @@ export class Core {
           ...(t.denied ? { state: 'denied' as const } : t.joining ? { state: 'joining' as const } : {}),
           ...(t.icon ? { icon: t.icon } : {}),
           ...(t.dm ? { friend: t.dm } : {}),
+          ...(!t.dm && this.open.get(t.id)?.membership?.can(this.deviceId, 'admin') ? { manage: true } : {}),
         }),
       ),
     ];
@@ -1705,7 +1734,6 @@ export class Core {
     const roles = ws.store.tags();
     const known = new Set(roles.map((r) => r.id));
     const tagged = ws.store.tagged();
-    const look = ws.store.look();
     return {
       members: ws.store
         .members()
@@ -1728,9 +1756,6 @@ export class Core {
             ...(carried.length ? { roles: carried } : {}),
           };
         }),
-      ...(look?.about ? { about: look.about } : {}),
-      ...(look?.icon ? { icon: look.icon } : {}),
-      ...(look?.banner ? { banner: look.banner } : {}),
       roles,
       created: Number(ws.store.meta('created')) || 0,
       ...(role ? { role } : {}),
@@ -2859,22 +2884,39 @@ export class Core {
     if (got && ws.id === this.currentId()) this.within(ws, () => this.emit('reports.images', { ok: true }));
   }
 
-  /** A look and roles belong to a workspace of a team: not the personal one, not a conversation of two friends. */
+  /** Roles belong to a workspace of a team: not the personal one, not a conversation of two friends. */
   private requireTeamAdmin(): void {
     const ws = this.workspace();
     if (ws.kind !== 'team' || this.dmOf(ws.id)) throw new CoreError('bad_request', 'personal');
     this.requireRole('admin');
   }
 
-  /** How a team workspace presents itself; before anyone changed it, the name it was made with. */
+  /** The workspace a call names by its id, open on screen or not; without one, the open one. */
+  private lookTarget(id: unknown): Workspace {
+    if (id === undefined) return this.workspace();
+    if (typeof id !== 'string' || !this.registry().some((w) => w.id === id && !w.state)) {
+      throw new CoreError('not_found');
+    }
+    return this.load(id);
+  }
+
+  /**
+   * How a workspace presents itself; before anyone changed it, a team's has the name it was made with and the
+   * personal one none.
+   */
   private lookOf(ws: Workspace): WorkspaceLook {
     const look = ws.store.look();
+    if (ws.kind === 'personal') return { ...look, name: look?.name ?? '', about: look?.about ?? '' };
     return { ...look, name: look?.name || ws.store.meta('name') || ws.id, about: look?.about ?? '' };
   }
 
   /** The name and the icon are also kept where the rail reads them. */
   private lookChanged(ws: Workspace): void {
     const look = this.lookOf(ws);
+    if (ws.kind === 'personal') {
+      this.saveTeams(this.teams(), { name: look.name, ...(look.icon ? { icon: look.icon } : {}) });
+      return;
+    }
     ws.store.setMeta('name', look.name);
     const teams = this.teams();
     const entry = teams.find((t) => t.id === ws.id);
@@ -2891,11 +2933,13 @@ export class Core {
     banner?: ImageRef | null;
   }): WorkspaceState {
     const ws = this.workspace();
-    this.requireTeamAdmin();
+    // The personal workspace is this person's alone and its log never leaves the computer.
+    if (ws.kind !== 'personal') this.requireTeamAdmin();
     const before = this.lookOf(ws);
     const name = patch.name === undefined ? before.name : typeof patch.name === 'string' ? patch.name.trim() : '';
     const about = patch.about === undefined ? before.about : typeof patch.about === 'string' ? patch.about.trim() : '';
-    if (!name || name.length > LIMITS.workspaceName || about.length > LIMITS.workspaceAbout) {
+    const nameless = !name && ws.kind !== 'personal';
+    if (nameless || name.length > LIMITS.workspaceName || about.length > LIMITS.workspaceAbout) {
       throw new CoreError('bad_request', 'look');
     }
     const icon = patch.icon === undefined ? before.icon : (patch.icon ?? undefined);
@@ -2944,10 +2988,14 @@ export class Core {
 
   private state(): WorkspaceState {
     const { id, kind, store, jobs, advisors } = this.workspace();
+    const look = store.look();
     return {
       id,
-      name: store.meta('name') ?? id,
+      name: kind === 'personal' ? (look?.name ?? '') : (store.meta('name') ?? id),
       kind,
+      ...(look?.about ? { about: look.about } : {}),
+      ...(look?.icon ? { icon: look.icon } : {}),
+      ...(look?.banner ? { banner: look.banner } : {}),
       me: this.me(),
       // The report feed is not a channel to open: the board's Reports page shows it (PLAN.md 5.21).
       channels: store.channels().filter((c) => !c.reports),
@@ -3148,12 +3196,22 @@ export class Core {
     };
   }
 
+  /** A typed channel name as it is kept; refused when it cannot be one or another channel (not `self`) has it. */
+  private channelName(store: WorkspaceStore, name: unknown, self?: string): string {
+    const typed = typeof name === 'string' ? name : '';
+    const taken = store.channels().filter((c) => c.kind === 'channel' && c.id !== self);
+    const problem = channelNameProblem(
+      typed,
+      taken.map((c) => c.name),
+    );
+    if (problem) throw new CoreError(problem === 'taken' ? 'handle_taken' : 'bad_request', 'name');
+    return cleanChannelName(typed);
+  }
+
   private createChannel(name: unknown): Channel {
     this.requireRole('admin');
     const { store } = this.workspace();
-    const clean = typeof name === 'string' ? name.trim().replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, '-') : '';
-    if (!CHANNEL_NAME.test(clean)) throw new CoreError('bad_request', 'name');
-    if (store.channels().some((c) => c.kind === 'channel' && c.name === clean)) throw new CoreError('handle_taken');
+    const clean = this.channelName(store, name);
     const channel: Channel = {
       id: newId(),
       name: clean,
@@ -3171,8 +3229,7 @@ export class Core {
     const { store } = this.workspace();
     const channel = typeof id === 'string' ? store.channel(id) : undefined;
     if (channel?.kind !== 'channel') throw new CoreError('not_found');
-    const clean = typeof name === 'string' ? name.trim().replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, '-') : '';
-    if (!CHANNEL_NAME.test(clean)) throw new CoreError('bad_request', 'name');
+    const clean = this.channelName(store, name, channel.id);
     store.commit({ type: 'channel.renamed', data: { id: channel.id, name: clean } });
     this.changed();
     return { ...channel, name: clean };

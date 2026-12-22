@@ -298,7 +298,7 @@ try {
     .getByRole('button', { name: /^Claude · / })
     .locator('.l-avatar img')
     .waitFor();
-  await card.getByRole('button', { name: L.profile.remove }).waitFor();
+  await card.getByRole('button', { name: L.profile.changeAvatar }).waitFor();
   await shot(page, 'agent-picture');
   await card.getByRole('button', { name: L.profile.openChannel }).click();
   await page.getByRole('textbox', { name: 'Mesaj · @claude' }).waitFor();

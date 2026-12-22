@@ -192,7 +192,7 @@ export function OverviewView({ onSettings }: { onSettings: () => void }) {
     { device: workspace?.me.id ?? '', name: workspace?.me.name ?? '', role: 'admin' as const, me: true, online: true },
   ];
   const busy = new Set(running.map((j) => j.agentId));
-  const title = workspace?.kind === 'team' ? workspace.name : t('shell.workspace');
+  const title = workspace?.name || t('shell.workspace');
 
   return (
     <main className="chat home">

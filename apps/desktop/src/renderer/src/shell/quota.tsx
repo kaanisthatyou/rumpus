@@ -87,9 +87,12 @@ export function QuotaBars({
   title,
   cli,
   quota,
+  bare = false,
 }: {
   title: string;
   cli?: string | undefined;
+  /** Only the bars: what stands around them already says whose they are. */
+  bare?: boolean;
   quota: Quota | undefined;
 }) {
   const { t } = useTranslation();
@@ -97,11 +100,13 @@ export function QuotaBars({
   const windows = quotaWindows(quota);
   if (windows.length === 0) return null;
   return (
-    <div className="quota">
-      <b>
-        {title}
-        {cli && <span className="quota__cli"> ({cli})</span>}
-      </b>
+    <div className={`quota ${bare ? 'quota--bare' : ''}`}>
+      {!bare && (
+        <b>
+          {title}
+          {cli && <span className="quota__cli"> ({cli})</span>}
+        </b>
+      )}
       {windows.map(([name, w]) => (
         <div key={name} className="quota__row">
           <span className="quota__line">

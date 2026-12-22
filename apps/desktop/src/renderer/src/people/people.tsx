@@ -9,7 +9,8 @@ import {
   type Settings,
   type WorkspaceState,
 } from '@rumpus/protocol';
-import { Avatar } from '@rumpus/ui';
+import { Avatar, Icon } from '@rumpus/ui';
+import type { TFunction } from 'i18next';
 import {
   type CSSProperties,
   type MouseEvent,
@@ -22,6 +23,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMedia } from '../media';
+import { openMenu } from '../shell/ContextMenu';
 import { useApp } from '../store';
 import { firstFrame, PICTURE_TYPES, type PictureShape, readPicture } from './pictures';
 
@@ -175,20 +177,27 @@ function cardAnchor(el: HTMLElement): { x: number; left: number; y: number } {
 }
 
 /** Opens a card, or closes it when the click is on what opened it. Openers carry `data-card` (ProfilePopover). */
-function toggleCard(card: NonNullable<ReturnType<typeof useApp.getState>['profileCard']>): void {
+function toggleCard(card: NonNullable<ReturnType<typeof useApp.getState>['profileCard']>, e: MouseEvent): void {
   const open = useApp.getState().profileCard;
   const same = open && open.id === card.id && open.x === card.x && open.y === card.y;
-  useApp.setState({ profileCard: same ? undefined : card });
+  // A press of a key clicks with no pointer behind it: the card then takes the focus, so its buttons come next.
+  const keys = e.type === 'click' && e.detail === 0;
+  useApp.setState({ profileCard: same ? undefined : { ...card, ...(keys ? { keys } : {}) } });
 }
 
 /** Opens a person's profile card next to what was clicked. */
 export function openProfile(id: string, e: MouseEvent<HTMLElement>, name?: string): void {
-  toggleCard({ id, ...cardAnchor(e.currentTarget), ...(name ? { name } : {}) });
+  toggleCard({ id, ...cardAnchor(e.currentTarget), ...(name ? { name } : {}) }, e);
 }
 
 /** An agent's card (who it is, the login it runs on and that login's quota), next to what was clicked. */
 export function openAgentCard(id: string, e: MouseEvent<HTMLElement>): void {
-  toggleCard({ id, ...cardAnchor(e.currentTarget), agent: true });
+  toggleCard({ id, ...cardAnchor(e.currentTarget), agent: true }, e);
+}
+
+/** An advisor's card, next to what was clicked. */
+export function openAdvisorCard(id: string, e: MouseEvent<HTMLElement>): void {
+  toggleCard({ id, ...cardAnchor(e.currentTarget), advisor: true }, e);
 }
 
 /** A button around a person's avatar or name that opens their profile card. */
@@ -221,6 +230,10 @@ export function PersonButton({
     </button>
   );
 }
+
+/** A workspace's name; the personal one goes by "Personal" until it is named. */
+export const workspaceTitle = (t: TFunction, w: { name: string } | undefined): string =>
+  w?.name || t('shell.workspace');
 
 /** A workspace's icon: its picture, else the first two letters of its name. */
 export function WorkspaceIcon({ name, icon }: { name: string; icon?: ImageRef | undefined }) {
@@ -307,6 +320,84 @@ export function ColorPick({
   );
 }
 
+/** Reads a picked file for its shape and hands it on; a file that is no picture is an error on the page. */
+export async function takePicture(
+  file: File | undefined,
+  shape: PictureShape,
+  onPick: (data: string) => Promise<void> | void,
+): Promise<void> {
+  if (!file) return;
+  try {
+    await onPick(await readPicture(file, shape));
+  } catch {
+    useApp.setState({ error: 'picture_type' });
+  }
+}
+
+/**
+ * A picture changed where it is shown: a pencil comes over it when it is pointed at or focused. With a picture
+ * there it opens a small menu (change, remove), without one the system's file window.
+ */
+export function PictureSpot({
+  label,
+  action,
+  shape,
+  has,
+  onPick,
+}: {
+  label: string;
+  /** What the button does, as its name. */
+  action: string;
+  shape: PictureShape;
+  has: boolean;
+  onPick: (data: string | null) => Promise<void> | void;
+}) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const pick = () => input.current?.click();
+  return (
+    <span className={`picspot picspot--${shape} ${busy ? 'is-busy' : ''}`}>
+      <input
+        ref={input}
+        type="file"
+        className="l-sr"
+        tabIndex={-1}
+        accept={PICTURE_TYPES}
+        aria-label={`${label}: ${t('profile.choose')}`}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          setBusy(true);
+          await takePicture(file, shape, onPick);
+          setBusy(false);
+        }}
+      />
+      <button
+        type="button"
+        className="picspot__button"
+        aria-label={action}
+        title={action}
+        {...(has ? { 'aria-haspopup': 'menu' as const } : {})}
+        onClick={(e) => {
+          if (!has) return pick();
+          openMenu(
+            e,
+            action,
+            [
+              { label: t('profile.change'), icon: 'image', run: pick },
+              { label: t('profile.remove'), icon: 'trash', danger: true, run: () => void onPick(null) },
+            ],
+            { card: true },
+          );
+        }}
+      >
+        <Icon name="pencil" size={shape === 'banner' ? 14 : 18} />
+      </button>
+    </span>
+  );
+}
+
 /** "Choose" and "Remove" for one picture; `onPick` gets the picture as a data URL, or null to take it away. */
 export function PicturePick({
   label,
@@ -335,15 +426,9 @@ export function PicturePick({
           onChange={async (e) => {
             const file = e.target.files?.[0];
             e.target.value = '';
-            if (!file) return;
             setBusy(true);
-            try {
-              await onPick(await readPicture(file, shape));
-            } catch {
-              useApp.setState({ error: 'picture_type' });
-            } finally {
-              setBusy(false);
-            }
+            await takePicture(file, shape, onPick);
+            setBusy(false);
           }}
         />
         {t('profile.choose')}

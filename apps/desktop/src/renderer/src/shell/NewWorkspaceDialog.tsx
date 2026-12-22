@@ -232,6 +232,8 @@ export function NewWorkspaceDialog() {
                 counted
                 required
                 autoFocus
+                // Spaces alone are no name; an empty field nobody typed in is only empty.
+                {...(name && !name.trim() ? { error: t('channel.nameError.empty') } : {})}
                 onChange={(e) => setName(e.target.value)}
               />
             </>
