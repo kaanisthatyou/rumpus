@@ -955,8 +955,8 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
 
   // The search stands where these open: whichever is asked for last is the one to see.
   useEffect(() => {
-    if (watching || peek || panel) closeSearch();
-  }, [watching, peek, panel]);
+    if (watching || peek || panel || view === 'friends') closeSearch();
+  }, [watching, peek, panel, view]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a search belongs to the workspace it was typed in
   useEffect(() => {
     closeSearch();
