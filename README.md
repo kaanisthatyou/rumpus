@@ -21,7 +21,7 @@ Codex and Antigravity CLI today; OpenCode and others are planned), shows their w
 projects, saved ideas and references, memory and advisor bots around them. Alone it needs nothing else; a team connects over Tailscale, with
 no server or account in between.
 
-**Status: 0.11.1** (2026-12-21), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
+**Status: 0.12.0** (2026-12-22), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
 its decisions and every phase's status are in [PLAN.md](PLAN.md).
 
 ## What it refuses

@@ -6,6 +6,8 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
 ### Added
 - Message search (`Ctrl F`, or the field in a channel's header): words with filters for who wrote it, the channel, what it
   holds (image, link, file, code) and the day, in Turkish or English. Results stand by channel or as a grid of images, and
