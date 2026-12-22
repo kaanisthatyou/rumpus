@@ -71,6 +71,12 @@ export function Badge({ children }: { children: ReactNode }) {
   return <span className="l-badge">{children}</span>;
 }
 
+/**
+ * The mark on an avatar: `on`, `off`, an agent at work (`busy`), and what a person says of themselves (`working`,
+ * `away`, `dnd`). Each has a shape of its own, so none is told by color alone.
+ */
+export type PresenceDot = 'on' | 'busy' | 'off' | 'working' | 'away' | 'dnd';
+
 export function Avatar({
   name,
   size = 32,
@@ -80,7 +86,7 @@ export function Avatar({
 }: {
   name: string;
   size?: number;
-  presence?: 'on' | 'busy' | 'off';
+  presence?: PresenceDot;
   icon?: IconName;
   /** The person's own picture; without one the first letter of the name stands in. */
   src?: string | undefined;
@@ -99,7 +105,7 @@ export function Avatar({
       ) : (
         initial
       )}
-      {presence && <span className={cx('l-presence', presence !== 'off' && `l-presence--${presence}`)} />}
+      {presence && <span className={cx('l-presence', `l-presence--${presence}`, size >= 56 && 'l-presence--lg')} />}
     </span>
   );
 }

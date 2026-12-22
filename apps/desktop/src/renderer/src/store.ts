@@ -68,7 +68,10 @@ export type View =
   | 'references'
   | 'commands'
   | 'memory'
-  | 'project';
+  | 'project'
+  | 'friends';
+
+export type FriendsTab = 'online' | 'all' | 'pending' | 'add';
 
 type Unread = Record<string, { count: number; mention?: boolean }>;
 
@@ -103,6 +106,8 @@ export interface Confirm {
   title: string;
   body: string;
   action: string;
+  /** The button's icon when nothing is deleted; without one it is the bin of a deletion. */
+  icon?: IconName;
   run: () => Promise<boolean>;
 }
 
@@ -211,9 +216,11 @@ export interface AppState {
   menu?: ContextMenu | undefined;
   /** The open team workspace's own dialog: its look and its roles. */
   workspaceDialog?: boolean;
-  /** Friends and the requests on their way (PLAN.md 5.20); the dialog that shows them. */
+  /** Friends and the requests on their way (PLAN.md 5.20), shown on their page (5.31). */
   friends?: FriendsState;
-  friendsOpen?: boolean;
+  friendsTab: FriendsTab;
+  /** The menu of one's own presence, over the person's panel (or the rail while the channel list is hidden). */
+  statusMenu?: { left: number; bottom: number; settings?: boolean } | undefined;
   /** Settings open on this tab ("Edit profile"); cleared when they close. */
   settingsTab?: string | undefined;
   /** Text to put into the message box of the open channel (a saved command). */
@@ -319,12 +326,17 @@ export interface AppState {
   saveRole(input: RoleInput): Promise<boolean>;
   deleteRole(id: string): Promise<void>;
   assignRoles(device: string, roles: string[]): Promise<void>;
-  /** Reads the friends; with `listen` (the dialog) the app also starts listening for them. */
+  /** The friends page, on a tab. */
+  openFriends(tab?: FriendsTab): void;
+  /** Reads the friends; with `listen` (their page) the app also starts listening for them. */
   loadFriends(listen?: boolean): Promise<void>;
   addFriend(code: string): Promise<boolean>;
   answerFriend(id: string, accept: boolean): Promise<void>;
   cancelFriend(device: string): Promise<void>;
-  removeFriend(device: string): Promise<void>;
+  removeFriend(device: string): Promise<boolean>;
+  /** Switches this computer to the network a friend was last on, after the person confirmed it. */
+  connectFriend(device: string): Promise<boolean>;
+  networkBack(): Promise<boolean>;
   createGoal(input: GoalInput): Promise<boolean>;
   approveGoal(id: string, comments: GoalComment[]): Promise<void>;
   stopGoal(id: string): Promise<void>;
@@ -422,9 +434,12 @@ export const useApp = create<AppState>((set, get) => {
     }
   }
 
+  /** Do not disturb: no sound, no notification and no toast here; everything still arrives and is counted. */
+  const quiet = () => get().settings?.presence === 'dnd';
+
   /** An OS notification, unless they are turned off in Settings; silent when the app plays its own sound. */
   function notify(title: string, body: string): void {
-    if (get().settings?.notifications === false) return;
+    if (get().settings?.notifications === false || quiet()) return;
     void window.rumpus.shell.notify(title, body, get().settings?.sounds !== false);
   }
 
@@ -503,7 +518,7 @@ export const useApp = create<AppState>((set, get) => {
     sound('report');
     // Reading the Reports page in a window in front: the card is right there.
     if (get().view === 'reports' && !away()) return;
-    if (get().settings?.notifications === false) return;
+    if (get().settings?.notifications === false || quiet()) return;
     toasts.push(m);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
@@ -547,7 +562,7 @@ export const useApp = create<AppState>((set, get) => {
 
   /** One of the app's sounds, unless they are turned off in Settings. */
   function sound(which: Sound): void {
-    if (get().settings?.sounds !== false) play(which);
+    if (get().settings?.sounds !== false && !quiet()) play(which);
   }
 
   return {
@@ -555,6 +570,7 @@ export const useApp = create<AppState>((set, get) => {
     update: { status: 'disabled' },
     loginPending: false,
     view: 'channel',
+    friendsTab: 'online',
     messages: {},
     unread: NO_UNREAD,
     fresh: {},
@@ -1000,10 +1016,10 @@ export const useApp = create<AppState>((set, get) => {
       });
       const current = get().channelId ?? lastChannel.get(workspace.id);
       const target = workspace.channels.find((c) => c.id === current) ?? workspace.channels[0];
-      // The overview stays in front when it is the page on screen (right after the launcher, for one).
-      const home = get().view === 'home';
+      // The overview or the friends stay in front when that is the page on screen (right after a start, for one).
+      const before = get().view;
       if (target) await get().openChannel(target.id);
-      if (home) set({ view: 'home' });
+      if (before === 'home' || before === 'friends') set({ view: before });
     },
 
     setView(view) {
@@ -1279,7 +1295,11 @@ export const useApp = create<AppState>((set, get) => {
     },
 
     async openWorkspace(id) {
-      if (get().workspace?.id === id) return;
+      if (get().workspace?.id === id) {
+        // From the friends page back to the workspace behind it.
+        if (get().view === 'friends') get().setView('channel');
+        return;
+      }
       const state = await attempt(() => core.call('workspaces.open', { id }));
       if (!state) return;
       // A different workspace: what was on screen belongs to the other one.
@@ -1382,6 +1402,17 @@ export const useApp = create<AppState>((set, get) => {
       await attempt(() => core.call('roles.assign', { device, roles }));
     },
 
+    openFriends(tab) {
+      const friends = get().friends;
+      const any = (friends?.friends.length ?? 0) > 0;
+      set({
+        // Nobody yet: the page opens on adding someone; a waiting request comes first.
+        friendsTab: tab ?? (friends?.requests.length ? 'pending' : any ? get().friendsTab : 'add'),
+        error: undefined,
+      });
+      get().setView('friends');
+    },
+
     async loadFriends(listen) {
       try {
         set({ friends: await core.call('friends.get', listen ? { listen: true } : undefined) });
@@ -1409,6 +1440,21 @@ export const useApp = create<AppState>((set, get) => {
     async removeFriend(device) {
       const friends = await attempt(() => core.call('friends.remove', { device }));
       if (friends) set({ friends });
+      return Boolean(friends);
+    },
+
+    async connectFriend(device) {
+      const friends = await attempt(() => core.call('friends.connect', { device }));
+      if (friends) set({ friends });
+      void get().refreshTailscale();
+      return Boolean(friends);
+    },
+
+    async networkBack() {
+      const friends = await attempt(() => core.call('friends.back'));
+      if (friends) set({ friends });
+      void get().refreshTailscale();
+      return Boolean(friends);
     },
 
     async createWorkspace(name) {

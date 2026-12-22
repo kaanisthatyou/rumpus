@@ -1,6 +1,7 @@
 // Workspace data: channels, agents, messages, jobs. Shared by the core and every client.
 import { z } from 'zod';
 import { CLI_KINDS } from './kinds.js';
+import type { FriendActivity, ShownPresence } from './presence.js';
 import type { ImageRef, Profile, RoleTag } from './profile.js';
 
 /** The autonomy ladder, the same three words for every CLI: read, edit, full. */
@@ -551,8 +552,10 @@ export interface MemberInfo {
   name: string;
   role: MemberRole;
   me: boolean;
-  /** Reached in the last sync round. */
+  /** Reached in the last sync round, and not shown as offline by their own choice. */
   online?: boolean;
+  /** How they say they are around; an app from before presence says nothing, and `online` alone counts. */
+  presence?: ShownPresence;
   /** How the member presents themselves, once their app has said so. */
   profile?: Profile;
   /** The workspace's roles the member carries (ids of `WorkspaceState.roles`), in order. */
@@ -563,11 +566,33 @@ export interface MemberInfo {
 export interface FriendsState {
   /** This person's own friend code, once the app listens for others (Tailscale runs). */
   code?: string;
-  friends: { device: string; name: string; workspace: string; avatar?: ImageRef; online?: boolean }[];
+  friends: Friend[];
   /** Requests from others that wait for this person's answer. */
   requests: { id: string; device: string; name: string; at: number }[];
   /** Requests this person sent that wait for the other's answer. */
   sent: { device: string; name: string; at: number }[];
+  /** The Tailscale network this computer is on, and the one `friends.connect` left, to go back to. */
+  network?: { current?: string; back?: string };
+}
+
+/** A friend as this computer knows them, also while they are away: their profile is kept here. */
+export interface Friend {
+  device: string;
+  name: string;
+  workspace: string;
+  avatar?: ImageRef;
+  profile?: Profile;
+  online?: boolean;
+  presence?: ShownPresence;
+  /** Their agents at work, when they share it. */
+  activity?: FriendActivity;
+  /** When they were last seen online from here. */
+  lastSeen?: number;
+  /**
+   * An offline friend last reached on another Tailscale network: `saved` when this computer has an account for it
+   * (then `friends.connect` can switch), else what is missing.
+   */
+  elsewhere?: { network: string; saved: boolean };
 }
 
 export interface JoinRequest {

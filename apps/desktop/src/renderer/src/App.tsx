@@ -17,12 +17,12 @@ import { RoutineDialog } from './routines/RoutinesView';
 import { SettingsDialog } from './settings/SettingsDialog';
 import { ConfirmDialog } from './shell/ConfirmDialog';
 import { ContextMenuView } from './shell/ContextMenu';
-import { FriendsDialog } from './shell/FriendsDialog';
 import { InviteDialog } from './shell/InviteDialog';
 import { NewWorkspaceDialog } from './shell/NewWorkspaceDialog';
 import { Shell } from './shell/Shell';
 import { StatusDialog } from './shell/StatusDialog';
 import { TitleBar } from './shell/TitleBar';
+import { StatusMenu } from './shell/UserPanel';
 import { WorkspaceDialog } from './shell/WorkspaceDialog';
 import { useApp } from './store';
 import { useAppearance } from './theme';
@@ -59,7 +59,7 @@ export function App() {
   const settingsTab = useApp((s) => s.settingsTab);
   const profileCard = useApp((s) => s.profileCard);
   const workspaceDialog = useApp((s) => s.workspaceDialog);
-  const friendsOpen = useApp((s) => s.friendsOpen);
+  const statusMenu = useApp((s) => s.statusMenu);
   const confirm = useApp((s) => s.confirm);
   const menu = useApp((s) => s.menu);
   const report = useApp((s) => s.report);
@@ -161,7 +161,9 @@ export function App() {
           )}
         </AnimatePresence>
         <AnimatePresence>{onboarded && workspaceDialog && <WorkspaceDialog key="workspace" />}</AnimatePresence>
-        <AnimatePresence>{onboarded && friendsOpen && <FriendsDialog key="friends" />}</AnimatePresence>
+        <AnimatePresence>
+          {onboarded && statusMenu && <StatusMenu key="status-menu" at={statusMenu} onSettings={openSettings} />}
+        </AnimatePresence>
         <AnimatePresence>{onboarded && profileCard && <ProfilePopover key="profile-card" />}</AnimatePresence>
         <AnimatePresence>{onboarded && menu && <ContextMenuView key="menu" menu={menu} />}</AnimatePresence>
         <AnimatePresence>{agentDialog && <AgentDialog key="agent-dialog" />}</AnimatePresence>

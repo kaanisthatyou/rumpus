@@ -2,6 +2,7 @@
 // members' apps later). Everything that crosses a process boundary is defined here.
 import { z } from 'zod';
 import type { ConnectorInput, ConnectorsState, ToolPolicy } from './connectors.js';
+import { PRESENCES } from './presence.js';
 import {
   type PictureSlot,
   PROFILE_FIELDS,
@@ -54,6 +55,7 @@ export * from './cards.js';
 export * from './catalog.js';
 export * from './commands.js';
 export * from './connectors.js';
+export * from './presence.js';
 export * from './profile.js';
 export * from './providers.js';
 export * from './registry.js';
@@ -113,6 +115,10 @@ const SETTINGS_FIELDS = {
   notifications: z.boolean(),
   /** Short sounds for a job that ended or waits, a request to join, another member's message. */
   sounds: z.boolean(),
+  /** How this person is shown to friends and team members; do not disturb also silences this computer (5.31). */
+  presence: z.enum(PRESENCES),
+  /** Friends see how many of this person's agents are working, and nothing more about it. */
+  shareActivity: z.boolean(),
   /** The folder a new agent works in when none is picked. Empty means the desktop. */
   agentFolder: z.string().max(1024),
   /**
@@ -145,6 +151,8 @@ export const SettingsSchema = z.object({
   closedGroups: SETTINGS_FIELDS.closedGroups.default([]),
   notifications: SETTINGS_FIELDS.notifications.default(true),
   sounds: SETTINGS_FIELDS.sounds.default(true),
+  presence: SETTINGS_FIELDS.presence.default('online'),
+  shareActivity: SETTINGS_FIELDS.shareActivity.default(true),
   agentFolder: SETTINGS_FIELDS.agentFolder.default(''),
   tray: SETTINGS_FIELDS.tray.default(true),
   startAtLogin: SETTINGS_FIELDS.startAtLogin.default(false),
@@ -219,6 +227,8 @@ export function defaultSettings(language: Language = 'en'): Settings {
     closedGroups: [],
     notifications: true,
     sounds: true,
+    presence: 'online',
+    shareActivity: true,
     agentFolder: '',
     tray: true,
     startAtLogin: false,
@@ -410,6 +420,14 @@ export interface CoreMethods {
   'friends.cancel': { params: { device: string }; result: FriendsState };
   /** Removes a friend here: the conversation leaves this computer's list; its data stays on disk. */
   'friends.remove': { params: { device: string }; result: FriendsState };
+  /**
+   * Switches this computer's Tailscale to the saved account of the network a friend was last reached on, and looks
+   * for them there (PLAN.md 5.31). What runs over the present network stops meanwhile. Only from this computer's
+   * own window, never from a phone.
+   */
+  'friends.connect': { params: { device: string }; result: FriendsState };
+  /** Back to the network this computer was on before `friends.connect`. */
+  'friends.back': { params: undefined; result: FriendsState };
   'workspaces.list': { params: undefined; result: WorkspaceSummary[] };
   'workspaces.create': { params: { name: string }; result: WorkspaceSummary };
   /** Makes a workspace the open one; others keep running in the background. */
@@ -701,6 +719,8 @@ export const ERROR_CODES = [
   'already_friend',
   'friend_self',
   'friend_refused',
+  'network_unknown',
+  'network_failed',
   'invalid_race',
   'race_state',
   'race_conflict',

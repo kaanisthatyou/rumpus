@@ -49,12 +49,74 @@ export function parseTailscaleStatus(r: RunResult): TailscaleInfo {
   }
 }
 
-export async function tailscaleStatus(
-  opts: { runner?: Runner; env?: NodeJS.ProcessEnv; platform?: NodeJS.Platform } = {},
-): Promise<TailscaleInfo> {
+export interface TailscaleOptions {
+  runner?: Runner;
+  env?: NodeJS.ProcessEnv;
+  platform?: NodeJS.Platform;
+}
+
+function tailscalePath(opts: TailscaleOptions): string | undefined {
   const platform = opts.platform ?? process.platform;
-  const path = which('tailscale', platform === 'win32' ? WINDOWS_DIRS : [], opts.env ?? process.env, platform);
+  return which('tailscale', platform === 'win32' ? WINDOWS_DIRS : [], opts.env ?? process.env, platform);
+}
+
+export async function tailscaleStatus(opts: TailscaleOptions = {}): Promise<TailscaleInfo> {
+  const path = tailscalePath(opts);
   if (!path) return { state: 'missing' };
   const result = await (opts.runner ?? defaultRun)(path, ['status', '--json'], { timeoutMs: 6000 });
   return parseTailscaleStatus(result);
+}
+
+/** An account signed in to Tailscale on this computer. Its id is only for `tailscale switch`. */
+export interface TailscaleAccount {
+  id: string;
+  /** The network's name, as `tailscale status` also gives it. */
+  tailnet: string;
+}
+
+/** What `tailscale switch --list --json` prints; anything unexpected in it is left out. */
+export function parseTailscaleAccounts(r: RunResult): TailscaleAccount[] {
+  if (r.failed || r.timedOut || r.code !== 0) return [];
+  try {
+    const list = JSON.parse(r.stdout) as unknown;
+    if (!Array.isArray(list)) return [];
+    return list.flatMap((a: { id?: unknown; tailnet?: unknown } | null) =>
+      // The id becomes a command's argument: never something that could read as a flag.
+      typeof a?.id === 'string' && /^\w[\w-]{0,63}$/.test(a.id) && typeof a.tailnet === 'string' && a.tailnet
+        ? [{ id: a.id, tailnet: a.tailnet.slice(0, 80) }]
+        : [],
+    );
+  } catch {
+    return [];
+  }
+}
+
+/** The accounts this computer is signed in to, one per network it can be switched to. */
+export async function tailscaleAccounts(opts: TailscaleOptions = {}): Promise<TailscaleAccount[]> {
+  const path = tailscalePath(opts);
+  if (!path) return [];
+  return parseTailscaleAccounts(
+    await (opts.runner ?? defaultRun)(path, ['switch', '--list', '--json'], { timeoutMs: 6000 }),
+  );
+}
+
+/**
+ * Moves this computer to another saved account. Whatever runs over the present network stops, so it is only ever
+ * called for a person's confirmed click. True once Tailscale says it is up on that network.
+ */
+export async function tailscaleSwitch(
+  account: TailscaleAccount,
+  opts: TailscaleOptions & { waitMs?: number } = {},
+): Promise<boolean> {
+  const path = tailscalePath(opts);
+  if (!path) return false;
+  const r = await (opts.runner ?? defaultRun)(path, ['switch', account.id], { timeoutMs: 10_000 });
+  if (r.failed || r.timedOut || r.code !== 0) return false;
+  const end = Date.now() + (opts.waitMs ?? 8000);
+  for (;;) {
+    const now = await tailscaleStatus(opts);
+    if (now.state === 'running' && now.ip && now.tailnet === account.tailnet) return true;
+    if (Date.now() > end || now.state === 'needs-login') return false;
+    await new Promise((res) => setTimeout(res, 400));
+  }
 }

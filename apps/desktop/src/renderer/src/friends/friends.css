@@ -1,0 +1,471 @@
+/* The friends page, the direct conversations beside it, "Active now", and the person's own panel with its
+   presence menu (PLAN.md 5.31). */
+
+.fpage__head {
+  gap: 14px;
+}
+.fpage__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fpage__tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  white-space: nowrap;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.fpage__tab:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.fpage__tab.is-on {
+  background: var(--active);
+  color: var(--ink);
+}
+.fpage__tab--add {
+  margin-left: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.fpage__tab--add:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  color: var(--on-accent);
+}
+.fpage__tab--add.is-on {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent-ink);
+}
+.fpage__count {
+  font-size: 11.5px;
+  color: var(--meta);
+}
+.fpage__net {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 8px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  font-size: 12.5px;
+  color: var(--mute);
+}
+.fpage__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+.fpage__find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--card);
+  color: var(--meta);
+}
+.fpage__find:focus-within {
+  border-color: var(--line-3);
+}
+.fpage__find input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.fpage__title {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.fpage__title .l-mono {
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--meta);
+}
+.fpage__none {
+  margin: 4px 0;
+  color: var(--meta);
+}
+.fpage__list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+}
+.frow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 8px 8px 8px 4px;
+  border-top: 1px solid var(--line);
+  transition: background var(--t-fast);
+}
+.frow:hover {
+  background: var(--hover);
+}
+.frow > .l-btn,
+.frow > .l-iconbtn {
+  flex: none;
+}
+.frow__who {
+  flex: none;
+  display: inline-flex;
+  margin-right: 4px;
+  border-radius: 9px;
+}
+.frow.is-away .l-avatar img,
+.dmrow.is-away .l-avatar img {
+  opacity: 0.55;
+}
+.frow__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+.frow__text b {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.frow__text > span {
+  font-size: 12.5px;
+  color: var(--meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.frow__text > .frow__net {
+  white-space: normal;
+  color: var(--mute);
+}
+
+/* Adding someone: their code first, one's own under it. */
+.fadd {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.fadd > * {
+  max-width: 640px;
+}
+.fadd p {
+  margin: 0;
+}
+.fadd section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fadd h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.fadd__line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fadd__line > .l-input {
+  flex: 1;
+  min-width: 0;
+}
+.fadd__line textarea {
+  resize: none;
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.fadd__how {
+  display: flex;
+  gap: 8px;
+  font-size: 12px;
+}
+.fadd__how .l-icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ------------------------------------------------------------------ direct conversations beside the page */
+
+.dmrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--mute);
+}
+.dmrow:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.dmrow.is-fresh {
+  color: var(--ink);
+}
+.dmrow__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.dmrow__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dmrow__text b {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.dmrow__text span {
+  font-size: 11.5px;
+  color: var(--meta);
+}
+.dmrow__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ------------------------------------------------------------------ active now */
+
+.active {
+  flex: 0 0 304px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 14px;
+  background: var(--side);
+  border-left: 1px solid var(--line);
+}
+.active h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.active__none,
+.active__hint {
+  margin: 0;
+  color: var(--meta);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.active__hint {
+  font-size: 11.5px;
+}
+.active__card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  overflow: hidden;
+}
+.active__card h3 {
+  margin: 0;
+  padding: 10px 12px 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--meta);
+}
+.active__card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.active__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  --gap: var(--card);
+}
+button.active__row:hover {
+  background: var(--hover);
+}
+.active__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+.active__text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.active__text b {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.active__text span {
+  font-size: 12px;
+  color: var(--meta);
+}
+
+/* ------------------------------------------------------------------ the person's own panel */
+
+/* It stays at the foot of the list, however far the channels scroll. */
+.side > .me {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: none;
+  gap: 4px;
+  padding: 5px;
+}
+.me__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 7px;
+  text-align: left;
+}
+.me__open:hover,
+.me__open[aria-expanded='true'] {
+  background: var(--active);
+}
+.me__state {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.me__state::first-letter {
+  text-transform: uppercase;
+}
+.railme {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+.railme:hover,
+.railme[aria-expanded='true'] {
+  background: var(--active);
+}
+.statusmenu {
+  position: fixed;
+  z-index: 61;
+  width: min(256px, calc(100vw - 24px));
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--side);
+  box-shadow: var(--shadow);
+  transform-origin: bottom left;
+}
+.statusmenu > .l-input {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.statusmenu__picks {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.statusmenu__pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.statusmenu__pick:hover,
+.statusmenu__pick:has(input:focus-visible) {
+  background: var(--active);
+}
+.statusmenu__pick.is-on {
+  color: var(--ink);
+  font-weight: 500;
+}
+.statusmenu__pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+/* Only the mark of an avatar, on its own. */
+.statusmenu__dot .l-avatar {
+  border: 0;
+  background: none;
+  color: transparent;
+}
+.statusmenu__dot .l-presence {
+  right: 0;
+  bottom: 0;
+}
+.statusmenu__hint {
+  margin: 2px 8px 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--meta);
+}
+.statusmenu__foot {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+@container page (max-width: 560px) {
+  .fpage__head {
+    gap: 8px;
+  }
+  .fpage__body {
+    padding: 14px;
+  }
+  .fadd__line {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fadd__line > .l-input {
+    flex: none;
+    width: 100%;
+  }
+}

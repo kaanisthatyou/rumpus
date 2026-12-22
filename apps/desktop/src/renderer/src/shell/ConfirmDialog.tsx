@@ -59,7 +59,13 @@ export function ConfirmDialog({ ask }: { ask: Confirm }) {
           <Button variant="quiet" onClick={close} disabled={busy}>
             {t('common.cancel')}
           </Button>
-          <Button variant="danger" icon="trash" busy={busy} onClick={() => void go()} autoFocus>
+          <Button
+            variant={ask.icon ? 'primary' : 'danger'}
+            icon={ask.icon ?? 'trash'}
+            busy={busy}
+            onClick={() => void go()}
+            autoFocus
+          >
             {ask.action}
           </Button>
         </footer>

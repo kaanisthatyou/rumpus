@@ -119,6 +119,15 @@ function General() {
             <span>{t('settings.soundsLabel')}</span>
           </div>
           <p className="muted">{t('settings.soundsHint')}</p>
+          <div className="row-field">
+            <Switch
+              checked={settings?.shareActivity !== false}
+              onChange={(shareActivity) => void patch({ shareActivity })}
+              label={t('settings.shareActivityLabel')}
+            />
+            <span>{t('settings.shareActivityLabel')}</span>
+          </div>
+          <p className="muted">{t('settings.shareActivityHint')}</p>
         </section>
       )}
       {!onPhone && (

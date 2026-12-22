@@ -100,7 +100,8 @@ try {
   const mine = p.locator('.me');
   await mine.locator('.l-avatar img').waitFor();
   await mine.getByText('derleme bekliyor').waitFor();
-  await mine.getByRole('button', { name: of(L.profile.open, { name: 'Kaan' }) }).click();
+  await mine.locator('.me__open').click();
+  await p.getByRole('dialog', { name: L.presence.menu }).getByRole('button', { name: L.presence.profile }).click();
   let card = p.getByRole('dialog', { name: of(L.profile.of, { name: 'Kaan' }) });
   await card.getByText('Oyun ve araç yapar.').waitFor();
   await card.getByRole('button', { name: L.profile.edit }).waitFor();
@@ -134,44 +135,43 @@ try {
   await p.locator('.side__about', { hasText: 'Oyun ekibinin' }).waitFor();
 
   // ---------------------------------------------------------------- friends, outside any workspace
-  // Arda's own code stands in her Friends window; opening it is what starts her app listening.
+  // Arda's own code stands on her Friends page; opening it is what starts her app listening. With nobody there
+  // yet the page opens on adding someone.
   p = arda.page;
-  await p.getByRole('button', { name: L.friends.title, exact: true }).click();
-  dialog = p.getByRole('dialog', { name: L.friends.title });
-  const ownCode = dialog.getByRole('textbox', { name: L.friends.myCode, exact: true });
+  const tab = (page, id) =>
+    page.getByRole('navigation', { name: L.friends.tabsLabel }).getByRole('button', { name: L.friends.tabs[id] });
+  await p.getByRole('button', { name: L.friends.title, exact: true }).first().click();
+  const ownCode = p.getByRole('textbox', { name: L.friends.myCode, exact: true });
   await ownCode.waitFor({ timeout: 20_000 });
   const friendCode = await ownCode.inputValue();
   assert.ok(friendCode.startsWith('RUMPUSF1.'), friendCode);
-  await dialog.getByText(L.friends.none).waitFor();
-  await p.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'detached' });
+  await tab(p, 'all').click();
+  await p.getByRole('main').getByText(L.friends.none).waitFor();
+  await p.getByRole('button', { name: L.shell.workspace, exact: true }).click();
 
   p = kaan.page;
-  await p.getByRole('button', { name: L.friends.title, exact: true }).click();
-  dialog = p.getByRole('dialog', { name: L.friends.title });
+  await p.getByRole('button', { name: L.friends.title, exact: true }).first().click();
   // Something that is no friend code is refused in words.
-  await dialog.getByLabel(L.friends.theirCode).fill('merhaba');
-  await dialog.getByRole('button', { name: L.friends.send }).click();
-  await dialog.getByText(L.errors.bad_friend_code).waitFor();
-  await dialog.getByLabel(L.friends.theirCode).fill(friendCode);
-  await dialog.getByRole('button', { name: L.friends.send }).click();
-  await dialog.getByRole('list', { name: L.friends.sent }).getByText('Arda').waitFor();
+  await p.getByLabel(L.friends.theirCode).fill('merhaba');
+  await p.getByRole('button', { name: L.friends.send }).click();
+  await p.getByText(L.errors.bad_friend_code).waitFor();
+  await p.getByLabel(L.friends.theirCode).fill(friendCode);
+  await p.getByRole('button', { name: L.friends.send }).click();
+  await p.getByRole('list', { name: L.friends.sent }).getByText('Arda').waitFor();
   await kaan.shot('friends-sent');
-  await p.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'detached' });
+  await p.getByRole('button', { name: /^Ekip/ }).click();
 
   // The rail's button says that a request waits; Arda accepts and opens the conversation.
   p = arda.page;
   await p.getByRole('button', { name: new RegExp(`^${L.friends.title} · `) }).click({ timeout: 20_000 });
-  dialog = p.getByRole('dialog', { name: L.friends.title });
-  const asks = dialog.getByRole('list', { name: L.friends.requests });
+  const asks = p.getByRole('list', { name: L.friends.requests });
   await asks.getByText('Kaan').waitFor();
   await arda.shot('friends-request');
   await asks.getByRole('button', { name: L.friends.accept }).click();
-  const friendsList = dialog.getByRole('list', { name: L.friends.list });
+  await tab(p, 'all').click();
+  const friendsList = p.getByRole('list', { name: L.friends.list });
   await friendsList.getByText('Kaan').waitFor();
-  await friendsList.getByRole('button', { name: L.friends.message }).click();
-  await dialog.waitFor({ state: 'detached' });
+  await friendsList.getByRole('button', { name: `${L.friends.message}: Kaan` }).click();
   await p.getByRole('heading', { name: 'Kaan', exact: true }).waitFor();
   await p.getByText(L.friends.direct).waitFor();
   // Two people: nothing to invite anyone into.

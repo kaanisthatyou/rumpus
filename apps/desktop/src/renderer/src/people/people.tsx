@@ -1,15 +1,18 @@
 // People as the workspace shows them: the name they go by, their picture, their color and their roles.
 import {
   EMPTY_PROFILE,
+  type Friend,
   type ImageRef,
   type MemberRole,
   NAME_COLORS,
+  type Presence,
   type Profile,
   type RoleTag,
   type Settings,
+  type ShownPresence,
   type WorkspaceState,
 } from '@rumpus/protocol';
-import { Avatar } from '@rumpus/ui';
+import { Avatar, type PresenceDot } from '@rumpus/ui';
 import {
   type CSSProperties,
   type MouseEvent,
@@ -35,11 +38,41 @@ export interface Person {
   /** The workspace's roles the person carries. */
   roles: RoleTag[];
   online?: boolean;
+  /** How they say they are around; one's own is what one picked. */
+  presence?: Presence | ShownPresence;
   /** The color the name is written in: the person's own, else their first role's; empty for none. */
   color: string;
 }
 
 const NO_ROLES: RoleTag[] = [];
+
+const DOTS: Record<Presence | ShownPresence, PresenceDot> = {
+  online: 'on',
+  working: 'working',
+  busy: 'away',
+  dnd: 'dnd',
+  invisible: 'off',
+  offline: 'off',
+};
+
+/** The mark for someone: what they say of themselves while they are reached; undefined before anyone knows. */
+export function presenceDot(
+  p: { online?: boolean | undefined; presence?: Presence | ShownPresence | undefined } | undefined,
+): PresenceDot | undefined {
+  if (p?.online === undefined) return undefined;
+  return p.online ? DOTS[p.presence ?? 'online'] : 'off';
+}
+
+/** The word for the same, a key of `presence.` in the locale files. */
+export function presenceWord(p: {
+  online?: boolean | undefined;
+  presence?: Presence | ShownPresence | undefined;
+}): Presence | ShownPresence {
+  return p.online ? (p.presence ?? 'online') : p.presence === 'invisible' ? 'invisible' : 'offline';
+}
+
+const reach = (p: { online?: boolean; presence?: ShownPresence } | undefined) =>
+  p?.online === undefined ? {} : { online: p.online, ...(p.presence ? { presence: p.presence } : {}) };
 
 /** A person by their device id; `name` is what to call them when the workspace does not know them (any more). */
 export function personOf(
@@ -47,21 +80,22 @@ export function personOf(
   settings: Settings | undefined,
   id: string,
   name = '',
+  friend?: Friend | undefined,
 ): Person {
   const me = Boolean(ws && ws.me.id === id);
   const member = ws?.members?.find((m) => m.device === id);
-  const profile = me && settings ? settings.profile : (member?.profile ?? EMPTY_PROFILE);
+  const profile = me && settings ? settings.profile : (member?.profile ?? friend?.profile ?? EMPTY_PROFILE);
   const roles = member?.roles?.length
     ? (member.roles.map((r) => ws?.roles?.find((x) => x.id === r)).filter(Boolean) as RoleTag[])
     : NO_ROLES;
   return {
     id,
-    name: (me ? ws?.me.name : member?.name) || profile.name || name || '?',
+    name: (me ? ws?.me.name : (member?.name ?? friend?.name)) || profile.name || name || '?',
     me,
     profile,
     ...(member ? { role: member.role } : {}),
     roles,
-    ...(me ? { online: true } : member?.online !== undefined ? { online: member.online } : {}),
+    ...(me ? { online: true, presence: settings?.presence ?? 'online' } : reach(member ?? friend)),
     color: profile.color || roles.find((r) => r.color)?.color || '',
   };
 }
@@ -69,7 +103,9 @@ export function personOf(
 export function usePerson(id: string, name?: string): Person {
   const ws = useApp((s) => s.workspace);
   const settings = useApp((s) => s.settings);
-  return useMemo(() => personOf(ws, settings, id, name), [ws, settings, id, name]);
+  // A friend is known outside the open workspace too, also while they are away.
+  const friend = useApp((s) => s.friends?.friends.find((f) => f.device === id));
+  return useMemo(() => personOf(ws, settings, id, name, friend), [ws, settings, id, name, friend]);
 }
 
 /** A stored picture as a data URL, asked for from the core the first time it is shown. */
@@ -128,7 +164,7 @@ export function PersonAvatar({
   id: string;
   name?: string;
   size?: number;
-  presence?: 'on' | 'busy' | 'off';
+  presence?: PresenceDot | undefined;
   /** Plays a moving picture whatever the pointer does (an open profile). */
   play?: boolean;
 }) {
@@ -146,7 +182,7 @@ export function ProfileAvatar({
   profile: Profile;
   name: string;
   size?: number;
-  presence?: 'on' | 'busy' | 'off' | undefined;
+  presence?: PresenceDot | undefined;
   play?: boolean | undefined;
 }) {
   const [over, setOver] = useState(false);

@@ -1,6 +1,5 @@
-import { type CliKind, type Job, MEMBER_ROLES, type MemberRole } from '@rumpus/protocol';
+import { type CliKind, MEMBER_ROLES, type MemberRole } from '@rumpus/protocol';
 import { Avatar, Button, Icon, IconButton, type IconName, Kbd, Mark, popIn, stagger } from '@rumpus/ui';
-import type { TFunction } from 'i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +9,8 @@ import { Board } from '../board/Board';
 import { ChannelView } from '../channel/ChannelView';
 import { LiveView } from '../channel/LiveView';
 import { ReportsView } from '../channel/Reports';
+import { ActiveNow } from '../friends/ActiveNow';
+import { FriendAvatar, FriendsSide, FriendsView } from '../friends/FriendsView';
 import { GoalsView } from '../goals/GoalsView';
 import { useMedia } from '../media';
 import { MemoryView } from '../memory/MemoryView';
@@ -21,6 +22,7 @@ import {
   PersonAvatar,
   PersonButton,
   personOf,
+  presenceDot,
   useFace,
   WorkspaceIcon,
 } from '../people/people';
@@ -30,9 +32,10 @@ import { RoutinesView } from '../routines/RoutinesView';
 import { PHONE, useApp, type View, WIDE } from '../store';
 import { enablePush, pushState } from '../web';
 import { ChannelList, NavButton } from './ChannelList';
-import { FriendAvatar } from './FriendsDialog';
 import { loginAgents, loginTitle, QuotaBlock, quotaWindows, useMinuteTick, windowText } from './quota';
+import { stepText } from './step';
 import { useTaskbar } from './taskbar';
+import { RailMe, UserPanel, useMyDot } from './UserPanel';
 import { askDeleteWorkspace } from './WorkspaceDialog';
 
 const BOARD: { view: View; icon: IconName }[] = [
@@ -59,12 +62,16 @@ const ICON_OF: Record<View, IconName> = {
   commands: 'bookmark',
   memory: 'layers',
   project: 'folder',
+  friends: 'users',
 };
 
-function Rail({ onSettings }: { onSettings: () => void }) {
+function Rail() {
   const { t } = useTranslation();
   const workspaces = useApp((s) => s.workspaces);
-  const current = useApp((s) => s.workspace?.id);
+  const friendsPage = useApp((s) => s.view === 'friends');
+  const openId = useApp((s) => s.workspace?.id);
+  // The friends page stands outside every workspace: none is marked while it is open.
+  const current = friendsPage ? undefined : openId;
   const openWorkspace = useApp((s) => s.openWorkspace);
   const activity = useApp((s) => s.activity);
   const sidebar = useApp((s) => s.settings?.sidebar !== false);
@@ -121,12 +128,13 @@ function Rail({ onSettings }: { onSettings: () => void }) {
       <span className="rail__rule" aria-hidden="true" />
       <button
         type="button"
-        className="ws ws--friends"
+        className={`ws ws--friends ${friendsPage ? 'is-on' : ''}`}
+        aria-current={friendsPage ? 'page' : undefined}
         aria-label={
           asking > 0 ? `${t('friends.title')} · ${t('friends.requestCount', { count: asking })}` : t('friends.title')
         }
         title={t('friends.title')}
-        onClick={() => useApp.setState({ friendsOpen: true })}
+        onClick={() => useApp.getState().openFriends()}
       >
         <Icon name="users" size={16} />
         {asking > 0 && <span className="ws__dot" aria-hidden="true" />}
@@ -149,7 +157,7 @@ function Rail({ onSettings }: { onSettings: () => void }) {
               name={name}
               avatar={w.friend?.avatar}
               size={36}
-              online={reach?.find((f) => f.workspace === w.id)?.online}
+              presence={presenceDot(reach?.find((f) => f.workspace === w.id))}
             />
             {fresh && <span className="ws__dot" aria-hidden="true" />}
           </button>
@@ -163,14 +171,14 @@ function Rail({ onSettings }: { onSettings: () => void }) {
         aria-pressed={sidebar}
         onClick={toggleSidebar}
       />
-      <IconButton icon="settings" label={t('shell.settings')} onClick={onSettings} />
+      {/* The person's panel stands under the channel list; without the list, here. */}
+      {!sidebar && <RailMe />}
     </nav>
   );
 }
 
 function Sidebar({ onSettings }: { onSettings: () => void }) {
   const { t } = useTranslation();
-  const settings = useApp((s) => s.settings);
   const tailscale = useApp((s) => s.tailscale);
   const workspace = useApp((s) => s.workspace);
   const view = useApp((s) => s.view);
@@ -180,13 +188,13 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
   const projectId = useApp((s) => s.projectId);
   const openProject = useApp((s) => s.openProject);
   const openProjectDialog = useApp((s) => s.openProjectDialog);
+  const phone = useMedia(PHONE);
   const reportsUnread = workspace?.reportsUnread ?? 0;
   // Jobs that wait for this person: an approval is given on the computer the agent runs on.
   const waiting = Object.values(jobs)
     .filter((j) => j.state === 'attention' && runsHere(j, workspace))
     .sort((a, b) => a.started - b.started);
   const banner = useFace(workspace?.kind === 'team' ? workspace.banner : undefined, false);
-  const mine = personOf(workspace, settings, workspace?.me.id ?? '');
   const running = new Set(
     Object.values(jobs)
       .filter((j) => j.state === 'running')
@@ -228,6 +236,15 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
 
       <div className="grp">
         <NavButton on={view === 'home'} icon="home" label={t('shell.home')} onClick={() => setView('home')} />
+        {/* A phone has no rail to open the friends from. */}
+        {phone && (
+          <NavButton
+            on={false}
+            icon="users"
+            label={t('friends.title')}
+            onClick={() => useApp.getState().openFriends()}
+          />
+        )}
       </div>
       <ChannelList />
       <div className="grp">
@@ -286,19 +303,7 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
         ))}
       </div>
       <span className="grow" />
-      <div className="me">
-        <PersonButton id={mine.id} name={mine.name} className="me__open">
-          <PersonAvatar id={mine.id} name={mine.name} size={28} presence="on" />
-          <span className="me__who">
-            <b className={mine.color ? 'named' : ''} style={nameStyle(mine.color)}>
-              {settings?.profile.name}
-            </b>
-            <span>{mine.profile.status || t(`shell.role.${workspace?.role ?? 'admin'}`)}</span>
-          </span>
-        </PersonButton>
-        <IconButton icon="mic" label={t('shell.voice')} size="sm" disabled title={t('common.notYet')} />
-        <IconButton icon="settings" label={t('shell.settings')} size="sm" onClick={onSettings} />
-      </div>
+      <UserPanel onSettings={onSettings} />
     </aside>
   );
 }
@@ -397,15 +402,6 @@ function PhoneBar({ onSettings }: { onSettings: () => void }) {
   );
 }
 
-/** What a working agent is doing right now: its running job's latest step. */
-function stepText(jobs: Record<string, Job>, agentId: string, t: TFunction): string {
-  const job = Object.values(jobs).find((j) => j.agentId === agentId && j.state === 'running');
-  const step = job?.steps.at(-1);
-  if (!step) return t('crew.running');
-  const label = t(`job.tool.${step.label}`, step.label);
-  return step.arg ? `${label} · ${step.arg}` : label;
-}
-
 /**
  * The crew as a strip of avatars: who is here and who is working, in the room one avatar takes. A click on an
  * agent opens its channel; the button on top opens the whole panel.
@@ -429,6 +425,7 @@ function CrewStrip({ covered }: { covered: boolean }) {
   const advisors = workspace?.advisors ?? [];
   const members = workspace?.members ?? [];
   const me = workspace?.me;
+  const mine = useMyDot();
   const waiting = (workspace?.joins?.length ?? 0) + (workspace?.lessons?.length ?? 0);
   return (
     <motion.aside
@@ -507,7 +504,12 @@ function CrewStrip({ covered }: { covered: boolean }) {
               return (
                 <li key={m.device}>
                   <PersonButton id={m.device} name={m.name} className={`strip__who ${m.online ? '' : 'is-off'}`}>
-                    <PersonAvatar id={m.device} name={m.name} size={32} presence={m.online ? 'on' : 'off'} />
+                    <PersonAvatar
+                      id={m.device}
+                      name={m.name}
+                      size={32}
+                      presence={m.me ? mine : (presenceDot(m) ?? 'off')}
+                    />
                   </PersonButton>
                 </li>
               );
@@ -515,7 +517,7 @@ function CrewStrip({ covered }: { covered: boolean }) {
           : me && (
               <li>
                 <PersonButton id={me.id} name={me.name} className="strip__who">
-                  <PersonAvatar id={me.id} name={me.name} size={32} presence="on" />
+                  <PersonAvatar id={me.id} name={me.name} size={32} presence={mine} />
                 </PersonButton>
               </li>
             )}
@@ -593,6 +595,7 @@ function Crew({ over = false }: { over?: boolean }) {
     (c) => RUNNABLE.includes(c.kind) && c.state !== 'missing' && !used.has(c.kind),
   );
   const me = workspace?.me;
+  const mine = useMyDot();
 
   return (
     <motion.aside
@@ -837,7 +840,12 @@ function Crew({ over = false }: { over?: boolean }) {
               return (
                 <li key={m.device} className={`who who--member ${m.online ? '' : 'is-away'}`}>
                   <PersonButton id={m.device} name={m.name} className="who__open">
-                    <PersonAvatar id={m.device} name={m.name} size={28} presence={m.online ? 'on' : 'off'} />
+                    <PersonAvatar
+                      id={m.device}
+                      name={m.name}
+                      size={28}
+                      presence={m.me ? mine : (presenceDot(m) ?? 'off')}
+                    />
                     <span className="who__text">
                       <b className={color ? 'named' : ''} style={nameStyle(color)}>
                         {m.name}
@@ -878,7 +886,7 @@ function Crew({ over = false }: { over?: boolean }) {
       ) : (
         <div className="who">
           <PersonButton id={me?.id ?? ''} name={me?.name ?? ''} className="who__open">
-            <PersonAvatar id={me?.id ?? ''} name={me?.name ?? ''} size={28} presence="on" />
+            <PersonAvatar id={me?.id ?? ''} name={me?.name ?? ''} size={28} presence={mine} />
             <span className="who__text">
               <b>{me?.name}</b>
               <span>{settings?.profile.status || t('shell.role.admin')}</span>
@@ -908,7 +916,7 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
   // layout. In between, the strip stands there and the panel or the live view opens over the page.
   const beside = phone || wide;
   const strip = !phone && (!wide || crew === 'strip');
-  const over = beside ? undefined : watching ? 'live' : peek ? 'crew' : undefined;
+  const over = beside || view === 'friends' ? undefined : watching ? 'live' : peek ? 'crew' : undefined;
   useTaskbar();
 
   useEffect(() => {
@@ -929,9 +937,11 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
       initial={{ opacity: 0, scale: 1.01 }}
       animate={{ opacity: 1, scale: 1, transition: { duration: 0.3 } }}
     >
-      <Rail onSettings={onSettings} />
-      <Sidebar onSettings={onSettings} />
-      {view === 'reports' ? (
+      <Rail />
+      {view === 'friends' ? <FriendsSide onSettings={onSettings} /> : <Sidebar onSettings={onSettings} />}
+      {view === 'friends' ? (
+        <FriendsView />
+      ) : view === 'reports' ? (
         <ReportsView key={wsId} />
       ) : view === 'channel' && channel ? (
         <ChannelView key={channel.id} channel={channel} />
@@ -953,7 +963,9 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
         <Placeholder view={view} />
       )}
       <AnimatePresence mode="wait">
-        {beside && watching ? (
+        {view === 'friends' ? (
+          wide && <ActiveNow key="active" />
+        ) : beside && watching ? (
           <LiveView key={watching} jobId={watching} />
         ) : strip ? (
           <CrewStrip key="strip" covered={over === 'crew'} />

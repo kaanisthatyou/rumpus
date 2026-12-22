@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 const PATHS = {
   hash: <path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  more: <path d="M12 5.5v.01M12 12v.01M12 18.5v.01" strokeWidth={3} strokeLinecap="round" />,
   search: (
     <>
       <circle cx="11" cy="11" r="7" />

@@ -11,7 +11,17 @@ import { remoteOwner } from '../agents/owner';
 import { loginTitle, QuotaBars, QuotaBlock, quotaWindows, useMinuteTick } from '../shell/quota';
 import { useApp } from '../store';
 import { AgentAvatar } from './AgentAvatar';
-import { nameStyle, type Person, PicturePick, ProfileAvatar, RoleChip, useFace, usePerson } from './people';
+import {
+  nameStyle,
+  type Person,
+  PicturePick,
+  ProfileAvatar,
+  presenceDot,
+  presenceWord,
+  RoleChip,
+  useFace,
+  usePerson,
+} from './people';
 
 const NO_ROLES: RoleTag[] = [];
 
@@ -40,7 +50,7 @@ export function ProfileView({
     ...(themed ? { '--p1': first, '--p2': second } : {}),
     ...(profile.color ? { '--name': profile.color } : {}),
   } as CSSProperties;
-  const presence = person.online === undefined ? undefined : person.online ? 'on' : 'off';
+  const presence = presenceDot(person);
   const carried = new Set(person.roles.map((r) => r.id));
   return (
     <div className={`pcard ${themed ? 'pcard--themed' : ''}`} style={style}>
@@ -57,11 +67,7 @@ export function ProfileView({
             {person.name}
           </h3>
           <p className="pcard__sub">
-            {[
-              profile.pronouns,
-              person.me ? t('members.me') : '',
-              presence ? t(presence === 'on' ? 'profile.online' : 'profile.offline') : '',
-            ]
+            {[profile.pronouns, person.me ? t('members.me') : '', presence ? t(`presence.${presenceWord(person)}`) : '']
               .filter(Boolean)
               .join(' · ')}
           </p>

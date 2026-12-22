@@ -6,6 +6,20 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+### Added
+- A Friends page: who is online, everyone, waiting requests and adding someone, with a search field and, in a wide
+  window, what is active now. A friend's picture, status and last time online stay visible while they are away.
+- Presence: online, working, busy, do not disturb or invisible, picked from the panel under the channel list. Do not
+  disturb silences sounds, notifications and report toasts on this computer. An app from before this version shows
+  someone invisible as online.
+- Friends see how many agents are working, never what on. Settings, General turns it off.
+- Connect: for an offline friend last reached on another Tailscale network, after a question, this computer switches
+  to the saved account of that network. The way back stands on the Friends page.
+
+### Changed
+- Settings open from the panel under the channel list; the second button on the rail is gone. While the list is
+  hidden, the rail shows the person's picture with the same menu.
+
 ### Fixed
 - Links to files and folders in messages open: a folder in the file manager, a document or picture in its own program.
   Programs and scripts are never run from a link; they are shown in their folder. `http://` links open too.
