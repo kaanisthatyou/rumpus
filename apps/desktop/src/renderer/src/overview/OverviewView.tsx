@@ -9,6 +9,7 @@ import { remoteOwner } from '../agents/owner';
 import { specialistIcon } from '../agents/SpecialistDialog';
 import { clock, elapsed } from '../channel/format';
 import { AgentAvatar } from '../people/AgentAvatar';
+import { presenceDot } from '../people/people';
 import { core } from '../rpc';
 import { useApp } from '../store';
 import { Dashboard } from './Dashboard';
@@ -305,7 +306,7 @@ export function OverviewView({ onSettings }: { onSettings: () => void }) {
                   return (
                     <li key={m.device} className="person">
                       <div className="person__head">
-                        <Avatar name={m.name} size={28} presence={m.online ? 'on' : 'off'} />
+                        <Avatar name={m.name} size={28} presence={presenceDot(m) ?? 'off'} />
                         <b>{m.name}</b>
                         <span className="person__role">{t(`shell.role.${m.role}`)}</span>
                       </div>

@@ -7,6 +7,7 @@ export {
   IconButton,
   Kbd,
   LiveDot,
+  type PresenceDot,
   Segmented,
   Spinner,
   Switch,

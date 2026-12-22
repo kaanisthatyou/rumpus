@@ -25,6 +25,10 @@ export interface SyncDeps {
    * survives this one being closed, and travels on from there.
    */
   onDelivered?(at: number): void;
+  /** What this app says about its person with every sync (presence, PLAN.md 5.31); a passing word, not an event. */
+  hello?(): unknown;
+  /** What the other side said; undefined from an app that says nothing. */
+  onHello?(device: string, note: unknown): void;
   /** Addresses to try when no member has one yet: the inviter's, for a device that just joined. */
   seeds?(): string[];
   /** Runs before each round (an admin renews certificates there). */
@@ -109,14 +113,19 @@ export class Sync {
   }
 
   /** One exchange with one peer: take what it has, give what it lacks. */
-  async syncWith(address: string): Promise<void> {
+  async syncWith(address: string, device?: string): Promise<void> {
     const { store, peers, ws } = this.deps;
     for (let page = 0; page < 20; page++) {
-      const answer = (await peers.call(address, '/v1/sync', ws, { heads: store.heads() })) as {
+      const answer = (await peers.call(address, '/v1/sync', ws, {
+        heads: store.heads(),
+        ...(page === 0 && this.deps.hello ? { hello: this.deps.hello() } : {}),
+      })) as {
+        hello?: unknown;
         events?: SignedEvent[];
         heads?: Record<string, number>;
       };
       if (this.stopped) return;
+      if (page === 0 && device) this.deps.onHello?.(device, answer?.hello);
       const events = Array.isArray(answer?.events) ? answer.events : [];
       this.receive(events);
       const theirs = answer?.heads ?? {};
@@ -148,7 +157,7 @@ export class Sync {
             // Stopped while waiting on a peer (the workspace closed): its store is gone, nothing more is touched.
             if (this.stopped) return;
             try {
-              await this.syncWith(address);
+              await this.syncWith(address, m.device);
               if (this.stopped) return;
               this.deps.onReach?.(m.device, true);
               reached += 1;

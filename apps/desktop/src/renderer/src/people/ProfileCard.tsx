@@ -14,7 +14,17 @@ import { ErrorLine } from '../parts';
 import { loginTitle, QuotaBars, QuotaBlock, quotaWindows, useMinuteTick } from '../shell/quota';
 import { useApp } from '../store';
 import { AgentAvatar } from './AgentAvatar';
-import { nameStyle, type Person, PictureSpot, ProfileAvatar, RoleChip, useFace, usePerson } from './people';
+import {
+  nameStyle,
+  type Person,
+  PictureSpot,
+  ProfileAvatar,
+  presenceDot,
+  presenceWord,
+  RoleChip,
+  useFace,
+  usePerson,
+} from './people';
 
 /** Puts `@handle` into the message box of the channel on screen. */
 function mention(handle: string): void {
@@ -120,7 +130,7 @@ export function ProfileView({
     ...(themed ? { '--p1': first, '--p2': second } : {}),
     ...(profile.color ? { '--name': profile.color } : {}),
   } as CSSProperties;
-  const presence = person.online === undefined ? undefined : person.online ? 'on' : 'off';
+  const presence = presenceDot(person);
   const carried = new Set(person.roles.map((r) => r.id));
   const setPicture = useApp((s) => s.setPicture);
   return (
@@ -158,11 +168,7 @@ export function ProfileView({
           {person.name}
         </h3>
         <p className="pcard__sub">
-          {[
-            profile.pronouns,
-            person.me ? t('members.me') : '',
-            presence ? t(presence === 'on' ? 'profile.online' : 'profile.offline') : '',
-          ]
+          {[profile.pronouns, person.me ? t('members.me') : '', presence ? t(`presence.${presenceWord(person)}`) : '']
             .filter(Boolean)
             .join(' · ')}
         </p>

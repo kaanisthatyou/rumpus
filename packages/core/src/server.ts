@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
-import { homedir } from 'node:os';
+import { homedir, networkInterfaces } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import {
   type Advisor,
@@ -30,6 +30,7 @@ import {
   type CoreMethods,
   channelNameProblem,
   cleanChannelName,
+  cleanPresenceNote,
   cleanProfile,
   cleanTraits,
   commandName,
@@ -38,6 +39,8 @@ import {
   type DeviceStatus,
   type EventName,
   type Frame,
+  type Friend,
+  type FriendActivity,
   type FriendsState,
   handleOf,
   IDEA_STATUSES,
@@ -63,6 +66,7 @@ import {
   oneLine,
   type PhoneState,
   PICTURE_SLOTS,
+  type PresenceNote,
   type Profile,
   type Project,
   ProjectInputSchema,
@@ -81,6 +85,9 @@ import {
   reportCode,
   reportTitle,
   type Settings,
+  type ShownPresence,
+  shownPresence,
+  type TailscaleInfo,
   WORKSPACE_SLOTS,
   type WorkspaceLook,
   type WorkspaceState,
@@ -93,7 +100,17 @@ import { Blobs } from './blobs.js';
 import { Connectors, type ExposedTool, noSealer, type Sealer } from './connectors.js';
 import type { Attachment, OpenSession } from './drivers/types.js';
 import { isFabrika, readFabrika } from './fabrika.js';
-import { type FriendCard, FriendRequests, friendCard, MAX_ASKS, makeFriendCode, readFriendCode } from './friends.js';
+import {
+  type FriendCard,
+  FriendRequests,
+  FriendsSeen,
+  friendCard,
+  friendElsewhere,
+  lastNetwork,
+  MAX_ASKS,
+  makeFriendCode,
+  readFriendCode,
+} from './friends.js';
 import { Gateway, type Tool, type ToolContent, type ToolContext, type ToolResult } from './gateway.js';
 import { Goals, gitWorktrees } from './goals.js';
 import { canonical, type SignedEvent, type Signer, verifySignature } from './identity.js';
@@ -114,7 +131,15 @@ import {
 } from './memory.js';
 import { listModels } from './models.js';
 import { askedIn, type NudgeLanguage, Nudger, type Waiting } from './nudges.js';
-import { PEER_PORT, PeerClient, PeerError, type PeerRequest, PeerServer, peerTarget } from './peer.js';
+import {
+  PEER_PORT,
+  PeerClient,
+  PeerError,
+  type PeerRequest,
+  PeerServer,
+  peerAddressAllowed,
+  peerTarget,
+} from './peer.js';
 import { PHONE_PORT, PhoneServer } from './phone.js';
 import { killTree, type Launch, openConsole, type Runner, resolveLaunch, run } from './proc.js';
 import { EMPTY_STATUS, ProjectGit, progressMarkdown, projectOf, projectPrompt, readProgressFile } from './projects.js';
@@ -126,7 +151,13 @@ import { SettingsStore } from './settings.js';
 import { Snapshots } from './snapshots.js';
 import { WorkspaceStore } from './store.js';
 import { Sync } from './sync.js';
-import { tailscaleStatus } from './tailscale.js';
+import {
+  type TailscaleAccount,
+  type TailscaleOptions,
+  tailscaleAccounts,
+  tailscaleStatus,
+  tailscaleSwitch,
+} from './tailscale.js';
 import { runWebTool, webTools } from './webTools.js';
 
 export interface Peer {
@@ -166,6 +197,13 @@ export interface CoreOptions {
   /** The built UI, served to paired phones; and the loopback port for them (47620 unless given). */
   web?: { dir?: string; port?: number; https?: boolean; allowHttpPush?: boolean };
 }
+
+/** This computer's own addresses in Tailscale's IPv4 range. */
+const ownAddresses = (): string[] =>
+  Object.values(networkInterfaces())
+    .flatMap((list) => list ?? [])
+    .filter((a) => !a.internal && a.family === 'IPv4' && peerAddressAllowed(a.address))
+    .map((a) => a.address);
 
 /** A team workspace's entry in `<data>/workspaces.json`. */
 interface TeamEntry {
@@ -374,6 +412,17 @@ export class Core {
   private readonly fetching = new Set<string>();
   private readonly friendRequests: FriendRequests;
   private readonly friendPolls = new Map<string, NodeJS.Timeout>();
+  private readonly friendsSeen: FriendsSeen;
+  /** What members' apps last said about their person (PLAN.md 5.31), by device; dropped when one is out of reach. */
+  private readonly heard = new Map<string, PresenceNote>();
+  private helloTimer: NodeJS.Timeout | undefined;
+  private helloSaid = '';
+  /** The Tailscale network this computer is on and the accounts saved on it, as last read. */
+  private network: { current?: string; accounts: TailscaleAccount[] } = { accounts: [] };
+  private switching = false;
+  /** The address this app listens on for others, to notice when Tailscale gives this computer another one. */
+  private peerHost: string | undefined;
+  private readonly networkTimer: NodeJS.Timeout;
   private readonly handlers: { [M in MethodName]: Handler<M> };
 
   constructor(private readonly opts: CoreOptions) {
@@ -387,6 +436,9 @@ export class Core {
     });
     this.connectors.onChange((state) => this.emit('connectors.changed', state));
     this.friendRequests = new FriendRequests(join(opts.appDir, 'friends.json'));
+    this.friendsSeen = new FriendsSeen(join(opts.appDir, 'friends-seen.json'));
+    this.networkTimer = setInterval(() => void this.watchNetwork(), 30_000);
+    this.networkTimer.unref?.();
     this.handlers = {
       'connectors.list': async () => this.connectors.state(),
       'connectors.save': async (p) => this.connectors.save(p),
@@ -411,6 +463,10 @@ export class Core {
         if (next.phone !== before.phone) void this.applyPhone();
         this.emit('settings.changed', next);
         if (canonical(next.profile) !== canonical(before.profile)) this.profileChanged();
+        if (next.presence !== before.presence || next.shareActivity !== before.shareActivity) {
+          this.sayHello();
+          this.changed();
+        }
         return next;
       },
       'profile.picture': async (p) => this.setPicture(p?.slot, p?.data),
@@ -442,7 +498,7 @@ export class Core {
         if (p?.listen === true) {
           const data = this.friendRequests.read();
           if (!data.on) this.friendRequests.write({ ...data, on: true });
-          await this.ensurePeer();
+          await Promise.all([this.ensurePeer(), this.readNetwork()]);
         }
         return this.friendsState();
       },
@@ -456,6 +512,8 @@ export class Core {
         return this.friendsChanged();
       },
       'friends.remove': async (p) => this.removeFriend(p?.device),
+      'friends.connect': async (p) => this.connectFriend(p?.device),
+      'friends.back': async () => this.networkBack(),
       'clis.list': async (params) => this.listClis(params?.refresh === true),
       'clis.login': async (params) => this.login(params?.kind, params?.account),
       'clis.models': async (p) => this.cliModels(p?.kind, p?.account, p?.refresh === true),
@@ -938,6 +996,8 @@ export class Core {
   }
 
   emit<E extends EventName>(event: E, data: CoreEvents[E]): void {
+    // An agent started or ended somewhere: friends hear how many are at work.
+    if (event === 'job.updated') this.helloSoon();
     // A workspace in the background keeps working, but only the open one talks to the window.
     if (this.scope && this.scope.id !== this.currentId() && !GLOBAL_EVENTS.has(event)) return;
     for (const peer of this.peers) peer.send({ event, data });
@@ -958,6 +1018,8 @@ export class Core {
   }
 
   shutdown(): void {
+    clearInterval(this.networkTimer);
+    clearTimeout(this.helloTimer);
     this.closeAll();
     this.connectors.close();
     this.phone?.close();
@@ -966,6 +1028,10 @@ export class Core {
   /** One request from outside the window (a phone): its answer frame. */
   async answer(frame: unknown): Promise<Frame> {
     if (!isRequest(frame)) return { id: 0, error: { code: 'bad_request', message: 'frame' } };
+    // A phone reaches this computer over the very network these would leave.
+    if (frame.method === 'friends.connect' || frame.method === 'friends.back') {
+      return { id: frame.id, error: { code: 'not_allowed', message: frame.method } };
+    }
     let reply: Frame = { id: frame.id, error: { code: 'internal', message: 'no answer' } };
     await this.handle({ send: (f) => (reply = f), onFrame: () => {} }, frame);
     return reply;
@@ -1643,11 +1709,17 @@ export class Core {
           signer,
           peers: this.peerClient(signer),
           onIngested: (events) => inWs(() => this.afterIngest(ref.ws, events)),
+          hello: () => this.hello(ref.ws),
+          onHello: (device, note) => this.takeHello(ref.ws, device, note),
           onReach: (device, ok) => {
             if (this.reach.get(device) !== ok) {
+              const shown = this.shown(device);
               this.reach.set(device, ok);
+              if (!ok) this.heard.delete(device);
+              this.shownChanged(device, shown);
               inWs(() => this.changed());
             }
+            if (ok) this.friendMet(ref.ws, device);
           },
           onDelivered: (at) => {
             const before = Number(store.meta('delivered') ?? 0);
@@ -1659,7 +1731,7 @@ export class Core {
             ref.ws.delivering = true;
             if (first || (sent > before && sent <= at)) inWs(() => this.changed());
           },
-          seeds: () => this.teams().find((t) => t.id === id)?.seeds ?? [],
+          seeds: () => this.seedsOf(id),
           beforeRound: () =>
             inWs(() => {
               this.renewCertificates(ref.ws);
@@ -1709,6 +1781,7 @@ export class Core {
     this.peerServer?.close();
     this.peerServer = undefined;
     this.peerAddress = undefined;
+    this.peerHost = undefined;
     this.pictureStore = undefined;
     for (const ws of this.open.values()) {
       ws.sync?.stop();
@@ -1747,11 +1820,7 @@ export class Core {
             name: profile?.name || m.name,
             role: m.role,
             me: m.device === this.deviceId,
-            ...(m.device === this.deviceId
-              ? { online: true }
-              : this.reach.has(m.device)
-                ? { online: this.reach.get(m.device) === true }
-                : {}),
+            ...(m.device === this.deviceId ? { online: true } : this.shown(m.device)),
             ...(profile ? { profile } : {}),
             ...(carried.length ? { roles: carried } : {}),
           };
@@ -1911,15 +1980,7 @@ export class Core {
   private ensurePeer(): Promise<void> {
     this.peerStarting ??= (async () => {
       if (!this.peerServer) {
-        const host =
-          this.opts.peer?.host ??
-          (
-            await tailscaleStatus({
-              ...(this.opts.runner ? { runner: this.opts.runner } : {}),
-              ...(this.opts.env ? { env: this.opts.env } : {}),
-              ...(this.opts.platform ? { platform: this.opts.platform } : {}),
-            })
-          ).ip;
+        const host = this.opts.peer?.host ?? (await this.readNetwork(false)).ip;
         if (!host) return;
         const server = new PeerServer({
           open: new Set(['/v1/join', '/v1/join/status', '/v1/invite/peek', '/v1/friend/ask', '/v1/friend/status']),
@@ -1929,6 +1990,7 @@ export class Core {
         try {
           this.peerAddress = await server.listen(host, this.opts.peer?.port ?? PEER_PORT);
           this.peerServer = server;
+          this.peerHost = host;
         } catch {
           return;
         }
@@ -1993,7 +2055,9 @@ export class Core {
     }
     if (req.path === '/v1/sync') {
       ws.sync.kick();
-      return ws.sync.serve((body.heads ?? {}) as Record<string, number>);
+      // Told with the first page of an exchange; an app from before presence says nothing and hears it unread.
+      if (body.hello !== undefined) this.takeHello(ws, req.device, body.hello);
+      return { ...ws.sync.serve((body.heads ?? {}) as Record<string, number>), hello: this.hello(ws) };
     }
     if (req.path === '/v1/push') {
       const events = Array.isArray(body.events) ? (body.events as SignedEvent[]).slice(0, 1000) : [];
@@ -2162,7 +2226,7 @@ export class Core {
       name: look.name,
       about: look.about,
       members: members.length,
-      online: members.filter((m) => m.device === this.deviceId || this.reach.get(m.device) === true).length,
+      online: members.filter((m) => m.device === this.deviceId || this.shown(m.device).online).length,
       ...(icon ? { icon } : {}),
     };
   }
@@ -2334,6 +2398,10 @@ export class Core {
       this.takeStatus(ws, device, body.status);
       return;
     }
+    if (body.kind === 'presence') {
+      this.takeHello(ws, device, body.note);
+      return;
+    }
     if (body.kind === 'typing' && typeof body.channelId === 'string' && ws.store.channel(body.channelId)) {
       const name = ws.membership?.member(device)?.name ?? String(body.name ?? '').slice(0, 40);
       this.emit('person.typing', { channelId: body.channelId, device, name });
@@ -2474,27 +2542,238 @@ export class Core {
   private friendsState(): FriendsState {
     const { asks, sent } = this.friendRequests.read();
     const me = this.ownCard();
+    const { current } = this.network;
+    const back = this.friendsSeen.back();
     return {
       ...(me ? { code: makeFriendCode(me) } : {}),
-      friends: this.teams().flatMap((t) =>
-        t.dm && !t.joining && !t.denied
-          ? [
-              {
-                device: t.dm.device,
-                name: t.dm.name,
-                workspace: t.id,
-                ...(t.dm.avatar ? { avatar: t.dm.avatar } : {}),
-                ...(this.reach.has(t.dm.device) ? { online: this.reach.get(t.dm.device) === true } : {}),
-              },
-            ]
-          : [],
-      ),
+      friends: this.teams().flatMap((t) => (t.dm && !t.joining && !t.denied ? [this.friendOf(t.id, t.dm)] : [])),
       requests: asks
         .filter((a) => a.state === 'pending')
         .sort((a, b) => a.at - b.at)
         .map(({ id, device, name, at }) => ({ id, device, name, at })),
       sent: sent.map(({ device, name, at }) => ({ device, name, at })),
+      ...(current || back
+        ? { network: { ...(current ? { current } : {}), ...(back && back !== current ? { back } : {}) } }
+        : {}),
     };
+  }
+
+  /** A friend with their profile as this computer keeps it, so they are shown in full while they are away. */
+  private friendOf(workspace: string, dm: NonNullable<TeamEntry['dm']>): Friend {
+    const profile = this.load(workspace).store.profile(dm.device);
+    const seen = this.friendsSeen.of(dm.device);
+    const shown = this.shown(dm.device);
+    const activity = shown.online ? this.heard.get(dm.device)?.activity : undefined;
+    // Reached, but shown as offline by their own choice: they are not somewhere else.
+    const elsewhere =
+      this.reach.get(dm.device) === true
+        ? undefined
+        : friendElsewhere(seen, this.network.current, this.network.accounts);
+    return {
+      device: dm.device,
+      name: dm.name,
+      workspace,
+      ...(dm.avatar ? { avatar: dm.avatar } : {}),
+      ...(profile ? { profile } : {}),
+      ...shown,
+      ...(activity ? { activity } : {}),
+      ...(seen.at !== undefined ? { lastSeen: seen.at } : {}),
+      ...(elsewhere ? { elsewhere } : {}),
+    };
+  }
+
+  // ---------------------------------------------------------------- presence and activity (5.31)
+
+  /** How a member is shown: reached or not, unless their app said how; an unreached one is plainly offline. */
+  private shown(device: string): { online?: boolean; presence?: ShownPresence } {
+    if (!this.reach.has(device)) return {};
+    if (this.reach.get(device) !== true) return { online: false };
+    const presence = this.heard.get(device)?.presence;
+    return { online: presence !== 'offline', ...(presence ? { presence } : {}) };
+  }
+
+  /** This person's agents at work in every workspace here, as two numbers. */
+  private ownActivity(): FriendActivity | undefined {
+    const jobs = [...this.open.values()].flatMap((ws) => ws.jobs.active());
+    if (jobs.length === 0) return undefined;
+    return { agents: new Set(jobs.map((j) => j.agentId)).size, since: Math.min(...jobs.map((j) => j.started)) };
+  }
+
+  /** What this app tells the members of a workspace about its person; only friends hear about the agents. */
+  private hello(ws: Workspace): PresenceNote {
+    const settings = this.settings.get();
+    const presence = shownPresence(settings.presence);
+    const activity =
+      presence !== 'offline' && settings.shareActivity && this.dmOf(ws.id) ? this.ownActivity() : undefined;
+    return { presence, ...(activity ? { activity } : {}) };
+  }
+
+  private sayHello(): void {
+    this.helloSaid = canonical(this.ownActivity() ?? {});
+    for (const ws of this.open.values()) {
+      if (ws.kind === 'team') this.live(ws, { kind: 'presence', note: this.hello(ws) });
+    }
+  }
+
+  /** A job changed: friends hear it when the number of agents at work did. */
+  private helloSoon(): void {
+    this.helloTimer ??= setTimeout(() => {
+      this.helloTimer = undefined;
+      if (canonical(this.ownActivity() ?? {}) !== this.helloSaid) this.sayHello();
+    }, 500);
+    this.helloTimer.unref?.();
+  }
+
+  /** A member's app said how its person is; checked, kept in memory, shown. */
+  private takeHello(ws: Workspace, device: string, raw: unknown): void {
+    if (device === this.deviceId) return;
+    const note = cleanPresenceNote(raw, Date.now());
+    const before = this.heard.get(device);
+    // Only a conversation between friends speaks of agents; a shared team workspace leaves what it said.
+    const activity = this.dmOf(ws.id) ? note?.activity : note?.presence === 'offline' ? undefined : before?.activity;
+    const next = note && { presence: note.presence, ...(activity ? { activity } : {}) };
+    if (canonical(next ?? {}) === canonical(before ?? {})) return;
+    const shown = this.shown(device);
+    if (next) this.heard.set(device, next);
+    else this.heard.delete(device);
+    this.shownChanged(device, shown);
+    this.within(ws, () => this.changed());
+  }
+
+  /** After how a member is shown may have changed: the friends hear it, and when one was last online is kept. */
+  private shownChanged(device: string, before: { online?: boolean }): void {
+    if (!this.isFriend(device)) return;
+    if (before.online || this.shown(device).online) this.friendsSeen.online(device, Date.now());
+    this.friendsChanged();
+  }
+
+  // ---------------------------------------------------------------- Tailscale networks and friends (5.31)
+
+  private tailscale(): TailscaleOptions {
+    return {
+      ...(this.opts.runner ? { runner: this.opts.runner } : {}),
+      ...(this.opts.env ? { env: this.opts.env } : {}),
+      ...(this.opts.platform ? { platform: this.opts.platform } : {}),
+    };
+  }
+
+  /** Reads which network this computer is on, and (for the friends page) the accounts it could switch to. */
+  private async readNetwork(accounts = true): Promise<TailscaleInfo> {
+    const [status, saved] = await Promise.all([
+      tailscaleStatus(this.tailscale()),
+      accounts ? tailscaleAccounts(this.tailscale()) : this.network.accounts,
+    ]);
+    this.network = {
+      ...(status.state === 'running' && status.tailnet ? { current: status.tailnet } : {}),
+      accounts: saved,
+    };
+    return status;
+  }
+
+  /** The friend answered on this network: where to look for them later. */
+  private friendMet(ws: Workspace, device: string): void {
+    if (this.dmOf(ws.id)?.device !== device) return;
+    const { current } = this.network;
+    const address = ws.store.endpoints()[device]?.[0];
+    if (!current || !address || !peerTarget(address, this.loopbackPeers())) return;
+    // Switched outside the app a moment ago: this answer may belong to either network.
+    if (this.peerHost && !this.opts.peer?.host && !ownAddresses().includes(this.peerHost)) return;
+    this.friendsSeen.met(device, current, address, Date.now());
+  }
+
+  /** Addresses to try when no member answers at theirs: the inviter's, and where a friend was on this network. */
+  private seedsOf(wsId: string): string[] {
+    const team = this.teams().find((t) => t.id === wsId);
+    const known = team?.dm && this.network.current;
+    const met = known ? this.friendsSeen.of(team.dm?.device ?? '').nets[known]?.address : undefined;
+    return [...new Set([...(met ? [met] : []), ...(team?.seeds ?? [])])];
+  }
+
+  /**
+   * Tailscale can give this computer another address while the app runs: another account, or Tailscale started
+   * after the app. The addresses are looked at first; Tailscale is asked only when they say something changed.
+   */
+  private async watchNetwork(): Promise<void> {
+    if (this.opts.peer?.host || this.switching) return;
+    const own = ownAddresses();
+    if (this.peerHost) {
+      if (!own.includes(this.peerHost)) await this.refreshNetwork();
+    } else if (own.length > 0 && (this.teams().length > 0 || this.friendRequests.read().on)) {
+      await this.ensurePeer();
+    }
+  }
+
+  /** On another address: listens there, tells every workspace, and looks for everyone again. */
+  private async refreshNetwork(): Promise<void> {
+    const before = this.network.current;
+    const status = await this.readNetwork();
+    const moved = !this.opts.peer?.host && Boolean(status.ip) && status.ip !== this.peerHost;
+    if (moved) {
+      this.peerServer?.close();
+      this.peerServer = undefined;
+      this.peerAddress = undefined;
+      this.peerHost = undefined;
+    }
+    if (!moved && before === this.network.current) return;
+    // Nobody is known to be here until they answer on this network.
+    for (const device of [...this.reach.keys()]) {
+      const shown = this.shown(device);
+      this.reach.set(device, false);
+      this.heard.delete(device);
+      if (shown.online) this.shownChanged(device, shown);
+    }
+    await this.ensurePeer();
+    for (const ws of this.open.values()) ws.sync?.kick();
+    this.changed();
+    this.friendsChanged();
+  }
+
+  /** Switches to the network a friend was last reached on. The person confirmed it in the window. */
+  private async connectFriend(device: unknown): Promise<FriendsState> {
+    const entry = this.teams().find((t) => t.dm && t.dm.device === device);
+    if (!entry?.dm) throw new CoreError('not_found');
+    const network = lastNetwork(this.friendsSeen.of(entry.dm.device));
+    if (!network) throw new CoreError('network_unknown');
+    await this.switchNetwork(network);
+    const sync = this.load(entry.id).sync;
+    // The way to them may take a moment to open: one round now, another shortly after.
+    await Promise.race([sync?.round(), new Promise((r) => setTimeout(r, 4000))]);
+    sync?.kick(3000);
+    return this.friendsState();
+  }
+
+  private async networkBack(): Promise<FriendsState> {
+    const back = this.friendsSeen.back();
+    if (!back) throw new CoreError('not_found');
+    await this.switchNetwork(back);
+    return this.friendsState();
+  }
+
+  private async switchNetwork(network: string): Promise<void> {
+    if (this.switching) throw new CoreError('network_failed', 'busy');
+    this.switching = true;
+    try {
+      await this.readNetwork();
+      const from = this.network.current;
+      if (from === network) {
+        // Switched outside the app already: only look again.
+        if (this.friendsSeen.back() === network) this.friendsSeen.setBack(undefined);
+        await this.refreshNetwork();
+        return;
+      }
+      const account = this.network.accounts.find((a) => a.tailnet === network);
+      if (!account) throw new CoreError('network_unknown');
+      const returning = this.friendsSeen.back() === network;
+      // Kept before the switch: the way back has to survive the app closing in between.
+      if (from && !returning) this.friendsSeen.setBack(from);
+      const done = await tailscaleSwitch(account, this.tailscale());
+      await this.refreshNetwork();
+      if (this.network.current === this.friendsSeen.back()) this.friendsSeen.setBack(undefined);
+      this.friendsChanged();
+      if (!done) throw new CoreError('network_failed');
+    } finally {
+      this.switching = false;
+    }
   }
 
   private friendsChanged(): FriendsState {
@@ -2689,7 +2968,11 @@ export class Core {
       name: profile.name || entry.dm.name,
       ...(profile.avatar ? { avatar: profile.avatar } : {}),
     };
-    if (canonical(dm) === canonical(entry.dm)) return;
+    if (canonical(dm) === canonical(entry.dm)) {
+      // The rest of the profile may be new: the friends page reads them from the profile.
+      this.friendsChanged();
+      return;
+    }
     ws.store.setMeta('name', dm.name);
     this.saveTeams(teams.map((t) => (t.id === ws.id ? { ...t, name: dm.name, dm } : t)));
     this.friendsChanged();
@@ -2700,6 +2983,7 @@ export class Core {
     const entry = this.teams().find((t) => t.dm && t.dm.device === device);
     if (!entry) throw new CoreError('not_found');
     this.dropWorkspace(entry.id);
+    this.friendsSeen.forget(String(device));
     return this.friendsChanged();
   }
 
