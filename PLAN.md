@@ -93,25 +93,6 @@ From the Q&A on 2026-10-16.
 | Updates | Installers built by CI, updates from GitHub Releases |
 | Left out | Driving a model's web app headless (terms of service); a research tab of its own (web research comes through connectors) |
 
-### 5.31 The friends page, presence, and friends on other networks (2026-12-22, Kaan)
-
-- **The page** (a view, from the friends button on the rail): Online, All, Pending, Add a friend; the direct
-  conversations stand in the channel list's place, and from 1180 px "Active now" in the crew's.
-- **Presence** is a setting (`presence`): online, working, busy, do not disturb, invisible. It travels as a passing
-  note with every sync and at once when it changes (`/v1/live`), signed like the rest, never stored in a workspace,
-  checked by `cleanPresenceNote`. Invisible is told as `offline`; an older app ignores the note and goes on showing
-  whoever it reaches as online. Each mark has a shape of its own.
-- **Activity** goes to friends only, as two numbers: how many agents work and since when (`shareActivity`). No task,
-  project, channel or workspace name.
-- **What is remembered of a friend** (`<app>/friends-seen.json`, never sent): last time online, and the Tailscale
-  networks they were reached on with their address there. Their profile is in the conversation's own log.
-- **Connect**: online means both are on one tailnet. For an unreached friend last met on another one, the person can
-  switch this computer to its saved account (`tailscale switch`), after a question that names the network and what
-  drops. Never without a click, never from a phone (it comes in over that network). The network left is kept for the
-  way back.
-- After any change of the Tailscale address the app listens on the new one and tells its workspaces. Two friends who
-  both moved to a network where they never met cannot find each other until they meet on a known one.
-
 ## 5. The product
 
 ### 5.1 First run (launcher)
@@ -711,6 +692,25 @@ findable where people look. Spec: `docs/specs/2026-12-17-agent-cards.md`.
   dropped, matching), `packages/core/test/customize.test.ts` (summary styles, an old edited template, own template,
   examples, the greeting, knowledge in a turn only when called up); `e2e/layout.mjs` (tabs, a note, the summary).
 
+
+### 5.31 The friends page, presence, and friends on other networks (2026-12-22, Kaan)
+
+- **The page** (a view, from the friends button on the rail): Online, All, Pending, Add a friend; the direct
+  conversations stand in the channel list's place, and from 1180 px "Active now" in the crew's.
+- **Presence** is a setting (`presence`): online, working, busy, do not disturb, invisible. It travels as a passing
+  note with every sync and at once when it changes (`/v1/live`), signed like the rest, never stored in a workspace,
+  checked by `cleanPresenceNote`. Invisible is told as `offline`; an older app ignores the note and goes on showing
+  whoever it reaches as online. Each mark has a shape of its own.
+- **Activity** goes to friends only, as two numbers: how many agents work and since when (`shareActivity`). No task,
+  project, channel or workspace name.
+- **What is remembered of a friend** (`<app>/friends-seen.json`, never sent): last time online, and the Tailscale
+  networks they were reached on with their address there. Their profile is in the conversation's own log.
+- **Connect**: online means both are on one tailnet. For an unreached friend last met on another one, the person can
+  switch this computer to its saved account (`tailscale switch`), after a question that names the network and what
+  drops. Never without a click, never from a phone (it comes in over that network). The network left is kept for the
+  way back.
+- After any change of the Tailscale address the app listens on the new one and tells its workspaces. Two friends who
+  both moved to a network where they never met cannot find each other until they meet on a known one.
 
 ### 6.1 Stack
 
