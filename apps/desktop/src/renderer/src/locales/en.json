@@ -294,6 +294,7 @@
     "invalid_agent": "Agent not saved: a field is missing or invalid.",
     "handle_taken": "This name is in use.",
     "folder_missing": "Folder not found.",
+    "file_missing": "The file was not found on this device.",
     "cli_missing": "The CLI was not found on this computer.",
     "busy": "The job is no longer running.",
     "provider_bad_url": "Address refused: https is required; http only for this computer, the local network and Tailscale.",

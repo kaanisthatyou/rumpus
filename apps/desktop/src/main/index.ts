@@ -23,6 +23,7 @@ import {
 } from 'electron';
 import type { BackgroundSettings, ReportToast, UpdateState } from '../shared/bridge.js';
 import { Identity } from './identity.js';
+import { openFileLink } from './links.js';
 import { errorCode, Providers } from './providers.js';
 import { attachSecrets } from './secrets.js';
 import { Updater } from './updater.js';
@@ -390,8 +391,9 @@ function registerIpc(): void {
     return true;
   });
   handle('shell:openExternal', async (_e, url) => {
-    if (typeof url === 'string' && /^https:\/\//.test(url)) await shell.openExternal(url);
+    if (typeof url === 'string' && /^https?:\/\//i.test(url)) await shell.openExternal(url);
   });
+  handle('shell:openFile', (_e, url) => openFileLink(url, shell));
   handle('shell:openFolder', async (_e, path) => {
     // Folders only: a file path could start a program.
     if (typeof path === 'string' && statSync(path, { throwIfNoEntry: false })?.isDirectory())

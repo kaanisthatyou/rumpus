@@ -105,8 +105,10 @@ function webBridge(): RumpusBridge {
     shell: {
       pickFolder: async () => null,
       openExternal: async (url) => {
-        if (/^https:\/\//.test(url)) window.open(url, '_blank', 'noopener');
+        if (/^https?:\/\//i.test(url)) window.open(url, '_blank', 'noopener');
       },
+      // The files are on the PC, not on the phone.
+      openFile: async () => false,
       openFolder: async () => {},
       copy: async (text) => {
         await navigator.clipboard?.writeText(text).catch(() => {});

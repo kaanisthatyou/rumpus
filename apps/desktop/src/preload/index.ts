@@ -11,6 +11,7 @@ const bridge: RumpusBridge = {
   shell: {
     pickFolder: () => ipcRenderer.invoke('shell:pickFolder'),
     openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
+    openFile: (url) => ipcRenderer.invoke('shell:openFile', url),
     openFolder: (path) => ipcRenderer.invoke('shell:openFolder', path),
     copy: (text) => ipcRenderer.invoke('shell:copy', text),
     saveFile: (name, data) => ipcRenderer.invoke('shell:saveFile', name, data),

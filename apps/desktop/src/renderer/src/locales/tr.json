@@ -294,6 +294,7 @@
     "invalid_agent": "Agent kaydedilemedi: eksik ya da geçersiz alan.",
     "handle_taken": "Bu ad kullanımda.",
     "folder_missing": "Klasör bulunamadı.",
+    "file_missing": "Dosya bu cihazda bulunamadı.",
     "cli_missing": "CLI bu bilgisayarda bulunamadı.",
     "busy": "İş artık çalışmıyor.",
     "provider_bad_url": "Adres kabul edilmedi: https gerekir; http yalnızca bu bilgisayar, yerel ağ ve Tailscale için.",

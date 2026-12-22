@@ -262,6 +262,11 @@
 .md a {
   color: var(--accent-ink);
 }
+.md-missing {
+  margin-left: 6px;
+  color: var(--bad);
+  font-size: 0.9em;
+}
 .md blockquote {
   padding-left: 10px;
   border-left: 2px solid var(--line-2);

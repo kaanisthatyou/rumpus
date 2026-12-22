@@ -6,6 +6,10 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+### Fixed
+- Links to files and folders in messages open: a folder in the file manager, a document or picture in its own program.
+  Programs and scripts are never run from a link; they are shown in their folder. `http://` links open too.
+
 ## [0.11.1] - 2026-12-21
 
 ### Added

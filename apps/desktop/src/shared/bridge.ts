@@ -52,6 +52,11 @@ export interface RumpusBridge {
   shell: {
     pickFolder(): Promise<string | null>;
     openExternal(url: string): Promise<void>;
+    /**
+     * Opens what a `file:` link names: a folder, or a document in its own program; any other file is shown in its
+     * folder and never run. False when this computer has no such file.
+     */
+    openFile(url: string): Promise<boolean>;
     /** Opens a folder in the system's file manager (folders only). */
     openFolder(path: string): Promise<void>;
     copy(text: string): Promise<void>;
