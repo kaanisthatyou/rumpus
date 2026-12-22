@@ -1001,6 +1001,10 @@ html[data-quick] #root {
   min-height: 0;
   overflow-y: auto;
 }
+/* A long list scrolls; its rows keep their height. */
+.side > :not(.grow) {
+  flex-shrink: 0;
+}
 .side__ws {
   display: flex;
   align-items: center;
