@@ -26,6 +26,8 @@
   --ok: #8be0a8;
   --warn: #f2c14e;
   --bad: #ff9f70;
+  /* A field that cannot be accepted: red in every theme and accent, unlike the softer --bad. */
+  --error: #ff6b6f;
   --on-accent: #0a0b0d;
   --shadow: 0 24px 64px -24px rgb(0 0 0 / 80%);
   /* The mark and Bub (mascot.tsx): an accent bubble with a graphite face on dark grounds. */
@@ -54,6 +56,7 @@
   --ok: #1e8a4c;
   --warn: #8a5f00;
   --bad: #c2410c;
+  --error: #cc2430;
   --on-accent: #0a0b0d;
   --shadow: 0 24px 64px -28px rgb(20 22 26 / 35%);
   /* On light grounds a graphite bubble with an accent face: a light accent alone does not hold on white. */
@@ -537,7 +540,7 @@ kbd,
 }
 .l-field__error {
   font-size: 12px;
-  color: var(--bad);
+  color: var(--error);
 }
 .l-input {
   height: 38px;
@@ -557,6 +560,12 @@ kbd,
 .l-input:focus {
   border-color: color-mix(in srgb, var(--accent) 70%, transparent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.l-input[aria-invalid='true'],
+.l-input[aria-invalid='true']:focus {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 18%, transparent);
 }
 
 .l-switch {

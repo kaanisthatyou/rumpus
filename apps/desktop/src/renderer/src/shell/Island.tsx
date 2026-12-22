@@ -310,8 +310,7 @@ export function Island() {
     });
   };
 
-  const spaceName = (w: WorkspaceSummary) =>
-    w.kind === 'personal' ? t('shell.workspace') : (w.friend?.name ?? w.name);
+  const spaceName = (w: WorkspaceSummary) => w.friend?.name ?? (w.name || t('shell.workspace'));
   const choose = async (id: string) => {
     if (id === workspace?.id) return;
     try {

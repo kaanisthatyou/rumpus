@@ -378,7 +378,15 @@
     "deleteChannel": "Delete #{{name}}",
     "deleteTitle": "Delete #{{name}}?",
     "deleteBody": "The channel and its messages are deleted. In a team workspace it goes for the other members too. This cannot be undone.",
-    "deleteAction": "Delete channel"
+    "deleteAction": "Delete channel",
+    "nameAs": "Saved as #{{name}}",
+    "nameError": {
+      "empty": "A name cannot be empty.",
+      "long": "At most {{max}} characters.",
+      "start": "Starts with a letter or a digit.",
+      "characters": "Only letters, digits and dashes.",
+      "taken": "A channel already has this name."
+    }
   },
   "groups": {
     "create": "Create group",
@@ -1625,7 +1633,13 @@
     "of": "Profile of {{name}}",
     "roles": "Roles",
     "online": "online",
-    "offline": "offline"
+    "offline": "offline",
+    "change": "Change",
+    "changeAvatar": "Change profile picture",
+    "changeBanner": "Change banner",
+    "mention": "Mention",
+    "owner": "Owner",
+    "modelDefault": "Default"
   },
   "wsForm": {
     "title": "Workspace",
@@ -1651,7 +1665,20 @@
     "delete": "Delete workspace",
     "deleteTitle": "Delete {{name}}?",
     "deleteBody": "The workspace is deleted from this computer: its channels, messages, jobs and records. Other members keep their own copies. Coming back takes a new invite.",
-    "deleteAction": "Delete workspace"
+    "deleteAction": "Delete workspace",
+    "personal": "Only on this computer"
+  },
+  "wsMenu": {
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "icon": "Change icon",
+    "iconRemove": "Remove icon",
+    "banner": "Change banner",
+    "bannerRemove": "Remove banner",
+    "edit": "Edit look",
+    "invite": "Invite",
+    "copyInvite": "Copy invite link",
+    "inviteCopied": "Invite link copied: editor, 24 hours"
   },
   "inviteCard": {
     "label": "Workspace invite",

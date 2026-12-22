@@ -198,6 +198,20 @@ const PATHS = {
     </>
   ),
   pin: <path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7" />,
+  at: (
+    <>
+      <circle cx="12" cy="12" r="3.6" />
+      <path d="M15.6 8.4v4.8a2.4 2.4 0 0 0 4.8 0V12a8.4 8.4 0 1 0-3.3 6.7" />
+    </>
+  ),
+  bell: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4" />,
+  bellOff: <path d="M6 16.5V11a6 6 0 0 1 1.2-3.6M10 5.3A6 6 0 0 1 18 11v3.5M4.5 18h12M10 20.5h4M4 4l16 16" />,
+  panelTop: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <path d="M3.5 10h17" />
+    </>
+  ),
   bolt: <path d="M13 3L5 13.5h6L10 21l8-10.5h-6z" />,
   panelLeft: (
     <>

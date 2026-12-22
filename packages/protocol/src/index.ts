@@ -109,6 +109,8 @@ const SETTINGS_FIELDS = {
   sidebar: z.boolean(),
   /** Channel groups this person closed in the list (groups are the workspace's; closing one is this person's). */
   closedGroups: z.array(z.string().max(40)).max(500),
+  /** Workspaces this person muted: no sounds, notifications or marks from them, except an approval that waits. */
+  mutedWorkspaces: z.array(z.string().max(40)).max(200),
   /** OS notifications while the app is in the background. */
   notifications: z.boolean(),
   /** Short sounds for a job that ended or waits, a request to join, another member's message. */
@@ -143,6 +145,7 @@ export const SettingsSchema = z.object({
   crew: SETTINGS_FIELDS.crew.default('panel'),
   sidebar: SETTINGS_FIELDS.sidebar.default(true),
   closedGroups: SETTINGS_FIELDS.closedGroups.default([]),
+  mutedWorkspaces: SETTINGS_FIELDS.mutedWorkspaces.default([]),
   notifications: SETTINGS_FIELDS.notifications.default(true),
   sounds: SETTINGS_FIELDS.sounds.default(true),
   agentFolder: SETTINGS_FIELDS.agentFolder.default(''),
@@ -217,6 +220,7 @@ export function defaultSettings(language: Language = 'en'): Settings {
     crew: 'panel',
     sidebar: true,
     closedGroups: [],
+    mutedWorkspaces: [],
     notifications: true,
     sounds: true,
     agentFolder: '',
@@ -387,10 +391,16 @@ export interface CoreMethods {
   'profile.picture': { params: { slot: PictureSlot; data: string | null }; result: Settings };
   /** A picture of a person or a workspace as a data URL; `not_found` while it has not arrived from its owner. */
   'blobs.get': { params: { blob: string }; result: string };
-  /** The open team workspace's name and the line about it (admins). */
-  'workspace.look': { params: { name?: string; about?: string }; result: WorkspaceState };
-  /** Sets or clears (null) the open team workspace's icon or banner (admins). */
-  'workspace.picture': { params: { slot: WorkspaceSlot; data: string | null }; result: WorkspaceState };
+  /**
+   * A workspace's name and the line about it: the personal one's (kept on this computer), or a team's (admins).
+   * Without `id`, the open one's.
+   */
+  'workspace.look': { params: { id?: string; name?: string; about?: string }; result: WorkspaceState };
+  /** Sets or clears (null) a workspace's icon or banner, like `workspace.look`. */
+  'workspace.picture': {
+    params: { id?: string; slot: WorkspaceSlot; data: string | null };
+    result: WorkspaceState;
+  };
   /** A role of the open team workspace: a name and a color for members (admins). It grants nothing. */
   'roles.save': { params: RoleInput; result: RoleTag };
   'roles.delete': { params: { id: string }; result: { ok: true } };
@@ -452,6 +462,8 @@ export interface CoreMethods {
   'nudges.stop': { params: { id: string }; result: { ok: true } };
   /** The person has the channel open: what is in it now counts as read. */
   'channels.read': { params: { channelId: string }; result: { ok: true } };
+  /** Everything in a workspace's channels counts as read, also in one that is not open. */
+  'workspaces.read': { params: { id: string }; result: { ok: true } };
   'overview.get': { params: undefined; result: Overview };
   /**
    * The report feed (PLAN.md 5.21), newest first: its messages before a moment, the jobs behind them, and this

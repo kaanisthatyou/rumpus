@@ -536,6 +536,8 @@ export interface WorkspaceSummary {
   state?: 'joining' | 'denied';
   /** The workspace's icon, when it has one. */
   icon?: ImageRef;
+  /** This person may change how it looks and invite people: the personal one, and a team's as an admin. */
+  manage?: boolean;
   /**
    * Set on a direct conversation with a friend (PLAN.md 5.20): a workspace of two, shown under the friends and
    * not among the workspaces. The friend's device, name and avatar.
@@ -593,10 +595,11 @@ export type ChannelGroup = z.infer<typeof ChannelGroupSchema>;
 
 export interface WorkspaceState {
   id: string;
+  /** Empty for a personal workspace nobody named. */
   name: string;
   kind: 'personal' | 'team';
   me: { id: string; name: string };
-  /** Team workspaces: a line about the workspace, its icon and banner, and its roles (names with a color). */
+  /** A line about the workspace, its icon and banner; in a team workspace its roles (names with a color) too. */
   about?: string;
   icon?: ImageRef;
   banner?: ImageRef;

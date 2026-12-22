@@ -1,11 +1,11 @@
-import { type CliKind, type Job, MEMBER_ROLES, type MemberRole } from '@rumpus/protocol';
+import { type CliKind, MEMBER_ROLES, type MemberRole } from '@rumpus/protocol';
 import { Avatar, Button, Icon, IconButton, type IconName, Kbd, Mark, popIn, stagger } from '@rumpus/ui';
-import type { TFunction } from 'i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RUNNABLE } from '../agents/AgentDialog';
 import { remoteOwner, runsHere } from '../agents/owner';
+import { stepText } from '../agents/step';
 import { Board } from '../board/Board';
 import { ChannelView } from '../channel/ChannelView';
 import { LiveView } from '../channel/LiveView';
@@ -17,12 +17,14 @@ import { OverviewView } from '../overview/OverviewView';
 import { AgentAvatar } from '../people/AgentAvatar';
 import {
   nameStyle,
+  openAdvisorCard,
   openAgentCard,
   PersonAvatar,
   PersonButton,
   personOf,
   useFace,
   WorkspaceIcon,
+  workspaceTitle,
 } from '../people/people';
 import { ProjectPage } from '../projects/ProjectView';
 import { RecordsView } from '../records/RecordsView';
@@ -34,6 +36,7 @@ import { FriendAvatar } from './FriendsDialog';
 import { loginAgents, loginTitle, QuotaBlock, quotaWindows, useMinuteTick, windowText } from './quota';
 import { useTaskbar } from './taskbar';
 import { askDeleteWorkspace } from './WorkspaceDialog';
+import { openWorkspaceMenu } from './workspaceMenu';
 
 const BOARD: { view: View; icon: IconName }[] = [
   { view: 'tasks', icon: 'tasks' },
@@ -67,6 +70,7 @@ function Rail({ onSettings }: { onSettings: () => void }) {
   const current = useApp((s) => s.workspace?.id);
   const openWorkspace = useApp((s) => s.openWorkspace);
   const activity = useApp((s) => s.activity);
+  const muted = useApp((s) => s.settings?.mutedWorkspaces);
   const sidebar = useApp((s) => s.settings?.sidebar !== false);
   const toggleSidebar = useApp((s) => s.toggleSidebar);
   const asking = useApp((s) => s.friends?.requests.length ?? 0);
@@ -80,8 +84,8 @@ function Rail({ onSettings }: { onSettings: () => void }) {
         <Mark size={32} />
       </div>
       {spaces.map((w) => {
-        const name = w.kind === 'personal' ? t('shell.workspace') : w.name;
-        const fresh = activity[w.id] === true && w.id !== current;
+        const name = workspaceTitle(t, w);
+        const fresh = activity[w.id] === true && w.id !== current && !muted?.includes(w.id);
         const note = w.state
           ? `${name} · ${t(`workspaces.state.${w.state}`)}`
           : fresh
@@ -98,11 +102,7 @@ function Rail({ onSettings }: { onSettings: () => void }) {
             // A join that was turned down can only be deleted; one still waiting can be neither opened nor deleted.
             disabled={w.state === 'joining'}
             onClick={() => (w.state === 'denied' ? askDeleteWorkspace(t, w) : void openWorkspace(w.id))}
-            onContextMenu={(e) => {
-              if (w.kind !== 'team' || w.state === 'joining') return;
-              e.preventDefault();
-              askDeleteWorkspace(t, w);
-            }}
+            onContextMenu={(e) => openWorkspaceMenu(e, t, w)}
           >
             <WorkspaceIcon name={name} icon={w.icon} />
             {fresh && <span className="ws__dot" aria-hidden="true" />}
@@ -132,7 +132,7 @@ function Rail({ onSettings }: { onSettings: () => void }) {
         {asking > 0 && <span className="ws__dot" aria-hidden="true" />}
       </button>
       {direct.map((w) => {
-        const fresh = activity[w.id] === true && w.id !== current;
+        const fresh = activity[w.id] === true && w.id !== current && !muted?.includes(w.id);
         const name = w.friend?.name ?? w.name;
         const note = fresh ? `${name} · ${t('workspaces.news')}` : name;
         return (
@@ -144,6 +144,7 @@ function Rail({ onSettings }: { onSettings: () => void }) {
             aria-current={w.id === current ? 'page' : undefined}
             title={note}
             onClick={() => void openWorkspace(w.id)}
+            onContextMenu={(e) => openWorkspaceMenu(e, t, w)}
           >
             <FriendAvatar
               name={name}
@@ -185,7 +186,7 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
   const waiting = Object.values(jobs)
     .filter((j) => j.state === 'attention' && runsHere(j, workspace))
     .sort((a, b) => a.started - b.started);
-  const banner = useFace(workspace?.kind === 'team' ? workspace.banner : undefined, false);
+  const banner = useFace(workspace?.banner, false);
   const mine = personOf(workspace, settings, workspace?.me.id ?? '');
   const running = new Set(
     Object.values(jobs)
@@ -198,8 +199,8 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
     <aside className="side" aria-label={t('shell.channels')}>
       {banner && <div className="side__banner" style={{ backgroundImage: `url("${banner}")` }} aria-hidden="true" />}
       <div className="side__ws">
-        <h1>{workspace?.kind === 'team' ? workspace.name : t('shell.workspace')}</h1>
-        {workspace?.kind === 'team' && !workspace.friend ? (
+        <h1>{workspaceTitle(t, workspace)}</h1>
+        {workspace && !workspace.friend ? (
           <IconButton
             size="sm"
             icon="chevronDown"
@@ -207,10 +208,10 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
             onClick={() => useApp.setState({ workspaceDialog: true })}
           />
         ) : (
-          <Icon name={workspace?.friend ? 'user' : 'chevronDown'} size={14} />
+          <Icon name="user" size={14} />
         )}
       </div>
-      {workspace?.kind === 'team' && workspace.about && <p className="side__about">{workspace.about}</p>}
+      {workspace?.about && <p className="side__about">{workspace.about}</p>}
       <div className="side__store">
         <span className="dot dot--ok" />
         {workspace?.friend
@@ -397,15 +398,6 @@ function PhoneBar({ onSettings }: { onSettings: () => void }) {
   );
 }
 
-/** What a working agent is doing right now: its running job's latest step. */
-function stepText(jobs: Record<string, Job>, agentId: string, t: TFunction): string {
-  const job = Object.values(jobs).find((j) => j.agentId === agentId && j.state === 'running');
-  const step = job?.steps.at(-1);
-  if (!step) return t('crew.running');
-  const label = t(`job.tool.${step.label}`, step.label);
-  return step.arg ? `${label} · ${step.arg}` : label;
-}
-
 /**
  * The crew as a strip of avatars: who is here and who is working, in the room one avatar takes. A click on an
  * agent opens its channel; the button on top opens the whole panel.
@@ -493,9 +485,20 @@ function CrewStrip({ covered }: { covered: boolean }) {
             const label = `${a.name} · ${writing ? t('advisor.writing') : t(`advisorForm.personalities.${a.personality}`)}`;
             return (
               <li key={a.id}>
-                <span className={`strip__who ${writing ? 'is-busy' : ''}`} role="img" aria-label={label} title={label}>
+                <button
+                  type="button"
+                  className={`strip__who ${writing ? 'is-busy' : ''}`}
+                  aria-label={label}
+                  title={label}
+                  data-card={a.id}
+                  onClick={(e) => openAdvisorCard(a.id, e)}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    openAdvisorCard(a.id, e);
+                  }}
+                >
                   <Avatar name={a.name} size={32} presence={writing ? 'busy' : a.chatter === 'off' ? 'off' : 'on'} />
-                </span>
+                </button>
               </li>
             );
           })}
@@ -770,7 +773,16 @@ function Crew({ over = false }: { over?: boolean }) {
             const writing = Object.values(typing).some((ids) => ids.includes(a.id));
             return (
               <motion.li key={a.id} variants={popIn} className="who who--advisor">
-                <div className="who__open">
+                <button
+                  type="button"
+                  className="who__open"
+                  data-card={a.id}
+                  onClick={(e) => openAdvisorCard(a.id, e)}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    openAdvisorCard(a.id, e);
+                  }}
+                >
                   <Avatar name={a.name} size={28} presence={writing ? 'busy' : a.chatter === 'off' ? 'off' : 'on'} />
                   <div className="who__text">
                     <b>
@@ -783,7 +795,7 @@ function Crew({ over = false }: { over?: boolean }) {
                       </span>
                     </span>
                   </div>
-                </div>
+                </button>
                 <IconButton
                   size="sm"
                   icon="settings"

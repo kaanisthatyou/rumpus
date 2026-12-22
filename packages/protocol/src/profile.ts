@@ -100,6 +100,24 @@ export function oneLine(text: string): string {
     .trim();
 }
 
+/** A channel's name as it is kept: lowercase, dashes for spaces (`İ` is `i`, whatever the system's language). */
+export function cleanChannelName(name: string): string {
+  return name.trim().replace(/İ/g, 'i').toLowerCase().replace(/\s+/g, '-');
+}
+
+/** Why a name cannot be a channel's; the UI has a line for each under `channel.nameError`. */
+export type ChannelNameProblem = 'empty' | 'long' | 'start' | 'characters' | 'taken';
+
+/** What keeps a typed name from being a channel's, checked the same way while it is typed and where it is saved. */
+export function channelNameProblem(name: string, taken: readonly string[] = []): ChannelNameProblem | undefined {
+  const clean = cleanChannelName(name);
+  if (!clean) return 'empty';
+  if (!/^[\p{Ll}\p{N}-]+$/u.test(clean)) return 'characters';
+  if (clean.startsWith('-')) return 'start';
+  if ([...clean].length > LIMITS.channelName) return 'long';
+  return taken.includes(clean) ? 'taken' : undefined;
+}
+
 /** A profile from anywhere (a peer's event, an old file): what does not check out is dropped, never trusted. */
 export function cleanProfile(raw: unknown): Profile {
   const r = (raw ?? {}) as Record<string, unknown>;
