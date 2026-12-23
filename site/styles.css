@@ -204,7 +204,8 @@ h2 {
 }
 
 .hero__title {
-  font: 800 clamp(58px, 12vw, 204px) / 0.9 var(--display);
+  /* the height counts too: the app's picture shows on the first screen of a laptop */
+  font: 800 clamp(58px, min(12vw, 14.5vh), 204px) / 0.9 var(--display);
   font-variation-settings: 'opsz' 96;
   letter-spacing: -0.035em;
   word-spacing: 0.1em;
@@ -241,7 +242,7 @@ h2 {
   position: absolute;
   right: -1%;
   top: 4%;
-  width: clamp(150px, 30vw, 470px);
+  width: clamp(150px, min(30vw, 42vh), 470px);
   padding: 0;
   border: 0;
   background: none;
@@ -401,7 +402,11 @@ h2 {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: clamp(20px, 4vw, 64px);
   align-items: start;
-  padding-top: clamp(26px, 3.4vw, 52px);
+  padding-top: clamp(22px, 2.6vw, 44px);
+}
+
+.hero__sub .hero__cta {
+  margin-top: 22px;
 }
 
 .hero__cta {
@@ -411,105 +416,44 @@ h2 {
   align-items: center;
 }
 
-.hero__note {
-  flex-basis: 100%;
+.hero__facts {
   display: grid;
-  justify-items: start;
-  gap: 6px;
-  font: 500 clamp(16px, 1.5vw, 20px) / 1.4 var(--mono);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  line-height: 1.45;
 }
 
-.hero__note > span {
-  opacity: 0.78;
-}
-
-/* The version, and its easter egg: on hover the 6 gives way to a VI that lights up like a neon sign, drawn here in
-   the page's own type (Kaan, 2026-11-23, after the GTA VI loading screen video). */
 .ver {
-  font: 800 clamp(28px, 2.8vw, 40px) / 1 var(--display);
-  letter-spacing: -1px;
-  color: var(--ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.ver__six {
-  position: relative;
-  display: inline-block;
-  transition: margin-right 0.3s var(--out);
-}
-
-.ver:hover .ver__six,
-.ver:focus-visible .ver__six {
-  margin-right: 0.72em;
-}
-
-.ver__d {
-  display: inline-block;
-  transition:
-    opacity 0.15s,
-    transform 0.25s var(--out);
-}
-
-@property --vi-fill {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-
-/* The VI arrives hollow (the lime shows through its outline), then fills from the bottom with a Miami sunset. The
-   upper layer is the page's lime down to the fill line, so what is not filled yet reads as empty. */
-.ver__vi {
-  --vi-fill: 0%;
-  position: absolute;
-  left: -0.04em;
-  bottom: -0.08em;
-  font-size: 1.32em;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: transparent;
-  background:
-    linear-gradient(to top, transparent var(--vi-fill), var(--lime) var(--vi-fill)),
-    linear-gradient(180deg, #5b2fd8 0%, #b23ad0 34%, #ff4f9a 64%, #ff8a7a 84%, #ffb36b 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-stroke: 1.5px #fff;
-  paint-order: stroke fill;
-  filter: drop-shadow(0 0 1px #1b0633) drop-shadow(0 0 1px #1b0633) drop-shadow(0 0 8px rgb(255 79 154 / 60%));
-  opacity: 0;
-  transform: scale(0.92);
-  transition:
-    opacity 0.3s var(--out),
-    transform 0.4s var(--out),
-    --vi-fill 0.15s;
-  pointer-events: none;
-}
-
-.ver:hover .ver__d,
-.ver:focus-visible .ver__d {
-  opacity: 0;
-  transform: scale(0.6);
-}
-
-.ver:hover .ver__vi,
-.ver:focus-visible .ver__vi {
-  --vi-fill: 100%;
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.3s var(--out),
-    transform 0.4s var(--out),
-    --vi-fill 1s cubic-bezier(0.45, 0, 0.25, 1) 0.45s;
+  font-weight: 700;
 }
 
 .hero__win {
   position: relative;
   z-index: 2;
-  margin-top: clamp(40px, 5.5vw, 84px);
+  margin-top: clamp(28px, 3vw, 56px);
   margin-bottom: calc(-1 * clamp(110px, 19vw, 300px));
   transform: perspective(1800px) rotateX(calc((1 - var(--p, 1)) * 16deg)) scale(calc(0.93 + var(--p, 1) * 0.07));
   transform-origin: 50% 0;
   filter: drop-shadow(0 40px 60px rgb(10 11 13 / 45%));
+}
+
+.hero__win video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: var(--ink);
+}
+
+.hero__win figcaption {
+  position: absolute;
+  top: 100%;
+  padding-top: 12px;
+  color: var(--mute);
+  font-size: 14px;
 }
 
 /* ------------------------------------------------------------ the room */
@@ -568,9 +512,10 @@ h2 {
 
 @media (min-width: 1040px) {
   .room {
-    /* one screen of scrolling per scene */
-    height: calc(100vh + 5 * 80vh);
-    padding-block: 0;
+    /* below the part of the hero's window that hangs into it, one screen of scrolling per scene */
+    --hang: calc(clamp(110px, 19vw, 300px) + 60px);
+    height: calc(var(--hang) + 100vh + 5 * 80vh);
+    padding-block: var(--hang) 0;
   }
 
   .room__pin {
@@ -906,7 +851,7 @@ h2 {
 
 .more {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(26px, 3vw, 44px) clamp(22px, 3vw, 48px);
   margin-top: clamp(60px, 8vw, 110px);
   margin-bottom: 0;
@@ -932,6 +877,10 @@ h2 {
 
 .more dd code {
   color: var(--paper);
+}
+
+.rest {
+  margin-top: clamp(28px, 4vw, 48px);
 }
 
 /* ------------------------------------------------------------ the end */
@@ -1051,7 +1000,7 @@ h2 {
   }
 
   .hero__top {
-    padding-top: clamp(70px, 22vw, 150px);
+    padding-top: clamp(60px, 17vw, 150px);
   }
 
   .end__bub {

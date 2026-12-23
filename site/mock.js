@@ -114,7 +114,7 @@ export const TEXT = {
     c1: 'Rate-limit the invite endpoint',
     c2: 'Flaky login test',
     c3: 'Phone layout: dark theme',
-    c4: 'Changelog for 0.9',
+    c4: 'Changelog for 0.12',
     c5: 'Undo for a job’s changes',
     c6: 'Date parser without the regex',
     t1: 'Pulled. The parser race is on my screen too.',
@@ -199,7 +199,7 @@ export const TEXT = {
     c1: 'Davet uç noktasına hız sınırı',
     c2: 'Arada kalan giriş testi',
     c3: 'Telefon düzeni: koyu tema',
-    c4: '0.9 değişiklik günlüğü',
+    c4: '0.12 değişiklik günlüğü',
     c5: 'Bir işin değişikliklerini geri alma',
     c6: 'Regex’siz tarih ayrıştırıcı',
     t1: 'Çektim. Ayrıştırıcı yarışı bende de görünüyor.',
@@ -330,7 +330,7 @@ const SCENES = {
   /** A team: another member gives a task to an agent that runs on its owner's computer. */
   team(t) {
     return (
-      msg('Arda', '14:05', [t.t1, `${at('claude')} ${t.t2}`], 0.2) +
+      msg('Deniz', '14:05', [t.t1, `${at('claude')} ${t.t2}`], 0.2) +
       card({
         t,
         name: 'Claude',
@@ -379,7 +379,7 @@ function crew(t) {
     <h6>${t.workers}</h6>${worker('Claude', 'Claude Code')}${worker('Codex', 'Codex')}
     <h6>${t.members}<i>2</i></h6>
     <div class="rw-who">${av('K', 'rw-av--on')}<div><b>Kaan <small>· ${t.thisDevice}</small></b><small>${t.admin}</small></div></div>
-    <div class="rw-who">${av('A', 'rw-av--on')}<div><b>Arda</b><small>${t.editor}</small></div></div>
+    <div class="rw-who">${av('D', 'rw-av--on')}<div><b>Deniz</b><small>${t.editor}</small></div></div>
     <div class="rw-quota"><b>${t.quota}</b><p><span>${t.h5}</span><i style="--v:37%"></i><span>%37</span></p><p><span>${t.week}</span><i style="--v:18%"></i><span>%18</span></p></div>
   </aside>`;
 }

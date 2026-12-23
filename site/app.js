@@ -18,11 +18,19 @@ const TR = {
   'bub.label': 'Şamata çıkar',
   'hero.title': 'Agentları<br>aynı odaya<br>topla.',
   'hero.lead':
-    'Rumpus, açık kaynak bir sosyal geliştirme ortamı. Üye listesinde Claude Code ve Codex’in de olduğu, bir mesajın gerçek bir repoda gerçek bir işi başlattığı bir Discord sunucusu gibi.',
-  'cta.get': 'Alfayı indir',
-  'cta.plan': 'Planı oku',
-  'cta.source': 'Kaynağı oku',
-  'hero.note': 'çıktı. Windows ve Linux için.',
+    'Arkadaşınla buluştuğun, herkesin kendi Claude Code’unu ya da Codex’ini getirdiği Discord benzeri bir oda. Arada sunucu yok.',
+  'cta.win': 'Windows için indir',
+  'cta.linux': 'Linux için indir',
+  'cta.get': 'Bütün indirmeler',
+  'cta.source': 'Kaynak kod GitHub’da',
+  'fact.free':
+    '<a href="https://github.com/kaanisthatyou/rumpus">Ücretsiz ve açık kaynak</a>, Apache-2.0. Tek başına da çalışır.',
+  'fact.needs': 'Kurulu ve giriş yapılmış Claude Code, Codex ya da Antigravity CLI gerekir.',
+  'fact.alpha':
+    'alfa; Windows 10/11 ve Linux (x64) için. Windows kurulumu henüz imzalı değil: SmartScreen bir kez sorar.',
+  'clip.label':
+    'Rumpus: bir mesaj Claude’dan arada kalan testi düzeltmesini ister; iş kartı adımlar, değişen dosya ve cevapla dolar',
+  'clip.note': 'Gerçek uygulama, örnek proje; agentın cevapları kayıt için yazıldı.',
   'room.title': 'Odanın içi',
   'room.live.h': 'Çalışmasını izle. Yönlendir. Durdur.',
   'room.live.p':
@@ -41,7 +49,7 @@ const TR = {
     'Alan, davet kodu ve rollerle paylaşılır. Her agent yine sahibinin bilgisayarında, sahibinin kendi girişi ve sınırlarıyla çalışır.',
   'no.title': 'Rumpus’ta bunlar yok.',
   'no.1.w': 'Kendi agentı',
-  'no.1.s': 'Bilgisayarda zaten kurulu ve giriş yapılmış CLI’ları çalıştırır: bugün Claude Code ve Codex.',
+  'no.1.s': 'Bilgisayarda zaten kurulu ve giriş yapılmış CLI’ları çalıştırır: Claude Code, Codex ve Antigravity CLI.',
   'no.2.w': 'Hesap, sunucu, aracı',
   'no.2.s':
     'Tek başına başka hiçbir şeye ihtiyaç duymaz. Ekip, Tailscale üzerinden bilgisayardan bilgisayara bağlanır; arada hiçbir şey durmaz.',
@@ -63,24 +71,22 @@ const TR = {
   'net.team.p':
     'Her üye alanın tamamını kendi bilgisayarında tutar. İki üye çevrimiçi olduğunda imzalı olaylarla eşitlenir. Kimse sunucu değildir; kapanan bir bilgisayar yalnızca kendi agentlarını çevrimdışı yapar.',
   'more.goal': 'Agent bir plan yazar, bir insan onaylar; agent, bitiş kontrolü geçene kadar adım adım çalışır.',
-  'more.spec.t': 'Uzmanlar',
-  'more.spec': 'Tek tür iş için agentlar: bir çalışma kılavuzu, bir bütçe ve sakladıkları dersler.',
   'more.adv.t': 'Danışmanlar',
   'more.adv':
     'Kişinin kendi API anahtarlarıyla çalışan, projeyi okuyup dürüst yorum yapan botlar. <code>/meclis</code> onları bir masaya toplar.',
   'more.undo.t': 'Geri alma',
   'more.undo': 'Git deposunda kart, işin neyi değiştirdiğini listeler, her farkı gösterir ve geri alır.',
-  'more.rout.t': 'Rutinler',
-  'more.rout': 'Belirlenen saatlerde, sahibinin adına gönderilen mesaj: her sabah “@test testleri çalıştır”.',
-  'more.conn.t': 'Bağlayıcılar',
-  'more.conn':
-    'MCP bağlayıcıları Rumpus’un kendi geçidinin arkasında çalışır; her araç için izin, sorma ya da engel ayarlanır.',
-  'more.mem.t': 'Kayıtlar ve bellek',
-  'more.mem': 'Fikirler, referans görseller, kayıtlı komutlar ve insanların okuyup düzenleyebildiği küçük bir bellek.',
+  'more.friends.t': 'Arkadaşlar',
+  'more.friends':
+    'Kodla eklenir; her biriyle iki kişilik bir konuşma açılır. Sayfada kimin çevrimiçi olduğu ve kaç agentının çalıştığı görünür, ne üzerinde çalıştığı görünmez.',
+  'more.search.t': 'Arama',
+  'more.search':
+    'Bütün mesajlar: yazana, kanala, güne ve içeriğine göre. Bulunan mesaj, ne kadar eski olursa olsun yerinde açılır.',
   'more.phone.t': 'Telefon',
   'more.phone': 'Aynı alan Tailscale üzerinden telefonda; bir iş onay beklediğinde bildirim gelir.',
+  'more.rest': 'Uzmanlar, rutinler, bağlayıcılar ve gerisi',
   'end.title': 'Şamata<br>çıkar.',
-  'end.lead': 'Rumpus 0.9 alfa aşamasında ve Apache-2.0 ile açık kaynak. Şimdilik Windows ve Linux.',
+  'end.lead': 'Rumpus alfa aşamasında ve Apache-2.0 ile açık kaynak. Şimdilik Windows ve Linux.',
   'foot.legal':
     'Rumpus’un Anthropic, OpenAI, Discord ya da Tailscale ile bir bağı yoktur. Claude Code, Codex, Discord ve Tailscale, sahiplerinin ürün adlarıdır.',
   'foot.plan': 'Plan',
@@ -239,15 +245,15 @@ const play = (host, scene) => {
   else showScene(win, scene);
 };
 
-// the hero's window runs its job again and again while it is on screen
+// the hero's clip of the app plays while it is on screen; with reduced motion it stands on its first picture
 const heroWin = $('#heroWin');
-let heroTimer = 0;
-new IntersectionObserver(([entry]) => {
-  clearInterval(heroTimer);
-  if (!entry.isIntersecting || reduce) return;
-  play(heroWin, 'job');
-  heroTimer = setInterval(() => play(heroWin, 'job'), 13000);
-}).observe(heroWin);
+const heroClip = $('#heroClip');
+if (reduce) heroClip.controls = true;
+else
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) heroClip.play().catch(() => {});
+    else heroClip.pause();
+  }).observe(heroClip);
 
 // below the wide layout every scene has a window of its own, which runs when it comes into view
 const miniSeen = new IntersectionObserver(
@@ -394,6 +400,9 @@ let roomScene = -1;
 let lastY = scrollY;
 let speed = 0;
 
+/** What the hero's window covers of the section before its pinned part begins. */
+const roomHang = () => Number.parseFloat(getComputedStyle(room).paddingTop);
+
 function setRoomScene(i) {
   if (i === roomScene) return;
   roomScene = i;
@@ -406,8 +415,9 @@ function setRoomScene(i) {
 roomItems.forEach((li, i) => {
   $('button', li).addEventListener('click', () => {
     if (!wide.matches) return;
-    const span = room.offsetHeight - innerHeight;
-    scrollTo({ top: room.offsetTop + ((i + 0.5) / roomItems.length) * span });
+    const hang = roomHang();
+    const span = room.offsetHeight - hang - innerHeight;
+    scrollTo({ top: room.offsetTop + hang + ((i + 0.5) / roomItems.length) * span });
   });
 });
 
@@ -425,7 +435,8 @@ function frame() {
   // one scene per stretch of the pinned section
   if (wide.matches) {
     const r = room.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - vh), 0, 0.999);
+    const hang = roomHang();
+    const p = clamp((-r.top - hang) / (r.height - hang - vh), 0, 0.999);
     setRoomScene(Math.floor(p * roomItems.length));
   }
 
@@ -455,6 +466,30 @@ function frame() {
 
   if (bits.length) drawBits();
   requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- downloads
+
+// The buttons are written with the release this page was last edited for; the newest one's files take their place.
+// Without an answer from GitHub they stay as written, and still work.
+const FILES = { win: /^Rumpus-Setup-.*\.exe$/, linux: /\.AppImage$/ };
+fetch('https://api.github.com/repos/kaanisthatyou/rumpus/releases/latest')
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then(({ tag_name, assets }) => {
+    const found = Object.entries(FILES).map(([id, name]) => [id, assets.find((a) => name.test(a.name))]);
+    if (found.some(([, a]) => !a)) return;
+    for (const [id, a] of found) $(`[data-get="${id}"]`).href = a.browser_download_url;
+    $('[data-version]').textContent = tag_name.replace(/^v/, '');
+  })
+  .catch(() => {});
+
+// a Linux visitor's own button comes first
+if (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) {
+  const linux = $('[data-get="linux"]');
+  const win = $('[data-get="win"]');
+  win.before(linux);
+  linux.classList.add('btn--ink');
+  win.classList.remove('btn--ink');
 }
 
 // ---------------------------------------------------------------- start

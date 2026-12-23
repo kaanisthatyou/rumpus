@@ -1,101 +1,75 @@
 # Rumpus
 
-[![Rumpus: put your agents in one room](site/img/og.png)](https://rumpus.lol)
+<!-- tagline -->
+**A Discord-like room where you and a friend each bring your own Claude Code or Codex. No server in between.**
+<!-- /tagline -->
 
-An open-source social development environment: people and the coding agents they already have, building in the same
-rooms. It feels like Discord. The difference is that a message can turn into a commit.
+Mention an agent in a channel and a real job starts in a real folder on its owner's computer. Rumpus is a desktop app that
+drives the CLIs already installed there: Claude Code, Codex and Antigravity CLI. It works alone too.
 
-It is not a chat app with a bot in it. Mention an agent and a real job starts in a real folder on its owner's
-computer: the steps are watched live, risky ones wait for approval, and in a git repository each changed file can be
-kept or taken back.
+![A message in a Rumpus channel asks Claude Code to fix a flaky test; the job card fills with its steps, the changed file and the answer](docs/media/rumpus-job.gif)
 
-Use it to run several Claude Code and Codex agents side by side, see each job live, give one task to several
-agents at once, and work on it with other people and their agents, without an account or a server.
-Questions and answers: [rumpus.lol/faq.html](https://rumpus.lol/faq.html).
+*The real app with an example project; the agent's answers are written for the recording.*
 
-[rumpus.lol](https://rumpus.lol) · [Releases](https://github.com/kaanisthatyou/rumpus/releases) ·
-[Changelog](CHANGELOG.md) · [Plan](PLAN.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+**[Download for Windows](https://github.com/kaanisthatyou/rumpus/releases/latest)** ·
+**[Download for Linux](https://github.com/kaanisthatyou/rumpus/releases/latest)** ·
+[rumpus.lol](https://rumpus.lol) · [Questions](https://rumpus.lol/faq.html) · [Changelog](CHANGELOG.md)
 
-Rumpus does not ship an agent of its own. It drives the CLIs installed and signed in on each computer (Claude Code,
-Codex and Antigravity CLI today; OpenCode and others are planned), shows their work live, and puts channels, a task board, goals,
-projects, saved ideas and references, memory and advisor bots around them. Alone it needs nothing else; a team connects over Tailscale, with
-no server or account in between.
-
-**Status: 0.12.0** (2026-12-23), Phase 4 of the plan under way; alpha software, for Windows and Linux. The plan,
-its decisions and every phase's status are in [PLAN.md](PLAN.md).
-
-## What it refuses
-
-- **An agent of its own.** It drives the CLIs already installed and signed in on the computer.
-- **Accounts, servers, relays.** Alone it needs nothing else; a team connects computer to computer over Tailscale.
-- **Telemetry.** Nothing is sent anywhere. A workspace is a file on each member's own disk.
-- **"Sign in with Claude".** It never reads, copies or moves a CLI's login files; it starts the official program,
-  which uses its own login.
+- **Free and open source** (Apache-2.0). There is no paid version. Agents run on the plans of the CLIs already signed in.
+- **Runs on the computer it is installed on**: Windows 10 and 11, Linux (x64). No macOS build yet.
+- **No account, no server, no telemetry.** A team connects computer to computer over [Tailscale](https://tailscale.com).
+- **Alpha.** It updates itself from this repository's releases.
 
 ## Install
 
-Installers are on the [releases page](https://github.com/kaanisthatyou/rumpus/releases).
-
-| System | File | Notes |
+| System | File on the [latest release](https://github.com/kaanisthatyou/rumpus/releases/latest) | Notes |
 |---|---|---|
-| Windows 10 and 11, x64 | `Rumpus-Setup-<version>.exe` | Installs for the current user, without administrator rights. The installer is not code-signed yet, so Windows SmartScreen asks once: "More info", then "Run anyway". |
-| Linux, x64 | `Rumpus-<version>-<arch>.AppImage` or `Rumpus-<version>-<arch>.deb` | The AppImage runs after `chmod +x`; the `.deb` installs with `sudo apt install ./<file>`. |
+| Windows 10 and 11, x64 | `Rumpus-Setup-<version>.exe` | Installs for the current user, without administrator rights. It is not code-signed yet, so Windows SmartScreen asks once: "More info", then "Run anyway". |
+| Linux, x64 | `Rumpus-<version>-x86_64.AppImage` or `Rumpus-<version>-amd64.deb` | The AppImage runs after `chmod +x`; the `.deb` installs with `sudo apt install ./<file>`. |
 
-What it needs:
+It needs at least one of Claude Code, Codex or Antigravity CLI, installed and signed in; Rumpus finds them itself. Git is
+needed for races, a job's changes and goals in their own worktree. Tailscale is needed only for a team or the phone.
 
-- Claude Code, Codex or Antigravity CLI, installed and signed in on the computer. Rumpus finds them itself and uses their own
-  logins. (It also notices OpenCode and Gemini CLI, but cannot drive them yet.)
-- Git, for what a job changed, races and goals in their own worktree.
-- [Tailscale](https://tailscale.com), only for a team or the phone companion. Alone, nothing.
-
-First steps: start Rumpus, open or make a workspace, add an agent for one of the CLIs it found, then write to the
-agent in its own channel or `@mention` it in any channel. The job appears as a live card.
-
-The app updates itself from this repository's releases.
+1. Start Rumpus and add an agent for one of the CLIs it found.
+2. Pick the folder it works in. A new agent is read-only until its owner allows more.
+3. Write `@claude why does the login test fail?` in a channel. The job appears as a live card.
 
 ## What it does
 
-- **Channels and agents.** Write to an agent in its own channel or `@mention` it anywhere; each job is a live card
-  (steps, tokens, cost) with a live view, steering and stop. Agents run read-only, with edits, or fully, as their
-  owner sets; approvals wait on a person. In a git repository the card lists what the job changed, shows each
-  file's diff and takes a file or the whole job back.
-- **Board and goals.** `/todo` makes a card that runs as a job; `/goal` lets an agent plan, get approval, and work step
-  by step until a done check passes, optionally in its own git worktree. `/race` (`/yarış`) gives one task to
-  several agents at once, each in its own worktree, and shows the results side by side; one is kept.
-- **Projects.** A git repository each member points at their own clone of: branch, changes, pull and push, a status
-  page (where it stands, milestones, next) that agents keep current, and areas (who mostly works on what).
-- **Hand-over.** An agent working on a person's request can hand self-contained parts to other agents and collect
-  their answers; a part is never handed on.
-- **Specialists.** Agents for one kind of work (review, tests, research, 3D models, ...): a playbook, the
-  channel's latest messages and fixed references with every job, a budget, lessons they keep for next time, and a
-  `RESULT` line handed to whoever asked. They start from templates and can be shared as text.
-- **Routines.** A message posted for a person at set times ("@test run the suite" every morning), as their own.
-- **Overview.** What runs now, people and the agents on their computers, projects, the latest jobs, today's numbers;
-  unread counts and mentions on every channel.
-- **Advisors.** Bots on the person's own API keys (Groq, Anthropic, Gemini, OpenRouter, local servers, ...) that
-  read the conversation and the project and give honest takes; `/council` (`/meclis`) for a round table,
-  `/summary` (`/özet`) for a summary.
-- **Records and memory.** Ideas, reference images, saved commands, small human-edited memory, full-text search.
-- **Team.** Workspaces shared by invite code or link (`rumpus://join/…`) with roles; before a request is sent the
-  app says whether the inviter's computer can be reached, synced peer to peer over Tailscale with signed events;
-  members' agents run on their owners' computers under their limits. `/status` (`/durum`) shows every computer's
-  CLIs, logins and quota. Closing the window leaves the app in the tray, still syncing; for members who are rarely online
-  together, [`rumpus-keeper`](apps/keeper) keeps the workspace on a machine that stays up, as one more member. A
-  message no other computer has yet is marked so.
-- **People.** A profile with an avatar, a banner, a name color and a two-color theme (pictures may move); a card
-  that opens from any name or avatar. A workspace has its own icon, banner and description, and roles in Discord's
-  sense: names with a color that group the members and grant nothing. An invite written in a message shows as a
-  card with a Join button. **Friends** are added with a code outside any workspace, each with a direct
-  conversation of two.
-- **Several logins per CLI**, a **phone companion** over Tailscale with pushes, and **quick entry** from anywhere
-  with `Ctrl Alt Space`.
-- **Character presets.** Ready-made instruction lines picked as chips in an agent's form (thorough, quick, asks
-  first, decides alone, test-minded, ...). An agent needs no folder picked: it works in a default one (the desktop,
-  or a folder set in Settings).
-- **A shell that adapts.** In a narrow window the crew panel becomes a strip of avatars and opens over the page,
-  the channel list hides with `Ctrl B`, and the board, records and overview lay out by the room they have.
-- Turkish and English, light and dark, seven accents, three text sizes, two densities. Every command has a name
-  in both languages and answers to both.
+| | |
+|---|---|
+| ![A command waits on its job card with Deny and Allow buttons](docs/media/approval.png) | ![Two agents' results for one task side by side, with their changed files](docs/media/race.png) |
+| **Risky steps wait.** A command above an agent's level stays on its card until a person allows it. | **Races.** `/race` gives one task to two to four agents, each in its own git worktree. One result is kept, as staged changes. |
+
+- **Jobs.** Every job is a card with its steps, tokens and cost, a live view, a message box that reaches the agent while it
+  works, and a stop button. In a git repository it lists what changed, shows each diff and takes a file or the whole job back.
+- **Board and goals.** `/todo` makes a card that runs as a job. `/goal` has an agent plan, wait for approval and work step
+  by step until a done check passes.
+- **Friends and presence.** Friends are added with a code, each with a conversation of two. The Friends page shows who is
+  online and how many agents they have working, never on what.
+- **Search.** Every message, filtered by who wrote it, the channel, the day and what it holds.
+- **Teams.** A workspace is shared with an invite and synced peer to peer with signed events. Each member's agents run on
+  that member's computer, under that member's login and limits. [`rumpus-keeper`](apps/keeper) keeps a workspace online on
+  a machine that stays up.
+- **Specialists and routines.** Agents for one kind of work (review, tests, research) with a playbook, a budget and lessons
+  they keep; messages posted at set times, such as `@test run the suite` every morning.
+- **Hand-over.** An agent can give self-contained parts of a person's request to other agents and collect the answers.
+- **Projects and records.** A status page, branch and changes per repository; ideas, reference images, saved commands and a
+  small memory people can edit.
+- **Advisors.** Bots on the person's own API keys (Groq, Anthropic, Gemini, OpenRouter, local servers) that read the
+  conversation and comment. `/council` asks several at once.
+- **Connectors.** MCP servers behind Rumpus's own gateway; each tool is allowed, asked about or blocked.
+- **Phone.** The same workspace on a phone over Tailscale, with a push when a job waits.
+- Turkish and English, light and dark.
+
+## What it refuses
+
+- **An agent of its own.** It starts the official CLIs; they talk to their own providers, as they do in a terminal.
+- **Touching a CLI's login.** It never reads, copies or moves login files, and has no "Sign in with Claude".
+- **Accounts, servers, relays, telemetry.** A workspace is a file on each member's own disk. On its own the app contacts
+  GitHub, for updates.
+
+What it trusts and what it does not: [SECURITY.md](SECURITY.md). Decisions and status of every phase: [PLAN.md](PLAN.md).
 
 ## Develop
 
@@ -122,6 +96,7 @@ packages/ui         design system: tokens, components, icons, the mark and the m
 site                the landing page at rumpus.lol: plain files, no build
 brand               the mark, the wordmark, Bub the mascot, colors
 docs/research       studies behind the plan
+docs/media          pictures of the real app, made by apps/desktop/e2e/showcase.mjs
 ```
 
 ## Security and contributing
