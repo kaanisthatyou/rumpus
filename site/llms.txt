@@ -2,7 +2,7 @@
 
 > Rumpus is a free, open-source (Apache-2.0) social development environment for the desktop, where people and the CLI coding agents they already use (Claude Code and OpenAI Codex today) work together in one place: channels, live job cards, a task board, goals, races between agents, specialists and advisor bots. It has no agent of its own, no account, no server and no telemetry: it drives the official CLIs installed and signed in on each computer, and a team connects computer to computer over Tailscale.
 
-Status: alpha, version 0.12.0 (2026-12-22), for Windows 10/11 and Linux (x64). No macOS build yet. The Windows installer is not code-signed yet.
+Status: alpha, version 0.12.0 (2026-12-23), for Windows 10/11 and Linux (x64). No macOS build yet. The Windows installer is not code-signed yet.
 
 ## What it is for
 
