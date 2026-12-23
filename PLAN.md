@@ -3,8 +3,8 @@
 Status: **0.9 alpha**, Phase 4 under way. Phases 0 to 3 are built (the solo core, advisors and goals, teams over
 Tailscale, the phone companion); Phase 4 has memory, projects with status pages, hand-over between agents, several
 CLI logins per computer, connectors with OAuth, specialists, routines, reports, races, profiles and friends. Voice
-is paused. The done-checks of every phase wait for real use by the owners; see the status blocks under section 8.
-Owners: Kaan and Arda.
+is paused. The done-checks of every phase wait for real use by the owner; see the status blocks under section 8.
+Owner: Kaan.
 
 Research behind this plan: `docs/research/` (Claude Desktop, Antigravity, Hermes Agent + Jan, CLI agents, platform:
 connectors, voice, networking). Theme: **Graphite & one accent** (section 7).
