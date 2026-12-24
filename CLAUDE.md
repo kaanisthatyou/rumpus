@@ -1,7 +1,7 @@
 # Rumpus — rules for Claude
 
 An open-source (Apache-2.0) desktop hub where people and the CLI coding agents they already have work together.
-It is the general version of roblox-factory's Fabrika app. Owners: Kaan and Arda. This repo is separate on
+It is the general version of roblox-factory's Fabrika app. Owner: Kaan. This repo is separate on
 purpose; never change roblox-factory for it.
 
 - Reply to the user in **Turkish**. Everything in the repo is **English**. The UI has both languages

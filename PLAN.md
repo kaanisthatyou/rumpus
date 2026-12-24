@@ -299,7 +299,7 @@ portal on Wayland, and one searchable panel (`Ctrl /`). Defaults:
   and counted among their waiting jobs. The end of a job is told for this computer's agents and for jobs this
   person asked for (a job carries whose request it is, `by`). Another member's message is announced under the
   name the workspace knows the device by, not the one the message carries; another member's agent or advisor
-  only when it names this person, and then with its owner ("Test (Arda)"). A person's own agents and advisors
+  only when it names this person, and then with its owner ("Test (Deniz)"). A person's own agents and advisors
   never notify them as if someone else spoke.
 - **Deleting asks first** (2026-11-16): a channel (Admins, from its header; the last one stays) and a workspace
   (Settings of the workspace, or a right-click on its icon in the rail; a turned-down join is deleted with a click)
@@ -936,7 +936,7 @@ Each phase ends with something installable that the two of you use for real.
 | **0. Foundation** | Theme choice, tokens and component kit, repo scaffold, CI, Electron shell, first-run launcher, i18n, signed installer, auto-update | An installable empty Rumpus updates itself |
 | **1. Solo core** | Channels, messages, records (ideas, references, commands), Claude Code and Codex drivers with job cards, live view, steering, stop, quota, login state, autonomy ladder, needs-attention inbox, `Ctrl K`, shortcuts, `/todo` board, MCP gateway with Rumpus's own tools, worker instruction templates and their editor | Kaan runs a real project from Rumpus for a week |
 | **2. Advisors and goals** | Provider presets and keys, advisor profiles with editable personality presets and chatter with budgets, `/council`, `/goal` with plan approval and comments, worktrees | A goal finishes on its own while the advisors comment |
-| **3. Team** | Peer sync over Tailscale, invites, approval, role certificates, members panel, cross-member jobs, notifications, phone companion | Kaan and Arda run a project together on Rumpus |
+| **3. Team** | Peer sync over Tailscale, invites, approval, role certificates, members panel, cross-member jobs, notifications, phone companion | Two people run a project together on Rumpus |
 | **4. Memory, voice, connectors** | Memory layers and recall line, voice (local and cloud, custom servers), connector store with OAuth and MCPB | A connector installs in one click and a job is started by voice |
 | **5. Public 1.0** | OpenCode and the generic ACP driver, Linux packages, docs site, contribution guide, security review | Strangers install and use it without help |
 
@@ -1128,9 +1128,9 @@ The details behind 5.11 and 6.5, decided before building.
   "Start the job" until the owner allows it. Job states (start, waiting, end) are signed `job.saved` events, so
   everyone sees the card ("Owner: Kaan"); steering, stopping, approving and the live view stay with the owner.
   Viewers cannot change the board, records or goals; goals and cards use only own agents; agents' own channels
-  belong to the agent's owner. Covered in the two-core unit test and `e2e/team.mjs` (Arda's mention runs Kaan's
+  belong to the agent's owner. Covered in the two-core unit test and `e2e/team.mjs` (one member's mention runs another's
   fake Claude Code and the answer comes back).
-  3.6. A live path between members (`/v1/live`, signed like the rest, never stored): "Arda is typing" under the
+  3.6. A live path between members (`/v1/live`, signed like the rest, never stored): "Deniz is typing" under the
   messages (at most every three seconds, at once again after a send), and another member's running job moving on
   everyone's card about once a second (only the agent's owner may report it). The members list shows who answered
   the last sync. A message from another member in a background workspace marks it in the rail; while Rumpus is in the
@@ -1150,7 +1150,7 @@ The details behind 5.11 and 6.5, decided before building.
   turns them on with one tap (a banner), its service worker shows them, and the PC sends one when a job waits for
   approval, someone asks to join, or another member writes, but never to a phone that has the app open; dead
   subscriptions are dropped. Tested against a stand-in push service that decrypts what it gets.
-  Phase 3 is built (2026-10-18). Left: the real test between Kaan's and Arda's computers over Tailscale (the
+  Phase 3 is built (2026-10-18). Left: the real test between two people's computers over Tailscale (the
   phase's done-check), and a real phone with HTTPS certificates turned on in the tailnet.
 - **Slices:** 3.1 several workspaces; 3.2 identity, signed log, last-writer-wins; 3.3 transport and sync between
   two apps (two `RUMPUS_HOME` instances on one PC in tests); 3.4 invites, roles, members panel; 3.5 cross-member
@@ -1186,7 +1186,7 @@ The details behind 5.11 and 6.5, decided before building.
   the answer (waiting up to 50 seconds per call). Refused for a job that is itself a part, for the agent itself, and
   past six parts per request; a part may start up to two hours after the handing job started. The message shows a
   "handed-over part" label. Covered by unit tests on one computer and between two (Kaan's agent hands a part to
-  Arda's, which runs capped at read on Arda's computer and answers back).
+  another member's, which runs capped at read on that member's computer and answers back).
 - 4.4 Several logins per CLI: Settings → Agents → Accounts adds an
   extra login of Claude Code or Codex on this computer. Each is a config folder of the CLI's own under
   `<app>/accounts/<id>` (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`), signed in with the CLI's own login opened there; its
@@ -1374,11 +1374,11 @@ The details behind 5.11 and 6.5, decided before building.
     folder changed) wrote to the closed database, an unhandled rejection that can end the core process; and one
     exchange gave at most 500 events, so a member back after a long time away needed several rounds and the
     undelivered mark would have been wrong.
-  Covered by `packages/core/test/keeper.test.ts` (Arda's app closed while Kaan writes, Kaan's closed before
-  Arda's opens: Arda gets it from the keeper alone, and the answer goes back the same way; the delivered mark),
+  Covered by `packages/core/test/keeper.test.ts` (one member's app closed while the other writes, the writer's closed before
+  the first one's opens: the message comes from the keeper alone, and the answer goes back the same way; the delivered mark),
   `apps/keeper/test` (the built bundle as a process: join, approval, a restart, a second keeper refused, the
   arguments), `sync.test.ts` (a stopped round, paging what is given) and `e2e/team.mjs` (the window hides to
-  the tray and still receives, the New line on return, the clock while Arda's app is closed and its end when it
+  the tray and still receives, the New line on return, the clock while the other member's app is closed and its end when it
   starts again).
 
 - 4.28 A look before going public (section 8, Phase 5's security review begun), 2026-11-12, asked by Kaan: the

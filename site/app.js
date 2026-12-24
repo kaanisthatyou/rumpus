@@ -23,11 +23,7 @@ const TR = {
   'cta.linux': 'Linux için indir',
   'cta.get': 'Bütün indirmeler',
   'cta.source': 'Kaynak kod GitHub’da',
-  'fact.free':
-    '<a href="https://github.com/kaanisthatyou/rumpus">Ücretsiz ve açık kaynak</a>, Apache-2.0. Tek başına da çalışır.',
-  'fact.needs': 'Kurulu ve giriş yapılmış Claude Code, Codex ya da Antigravity CLI gerekir.',
-  'fact.alpha':
-    'alfa; Windows 10/11 ve Linux (x64) için. Windows kurulumu henüz imzalı değil: SmartScreen bir kez sorar.',
+  'hero.note': 'çıktı. Windows ve Linux için.',
   'clip.label':
     'Rumpus: bir mesaj Claude’dan arada kalan testi düzeltmesini ister; iş kartı adımlar, değişen dosya ve cevapla dolar',
   'clip.note': 'Gerçek uygulama, örnek proje; agentın cevapları kayıt için yazıldı.',
