@@ -1,5 +1,5 @@
 // Message search (PLAN.md 5.29): the conditions of a search as SQL. Every value is a bound parameter.
-import { MESSAGE_HAS, type MessageFind, type MessageHas, searchTerms } from '@rumpus/protocol';
+import { FILES_CHANNEL, MESSAGE_HAS, type MessageFind, type MessageHas, searchTerms } from '@rumpus/protocol';
 
 /**
  * The full-text index of messages. The tokenizer folds case and accents but keeps the dotless ı a letter of its
@@ -35,13 +35,14 @@ export function ftsQuery(text: string): string {
 }
 
 const HAS_SQL: Record<MessageHas, string> = {
-  // Pictures an agent attached, and references with a picture that a person attached.
+  // Pictures sent or attached, and references with a picture that a person attached.
   image: `(json_array_length(m.extra, '$.images') > 0 OR EXISTS (
+    SELECT 1 FROM json_each(m.extra, '$.files') f WHERE json_extract(f.value, '$.mime') LIKE 'image/%') OR EXISTS (
     SELECT 1 FROM json_each(m.refs) x JOIN records r ON r.id = x.value
     WHERE r.deleted = 0 AND json_extract(r.data, '$.image.blob') IS NOT NULL))`,
   link: "(m.text LIKE '%http://%' OR m.text LIKE '%https://%')",
-  // A link to a file, or a Windows path.
-  file: "(m.text LIKE '%file://%' OR m.text GLOB '*[A-Za-z]:\\[A-Za-z0-9_.]*')",
+  // A file sent with it, a link to one, or a Windows path.
+  file: "(json_array_length(m.extra, '$.files') > 0 OR m.text LIKE '%file://%' OR m.text GLOB '*[A-Za-z]:\\[A-Za-z0-9_.]*')",
   code: "m.text LIKE '%```%'",
 };
 
@@ -82,10 +83,11 @@ export function findSql(find: MessageFind, deviceId: string): { sql: string; arg
   }
   if (where.length === 0) return undefined;
   // A deleted channel's messages lead nowhere, and an agent's reminder (5.23) is for one person only.
-  args.push(deviceId);
+  args.push(FILES_CHANNEL, deviceId);
   return {
     sql: `FROM messages m LEFT JOIN channels c ON c.id = m.channel_id
       WHERE m.deleted = 0 AND coalesce(c.deleted, 0) = 0 AND ${where.join(' AND ')}
+      AND m.channel_id <> ?
       AND coalesce(json_extract(m.extra, '$.nudge.for'), ?) = ?`,
     args: [...args, deviceId],
   };

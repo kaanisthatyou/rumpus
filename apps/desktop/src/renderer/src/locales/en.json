@@ -164,7 +164,8 @@
     "expandCrew": "Open the panel",
     "collapseCrew": "Narrow to a strip",
     "closeCrew": "Close the panel",
-    "reports": "Reports"
+    "reports": "Reports",
+    "depot": "Depot"
   },
   "settings": {
     "title": "Settings",
@@ -180,7 +181,8 @@
       "providers": "Providers",
       "phone": "Phone",
       "connectors": "Connectors",
-      "profile": "Profile"
+      "profile": "Profile",
+      "storage": "Storage"
     },
     "language": "Language",
     "dataFolder": "Data folder",
@@ -351,7 +353,11 @@
     "account_in_use": "An agent runs on this account. Use Sign in to renew its login, or give the agent another account first.",
     "reports_only": "This is a report channel: only routines and agents write in it.",
     "network_unknown": "No Tailscale account for this network is saved on this computer. The account is added in Tailscale first.",
-    "network_failed": "The Tailscale network could not be switched. The Tailscale app shows its state."
+    "network_failed": "The Tailscale network could not be switched. The Tailscale app shows its state.",
+    "file_too_large": "The file is larger than 2 GB.",
+    "file_empty": "The file is empty.",
+    "not_here": "The file is not on this computer yet.",
+    "folder_shared": "Another workspace keeps its files in this folder."
   },
   "channel": {
     "newSession": "New session",
@@ -1946,5 +1952,64 @@
     "invisibleHint": "Shown to others as offline.",
     "status": "Status text",
     "profile": "Open profile"
+  },
+  "files": {
+    "add": "Add files",
+    "attach": "Add a file or record",
+    "choose": "Choose files",
+    "search": "Search files",
+    "filter": "File type",
+    "filters": {
+      "all": "All",
+      "image": "Images",
+      "doc": "Documents",
+      "other": "Other"
+    },
+    "count_one": "{{count}} file",
+    "count_other": "{{count}} files",
+    "settings": "Depot settings",
+    "empty": "No files yet. A file dropped here or sent in a channel is listed here.",
+    "noMatch": "No matching files.",
+    "showMore": "Show more",
+    "drop": "Drop to add to the depot",
+    "dropChat": "Drop to send to #{{channel}}",
+    "download": "Download: {{name}}",
+    "saved": "Saved: {{path}}",
+    "showInFolder": "Show in folder",
+    "copyAll": "Copy all of it",
+    "toMessage": "Open the message in #{{channel}}",
+    "more_one": "{{count}} more line",
+    "more_other": "{{count}} more lines",
+    "less": "Show less",
+    "cut": "Only the beginning is shown. The download holds all of it.",
+    "elsewhere": "On another member's computer",
+    "awayWho": "{{name}} is offline. The file comes when that computer is on.",
+    "failed": {
+      "file_away": "No computer with this file is online.",
+      "file_broken": "The file arrived damaged and was not kept. It can be downloaded again.",
+      "disk": "The file could not be written: the disk may be full."
+    },
+    "remove": "Remove from the list",
+    "removeTitle": "Remove {{name}} from the list?",
+    "removeBody": "It can no longer be downloaded through {{app}}. Copies already on a disk stay where they are.",
+    "unstage": "Take out: {{name}}",
+    "screenshot": "Screenshot",
+    "tooMany": "A message carries at most 10 files.",
+    "shared": {
+      "title": "Use this folder?",
+      "body": "This folder is already the depot of another workspace: {{name}}. Files of both would be kept in the same place.",
+      "use": "Use it anyway"
+    },
+    "storage": {
+      "of": "Workspace: {{name}}. Each workspace has its own depot.",
+      "folder": "Depot folder",
+      "folderHint": "Files sent or added from this computer are copied here, and files from other members are kept here once downloaded. After a change, earlier files stay where they are.",
+      "open": "Open the folder",
+      "downloads": "Download location",
+      "sameFolder": "Depot folder",
+      "used": "Usage",
+      "usedText_one": "{{count}} file, {{used}}",
+      "usedText_other": "{{count}} files, {{used}}"
+    }
   }
 }

@@ -1,0 +1,611 @@
+/* Files in chats, full size, and on the depot's wall (PLAN.md 5.32). */
+
+/* Buttons over a file: seen when the pointer is on it, always there for fingers and the keyboard. */
+.factions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+.factions--over {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+}
+.factions--over .l-iconbtn {
+  color: #fff;
+  background: rgb(12 13 15 / 0.72);
+}
+.factions--over .l-iconbtn:hover {
+  background: rgb(12 13 15 / 0.92);
+}
+:is(.ftext, .fcard, .fpics__cell, .dtile):is(:hover, :focus-within) > .factions,
+.ftext > header:hover > .factions,
+.ftext:is(:hover, :focus-within) .factions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .factions {
+    opacity: 1;
+  }
+  /* A small tile keeps its picture free: the rest is in the full-size view. */
+  .dtile .is-extra {
+    display: none;
+  }
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  max-width: 100%;
+}
+
+/* Pictures: one as large as the chat allows, several as a block. */
+.fpics {
+  display: grid;
+  gap: 4px;
+  width: min(520px, 100%);
+  grid-template-columns: 1fr 1fr;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.fpics--one {
+  display: block;
+  width: auto;
+  max-width: 100%;
+}
+.fpics__cell {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+}
+.fpics--one .fpics__cell {
+  max-width: 100%;
+}
+.fpics[data-count='3'] .fpics__cell:first-child {
+  grid-column: span 2;
+  aspect-ratio: 16 / 9;
+}
+.fpics[data-count='5'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.fpics__item.pics__item {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.fpics--one .pic {
+  object-fit: contain;
+}
+
+.fcard,
+.ftext,
+.fmedia {
+  position: relative;
+  width: min(520px, 100%);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--card);
+}
+.fcard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(400px, 100%);
+  padding: 8px 10px 8px 8px;
+}
+.fcard__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.fcard__ext {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card-2));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.fcard__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fcard__text b,
+.fmedia footer b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.fcard__text .l-mono,
+.fmedia footer .l-mono,
+.ftext header .l-mono {
+  font-size: 11px;
+  color: var(--meta);
+}
+
+.ftext {
+  overflow: hidden;
+}
+.ftext header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ftext__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+.ftext__name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ftext pre {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 520px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ftext > .fstate {
+  padding: 10px 12px;
+}
+.ftext__more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--mute);
+}
+.ftext__more:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.fmedia {
+  overflow: hidden;
+}
+.fmedia video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  background: #000;
+}
+.fmedia audio {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 8px 8px 0;
+}
+.fmedia footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+}
+.fmedia footer b {
+  flex: 1;
+}
+
+.fstate {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--mute);
+}
+.fstate.is-bad {
+  color: var(--warn);
+}
+.fstate__bar {
+  width: 110px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+.fstate__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s linear;
+}
+
+/* ---------------------------------------------------------------- full size */
+.lightbox {
+  padding: 0;
+}
+.lightbox figure {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  justify-content: center;
+  overflow: hidden;
+}
+.lightbox .zoom {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: zoom-in;
+}
+.lightbox .zoom[data-zoomed] {
+  cursor: grab;
+}
+.lightbox .zoom .pic {
+  max-width: 100vw;
+  max-height: 100vh;
+  border-radius: 0;
+}
+.lightbox .l-iconbtn {
+  background: rgb(12 13 15 / 0.62);
+}
+.lightbox .l-iconbtn:hover {
+  background: rgb(12 13 15 / 0.9);
+}
+.lightbox__bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 28px;
+  color: #fff;
+  background: linear-gradient(rgb(0 0 0 / 0.75), transparent);
+  pointer-events: none;
+  transition: opacity 0.16s;
+}
+.lightbox__bar > * {
+  pointer-events: auto;
+}
+.lightbox.is-bare .lightbox__bar {
+  opacity: 0;
+}
+.lightbox__name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.lightbox__name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lightbox__name .l-mono,
+.lightbox__name .fstate {
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.7);
+}
+.lightbox__bar .lightbox__close {
+  position: static;
+}
+.lightbox__prev,
+.lightbox__next {
+  position: absolute;
+  top: calc(50% - 16px);
+}
+.lightbox__prev {
+  left: 16px;
+}
+.lightbox__next {
+  right: 16px;
+}
+.lightbox .lightbox__text,
+.lightbox__pdf {
+  width: min(960px, calc(100vw - 32px));
+  height: calc(100vh - 96px);
+  margin: 72px 0 0;
+  border: 0;
+  border-radius: var(--r);
+}
+.lightbox .lightbox__text {
+  padding: 20px 24px;
+  overflow: auto;
+  background: var(--main);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lightbox .fmedia--video {
+  width: min(1200px, calc(100vw - 32px));
+}
+.lightbox .fmedia--video video {
+  max-height: calc(100vh - 170px);
+}
+/* Its bar already has the name and the button. */
+.lightbox .fmedia footer {
+  display: none;
+}
+.lightbox .fmedia--audio {
+  padding-bottom: 8px;
+}
+
+/* ---------------------------------------------------------------- above the message box */
+.staging {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+.staged {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 128px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r);
+  background: var(--card);
+  overflow: hidden;
+}
+.staged img,
+.staged .fcard__ext {
+  width: 100%;
+  height: 88px;
+  border-radius: 0;
+  object-fit: cover;
+  font-size: 20px;
+}
+.staged__name {
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: var(--mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.staged.is-bad .staged__name {
+  color: var(--error);
+  white-space: normal;
+}
+.staged__busy {
+  position: absolute;
+  inset: 0 0 26px;
+  display: grid;
+  place-items: center;
+  background: rgb(12 13 15 / 0.55);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.staged__x {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(12 13 15 / 0.75);
+  color: #fff;
+}
+.addmenu {
+  position: absolute;
+  left: 20px;
+  bottom: calc(100% - 4px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--side);
+  box-shadow: var(--shadow);
+}
+.addmenu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.addmenu button:is(:hover, :focus-visible) {
+  background: var(--active);
+}
+
+/* ---------------------------------------------------------------- the depot */
+.depot__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 20px 32px;
+}
+.depot__bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.depot__add {
+  height: 40px;
+  padding: 0 18px 0 14px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.depot__search {
+  flex: 1;
+  height: 40px;
+  margin: 0;
+  min-width: 160px;
+}
+.depot__where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--meta);
+}
+.depot .staging {
+  padding: 14px 0 0;
+}
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-auto-rows: 190px;
+  grid-auto-flow: dense;
+  gap: 10px;
+  margin: 16px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.dtile {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--card);
+  overflow: hidden;
+  transition: border-color var(--t-fast);
+}
+.dtile:is(:hover, :focus-within) {
+  border-color: var(--accent);
+}
+.dtile[data-shape='wide'] {
+  grid-column: span 2;
+}
+.dtile[data-shape='tall'] {
+  grid-row: span 2;
+}
+.dtile__open {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  text-align: left;
+}
+.dtile .pic {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease-out;
+}
+.dtile:hover img.pic {
+  transform: scale(1.03);
+}
+.dtile__text {
+  height: 100%;
+  margin: 0;
+  padding: 14px 14px 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--mute);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dtile__ext {
+  display: block;
+  padding: 10px 14px;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.dtile__ext[data-long] {
+  font-size: 46px;
+}
+.dtile__foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 9px 12px 10px;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+.dtile__foot b,
+.dtile__foot .l-mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dtile__foot b {
+  font-size: 12.5px;
+}
+.dtile__foot .l-mono {
+  font-size: 10.5px;
+  color: var(--meta);
+}
+.depot__empty {
+  padding-top: 60px;
+}
+.depot__drop {
+  position: absolute;
+  inset: 12px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 2px dashed var(--accent);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--main) 88%, transparent);
+  font-size: 18px;
+  font-weight: 650;
+  pointer-events: none;
+}
+.chat.is-dropping {
+  position: relative;
+}
+@container page (max-width: 560px) {
+  .depot__scroll {
+    padding: 12px 12px 24px;
+  }
+  .wall {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 170px;
+    gap: 8px;
+  }
+  .depot__search {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dtile .pic {
+    transition: none;
+  }
+}

@@ -324,6 +324,8 @@ function startCore(): void {
       RUMPUS_LOCALE: process.env.RUMPUS_LANG ?? app.getLocale(),
       // Where agents work when no folder is picked: the desktop as the system knows it (tests give their own).
       RUMPUS_DESKTOP_DIR: process.env.RUMPUS_DESKTOP_DIR ?? desktopDir(),
+      // Files are kept where downloads are; a separate app folder (tests) keeps its own.
+      ...(process.env.RUMPUS_HOME ? {} : { RUMPUS_FILES_DIR: join(app.getPath('downloads'), BRAND.name) }),
       // The built UI, for paired phones (in development the page comes from Vite instead).
       ...(devUrl ? {} : { RUMPUS_WEB_DIR: join(here, '../renderer') }),
     },
@@ -398,6 +400,9 @@ function registerIpc(): void {
     // Folders only: a file path could start a program.
     if (typeof path === 'string' && statSync(path, { throwIfNoEntry: false })?.isDirectory())
       await shell.openPath(path);
+  });
+  handle('shell:showInFolder', (_e, path) => {
+    if (typeof path === 'string' && statSync(path, { throwIfNoEntry: false })?.isFile()) shell.showItemInFolder(path);
   });
   handle('shell:copy', (_e, text) => {
     if (typeof text === 'string') clipboard.writeText(text);
@@ -576,6 +581,8 @@ function createWindow(): BrowserWindow {
       contextIsolation: true,
       nodeIntegration: false,
       spellcheck: false,
+      // The engine's own PDF viewer, for files sent in a chat (PLAN.md 5.32); no other plugin exists in Electron.
+      plugins: true,
     },
   });
   // Maximizing shows a hidden window: one started with the system is maximized when it is first shown.

@@ -16,6 +16,8 @@ import { Button, Icon, IconButton, Spinner } from '@rumpus/ui';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Lightbox, openFile } from '../files/FileView';
+import { itemsOf } from '../files/state';
 import { EfficiencyMeter } from '../overview/Meter';
 import { AgentAvatar } from '../people/AgentAvatar';
 import { core } from '../rpc';
@@ -159,7 +161,7 @@ export function MessageImages({ message, max = 6 }: { message: Message; max?: nu
           title={img.caption}
           onClick={(e) => {
             e.stopPropagation();
-            useApp.setState({ lightbox: { message: message.id, images, index: i } });
+            openFile(itemsOf(message), (message.files?.length ?? 0) + i);
           }}
         >
           <Picture message={message.id} image={img} />
@@ -792,9 +794,7 @@ export function ReportDialog({ id }: { id: string }) {
                       <button
                         type="button"
                         aria-label={img.caption || t('reports.image', { n: i + 1 })}
-                        onClick={() =>
-                          useApp.setState({ lightbox: { message: report.id, images: report.images ?? [], index: i } })
-                        }
+                        onClick={() => openFile(itemsOf(report), (report.files?.length ?? 0) + i)}
                       >
                         <Picture message={report.id} image={img} />
                       </button>
@@ -863,73 +863,6 @@ export function ReportDialog({ id }: { id: string }) {
         </footer>
       </motion.div>
       <AnimatePresence>{lightbox && <Lightbox key="lightbox" />}</AnimatePresence>
-    </motion.div>
-  );
-}
-
-/** Images full size, one at a time: arrows or the keys step through them, Esc or a click outside closes. */
-export function Lightbox() {
-  const { t } = useTranslation();
-  const box = useApp((s) => s.lightbox);
-  const close = useCallback(() => useApp.setState({ lightbox: undefined }), []);
-  const step = useCallback((by: number) => {
-    const b = useApp.getState().lightbox;
-    if (!b || b.images.length < 2) return;
-    useApp.setState({ lightbox: { ...b, index: (b.index + by + b.images.length) % b.images.length } });
-  }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        close();
-      }
-      if (e.key === 'ArrowRight') step(1);
-      if (e.key === 'ArrowLeft') step(-1);
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [close, step]);
-  const image = box?.images[box.index];
-  if (!box || !image) return null;
-  return (
-    <motion.div
-      className="lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-label={image.caption || t('reports.image', { n: box.index + 1 })}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onMouseDown={(e) => e.target === e.currentTarget && close()}
-    >
-      <IconButton className="lightbox__close" icon="close" label={t('common.close')} onClick={close} />
-      {box.images.length > 1 && (
-        <IconButton
-          className="lightbox__prev"
-          icon="chevronLeft"
-          label={t('reports.previous')}
-          onClick={() => step(-1)}
-        />
-      )}
-      <motion.figure
-        key={image.blob}
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.16 }}
-      >
-        <Picture message={box.message} image={image} />
-        <figcaption>
-          {image.caption && <span>{image.caption}</span>}
-          {box.images.length > 1 && (
-            <span className="l-mono">
-              {box.index + 1} / {box.images.length}
-            </span>
-          )}
-        </figcaption>
-      </motion.figure>
-      {box.images.length > 1 && (
-        <IconButton className="lightbox__next" icon="chevronRight" label={t('reports.next')} onClick={() => step(1)} />
-      )}
     </motion.div>
   );
 }

@@ -59,6 +59,10 @@ export interface RumpusBridge {
     openFile(url: string): Promise<boolean>;
     /** Opens a folder in the system's file manager (folders only). */
     openFolder(path: string): Promise<void>;
+    /** Shows a file in its folder, marked; never opens it. */
+    showInFolder(path: string): Promise<void>;
+    /** Where a picked or dropped file is on this computer; empty for one made of bytes only (a pasted picture). */
+    pathOf(file: File): string;
     copy(text: string): Promise<void>;
     /** Asks where to save a file the page made (a `.png` or `.json` agent card) and writes it; false when not saved. */
     saveFile(name: string, data: Uint8Array): Promise<boolean>;

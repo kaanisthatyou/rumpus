@@ -752,6 +752,21 @@ Kaan found the cards opened from the crew panel careless, the picture button abo
 - After any change of the Tailscale address the app listens on the new one and tells its workspaces. Two friends who
   both moved to a network where they never met cannot find each other until they meet on a known one.
 
+### 5.32 Files and the depot (2026-12-25, Kaan)
+
+Files of any kind go with a message or straight into the workspace's depot, and are opened and downloaded on every
+member's computer and paired phone. Spec and decisions: `docs/specs/2026-12-25-files.md`.
+
+- A file is always part of a message (`Message.files`); one added on the depot page is a message in `FILES_CHANNEL`, which
+  no channel stands behind. There is no new event type, because apps before this version refuse events they do not know
+  and their sync would stall.
+- The bytes stand in a folder the person picks, one per workspace, under the files' own names (`core/src/files.ts`), and
+  come from members in 2 MB pieces over the peer API, checked against the SHA-256 (`core/src/depot.ts`).
+- The page shows a file through a ticket: a random address for one file of one message, good for an hour, checked on
+  every request. The desktop window gets it from a loopback server, a phone from the phone server.
+- Removing takes a file off the list and ends its downloads; no disk copy is ever deleted.
+- Not yet: a preview of Office and 3D files, and deleting old copies from the folder in the app.
+
 ### 6.1 Stack
 
 - **Electron** (latest stable at the start, pinned), **TypeScript strict**, electron-vite.

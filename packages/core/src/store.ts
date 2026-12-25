@@ -14,16 +14,21 @@ import {
   type ChannelGroup,
   ChannelGroupSchema,
   type Citation,
+  cleanFileName,
   cleanProfile,
   type Decision,
+  FILE_MAX_BYTES,
+  fileMime,
   type Goal,
   ImageRefSchema,
   isHexColor,
   type Job,
   LIMITS,
+  MESSAGE_FILES_MAX,
   MESSAGE_IMAGES_MAX,
   type MemorySuggestion,
   type Message,
+  type MessageFile,
   type MessageFind,
   type MessageImage,
   type MessagesFound,
@@ -37,6 +42,7 @@ import {
   type Routine,
   type WorkspaceLook,
 } from '@rumpus/protocol';
+import type { LocalFile } from './files.js';
 import type { SignedEvent } from './identity.js';
 import { Clock, newId } from './ids.js';
 import type { Genesis, Member } from './membership.js';
@@ -114,6 +120,9 @@ CREATE TABLE IF NOT EXISTS tagged (id TEXT PRIMARY KEY, data TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS report_marks (
   id TEXT PRIMARY KEY, read INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS local_files (
+  hash TEXT PRIMARY KEY, path TEXT NOT NULL, size INTEGER NOT NULL, mtime INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
   agent_id TEXT NOT NULL, channel_id TEXT NOT NULL, session_id TEXT NOT NULL, PRIMARY KEY (agent_id, channel_id)
 );
@@ -135,7 +144,10 @@ export type WorkspaceEvent =
   | { type: 'job.saved'; data: Job }
   | { type: 'memory.saved'; data: { id: string; text: string } }
   | { type: 'message.posted'; data: Message }
-  | { type: 'message.edited'; data: { id: string; text: string; edited: number } }
+  | {
+      type: 'message.edited';
+      data: { id: string; text: string; edited: number; files?: MessageFile[]; images?: MessageImage[] };
+    }
   | { type: 'message.deleted'; data: { id: string } }
   | { type: 'routine.saved'; data: Routine }
   | { type: 'routine.deleted'; data: { id: string } }
@@ -226,7 +238,7 @@ const short = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, m
  */
 export function messageExtra(
   m: Partial<Message>,
-): Pick<Message, 'title' | 'images' | 'cite' | 'during' | 'decisions' | 'nudge'> {
+): Pick<Message, 'title' | 'images' | 'files' | 'cite' | 'during' | 'decisions' | 'nudge'> {
   const title = short(m.title, 200).trim();
   const images: MessageImage[] = (Array.isArray(m.images) ? m.images : [])
     .filter(
@@ -241,6 +253,31 @@ export function messageExtra(
       ...(Number.isInteger(i.width) && Number(i.width) > 0 ? { width: Number(i.width) } : {}),
       ...(Number.isInteger(i.height) && Number(i.height) > 0 ? { height: Number(i.height) } : {}),
     }));
+  const seen = new Set<string>();
+  const files: MessageFile[] = (Array.isArray(m.files) ? m.files : [])
+    .filter(
+      (f): f is MessageFile =>
+        /^[a-f0-9]{64}$/.test(String(f?.hash)) &&
+        Number.isSafeInteger(f.size) &&
+        f.size > 0 &&
+        f.size <= FILE_MAX_BYTES &&
+        !seen.has(f.hash) &&
+        Boolean(seen.add(f.hash)),
+    )
+    .slice(0, MESSAGE_FILES_MAX)
+    .map((f) => {
+      const name = cleanFileName(f.name);
+      // What it is follows from its name here, never from what the sender says it is.
+      const mime = fileMime(name);
+      const side = (v: unknown) => Number.isInteger(v) && Number(v) > 0 && Number(v) < 100_000;
+      return {
+        hash: f.hash,
+        name,
+        size: f.size,
+        ...(mime ? { mime } : {}),
+        ...(side(f.width) && side(f.height) ? { width: Number(f.width), height: Number(f.height) } : {}),
+      };
+    });
   const c = m.cite;
   const cite: Citation | undefined =
     c && typeof c.id === 'string' && typeof c.channelId === 'string' && Number.isFinite(c.at)
@@ -275,6 +312,7 @@ export function messageExtra(
     ...(decisions.length ? { decisions } : {}),
     ...(title ? { title } : {}),
     ...(images.length ? { images } : {}),
+    ...(files.length ? { files } : {}),
     ...(cite ? { cite } : {}),
     ...(during ? { during } : {}),
     ...(nudge ? { nudge } : {}),
@@ -294,7 +332,7 @@ function toMessage(r: Row): Message {
     ...(r.handover ? { handover: json<{ requestId: string; agentId: string }>(r.handover) } : {}),
     ...(r.result ? { result: json<Record<string, unknown>>(r.result) } : {}),
     ...(r.routine ? { routine: String(r.routine) } : {}),
-    ...(r.extra ? json<Pick<Message, 'title' | 'images' | 'cite' | 'during' | 'decisions' | 'nudge'>>(r.extra) : {}),
+    ...(r.extra ? json<ReturnType<typeof messageExtra>>(r.extra) : {}),
   };
 }
 
@@ -320,6 +358,7 @@ export class WorkspaceStore {
       this.setMeta('fts', '2');
     }
     this.migrateEvents();
+    this.adoptFiles();
     this.clock = new Clock(deviceId);
     const latest = this.db.prepare('SELECT MAX(at) AS at FROM events').get() as Row | undefined;
     if (latest?.at) this.clock.observe(String(latest.at));
@@ -367,6 +406,22 @@ export class WorkspaceStore {
       this.db.exec('ROLLBACK');
       throw err;
     }
+  }
+
+  /**
+   * Messages with files that arrived while an older version ran: it kept their events whole but did not know the
+   * files. Read out of the log once.
+   */
+  private adoptFiles(): void {
+    if (this.meta('files') === '1') return;
+    const rows = this.db
+      .prepare(
+        "SELECT json_extract(data, '$.id') AS id, data FROM events WHERE type = 'message.posted' AND json_array_length(data, '$.files') > 0",
+      )
+      .all() as Row[];
+    const set = this.db.prepare('UPDATE messages SET extra = ? WHERE id = ?');
+    for (const r of rows) set.run(JSON.stringify(messageExtra(json<Message>(r.data))), String(r.id));
+    this.setMeta('files', '1');
   }
 
   commit(event: WorkspaceEvent): void {
@@ -685,6 +740,19 @@ export class WorkspaceStore {
         this.db
           .prepare('UPDATE messages SET text = ?, edited = ? WHERE id = ?')
           .run(String(e.data.text ?? '').slice(0, LIMITS.message), e.data.edited, e.data.id);
+        // A file taken off the message: what it still carries comes with the edit.
+        if (Array.isArray(e.data.files) || Array.isArray(e.data.images)) {
+          const row = this.db.prepare('SELECT extra FROM messages WHERE id = ?').get(e.data.id) as Row | undefined;
+          if (!row) return;
+          const extra = messageExtra({
+            ...(row.extra ? json<ReturnType<typeof messageExtra>>(row.extra) : {}),
+            ...(e.data.files ? { files: e.data.files } : {}),
+            ...(e.data.images ? { images: e.data.images } : {}),
+          });
+          this.db
+            .prepare('UPDATE messages SET extra = ? WHERE id = ?')
+            .run(Object.keys(extra).length ? JSON.stringify(extra) : null, e.data.id);
+        }
         return;
       case 'message.deleted':
         this.db.prepare("UPDATE messages SET deleted = 1, text = '' WHERE id = ?").run(e.data.id);
@@ -926,6 +994,31 @@ export class WorkspaceStore {
   message(id: string): Message | undefined {
     const r = this.db.prepare('SELECT * FROM messages WHERE id = ? AND deleted = 0').get(id) as Row | undefined;
     return r ? toMessage(r) : undefined;
+  }
+
+  // ---------------------------------------------------------------- files (PLAN.md 5.32)
+
+  /** The newest messages that carry files or pictures, newest first. */
+  fileMessages(limit: number): Message[] {
+    return (
+      this.db
+        .prepare(
+          "SELECT * FROM messages WHERE deleted = 0 AND extra IS NOT NULL AND (json_array_length(extra, '$.files') > 0 OR json_array_length(extra, '$.images') > 0) ORDER BY created DESC, rowid DESC LIMIT ?",
+        )
+        .all(limit) as Row[]
+    ).map(toMessage);
+  }
+
+  /** Where this computer keeps a file: its own knowledge, never synced. */
+  localFile(hash: string): LocalFile | undefined {
+    const r = this.db.prepare('SELECT * FROM local_files WHERE hash = ?').get(hash) as Row | undefined;
+    return r ? { hash, path: String(r.path), size: Number(r.size), mtime: Number(r.mtime) } : undefined;
+  }
+
+  saveLocalFile(f: LocalFile): void {
+    this.db
+      .prepare('INSERT OR REPLACE INTO local_files (hash, path, size, mtime) VALUES (?, ?, ?, ?)')
+      .run(f.hash, f.path, f.size, f.mtime);
   }
 
   /** The answer message a job ended with. */

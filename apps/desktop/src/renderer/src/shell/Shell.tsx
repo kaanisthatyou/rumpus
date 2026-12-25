@@ -10,6 +10,7 @@ import { Board } from '../board/Board';
 import { ChannelView } from '../channel/ChannelView';
 import { LiveView } from '../channel/LiveView';
 import { ReportsView } from '../channel/Reports';
+import { DepotView } from '../files/DepotView';
 import { ActiveNow } from '../friends/ActiveNow';
 import { FriendAvatar, FriendsSide, FriendsView } from '../friends/FriendsView';
 import { GoalsView } from '../goals/GoalsView';
@@ -57,6 +58,7 @@ const RECORDS: { view: View; icon: IconName }[] = [
 ];
 const ICON_OF: Record<View, IconName> = {
   home: 'home',
+  depot: 'cube',
   channel: 'hash',
   tasks: 'tasks',
   goals: 'target',
@@ -239,6 +241,7 @@ function Sidebar({ onSettings }: { onSettings: () => void }) {
 
       <div className="grp">
         <NavButton on={view === 'home'} icon="home" label={t('shell.home')} onClick={() => setView('home')} />
+        <NavButton on={view === 'depot'} icon="cube" label={t('shell.depot')} onClick={() => setView('depot')} />
         {/* A phone has no rail to open the friends from. */}
         {phone && (
           <NavButton
@@ -990,6 +993,8 @@ export function Shell({ onSettings }: { onSettings: () => void }) {
         <ChannelView key={channel.id} channel={channel} />
       ) : view === 'home' ? (
         <OverviewView onSettings={onSettings} />
+      ) : view === 'depot' ? (
+        <DepotView key={wsId} />
       ) : view === 'tasks' ? (
         <Board />
       ) : view === 'goals' ? (

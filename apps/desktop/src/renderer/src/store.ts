@@ -21,7 +21,6 @@ import type {
   MemorySection,
   MemoryState,
   Message,
-  MessageImage,
   Overview,
   PictureSlot,
   ProjectInput,
@@ -47,11 +46,12 @@ import type {
   WorkspaceState,
   WorkspaceSummary,
 } from '@rumpus/protocol';
-import { BRAND, ERROR_CODES, handleOf, reportCode, reportTitle } from '@rumpus/protocol';
+import { BRAND, ERROR_CODES, FILES_CHANNEL, handleOf, reportCode, reportTitle } from '@rumpus/protocol';
 import type { IconName } from '@rumpus/ui';
 import { create } from 'zustand';
 import type { AppInfo, UpdateState } from '../../shared/bridge';
 import { agentLabel, concernsMe, runsHere, senderOf } from './agents/owner';
+import type { FileItem } from './files/state';
 import i18n from './i18n';
 import { core, RpcError } from './rpc';
 import { plain } from './shell/island-text';
@@ -59,6 +59,7 @@ import { play, type Sound } from './sounds';
 
 export type View =
   | 'home'
+  | 'depot'
   | 'channel'
   | 'tasks'
   | 'goals'
@@ -201,7 +202,7 @@ export interface AppState {
   /** Counts up when images that were missing may have arrived: what showed none asks again. */
   imagesEpoch: number;
   /** Images shown full size over the page: a message's, from the one at `index`. */
-  lightbox?: { message: string; images: MessageImage[]; index: number } | undefined;
+  lightbox?: { items: FileItem[]; index: number } | undefined;
   /** Messages' images as data URLs, by `<message id>/<blob>`, loaded when first shown. */
   pictures: Record<string, string>;
   /** Full images of references, loaded when first shown. */
@@ -272,7 +273,7 @@ export interface AppState {
   /** More of the older part shown: before its first message or after its last. */
   morePast(way: 'older' | 'newer'): Promise<void>;
   /** `follow`: the job whose conversation the message goes on in. */
-  send(text: string, opts?: { follow?: string }): Promise<boolean>;
+  send(text: string, opts?: { follow?: string; files?: string[] }): Promise<boolean>;
   /** Points the box of a job's channel at it (the card's button), or `off` closes going on there for that card. */
   follow(
     channelId: string,
@@ -686,6 +687,8 @@ export const useApp = create<AppState>((set, get) => {
         }
       });
       core.on('message.added', (m) => {
+        // Files put straight into the depot belong to its page, not to a channel (files/state.ts).
+        if (m.channelId === FILES_CHANNEL) return;
         // A job's answer is its end's notification; it is not told again as a message.
         const told = noticeAnswer(m);
         // An agent's one reminder of what waits on this person (PLAN.md 5.23) is a notification too.
@@ -1156,7 +1159,7 @@ export const useApp = create<AppState>((set, get) => {
 
     async send(text, opts = {}) {
       const channelId = get().channelId;
-      if (!channelId || !text.trim()) return false;
+      if (!channelId || (!text.trim() && !opts.files?.length)) return false;
       const refs = get().attached[channelId] ?? [];
       const cite = get().citing[channelId];
       const ok = Boolean(
@@ -1167,6 +1170,7 @@ export const useApp = create<AppState>((set, get) => {
             ...(refs.length ? { refs } : {}),
             ...(cite ? { cite: cite.id } : {}),
             ...(opts.follow ? { follow: opts.follow } : {}),
+            ...(opts.files?.length ? { files: opts.files } : {}),
           }),
         ),
       );

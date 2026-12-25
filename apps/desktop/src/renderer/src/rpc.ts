@@ -107,14 +107,14 @@ class CoreClient {
     return () => this.connectListeners.delete(listener);
   }
 
-  call<M extends MethodName>(method: M, params?: Params<M>): Promise<Result<M>> {
+  call<M extends MethodName>(method: M, params?: Params<M>, timeout = CALL_TIMEOUT_MS): Promise<Result<M>> {
     const id = this.nextId++;
     const frame: Frame = { id, method, params };
     return new Promise<Result<M>>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         reject(new RpcError('core_offline', method));
-      }, CALL_TIMEOUT_MS);
+      }, timeout);
       this.pending.set(id, { resolve: resolve as (v: unknown) => void, reject, timer });
       if (this.port) this.port.postMessage(frame);
       else this.queue.push(frame);

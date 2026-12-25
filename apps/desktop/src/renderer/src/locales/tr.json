@@ -164,7 +164,8 @@
     "expandCrew": "Paneli aç",
     "collapseCrew": "Şeride indir",
     "closeCrew": "Paneli kapat",
-    "reports": "Raporlar"
+    "reports": "Raporlar",
+    "depot": "Depo"
   },
   "settings": {
     "title": "Ayarlar",
@@ -180,7 +181,8 @@
       "providers": "Sağlayıcılar",
       "phone": "Telefon",
       "connectors": "Bağlayıcılar",
-      "profile": "Profil"
+      "profile": "Profil",
+      "storage": "Depolama"
     },
     "language": "Dil",
     "dataFolder": "Veri klasörü",
@@ -351,7 +353,11 @@
     "account_in_use": "Bu hesapla çalışan bir agent var. Girişi yenilemek için Giriş yap'ı kullanın ya da önce agent'a başka bir hesap seçin.",
     "reports_only": "Bu bir rapor kanalı: yalnızca rutinler ve agentlar yazar.",
     "network_unknown": "Bu ağ için bilgisayarda kayıtlı bir Tailscale hesabı yok. Hesap önce Tailscale'e eklenir.",
-    "network_failed": "Tailscale ağı değiştirilemedi. Tailscale uygulamasının durumu kontrol edilmeli."
+    "network_failed": "Tailscale ağı değiştirilemedi. Tailscale uygulamasının durumu kontrol edilmeli.",
+    "file_too_large": "Dosya 2 GB sınırından büyük.",
+    "file_empty": "Dosya boş.",
+    "not_here": "Dosya henüz bu bilgisayarda değil.",
+    "folder_shared": "Bu klasörde başka bir çalışma alanının dosyaları duruyor."
   },
   "channel": {
     "newSession": "Yeni oturum",
@@ -1946,5 +1952,64 @@
     "invisibleHint": "Başkalarına çevrimdışı görünür.",
     "status": "Durum yazısı",
     "profile": "Profili aç"
+  },
+  "files": {
+    "add": "Dosya ekle",
+    "attach": "Dosya veya kayıt ekle",
+    "choose": "Dosya seç",
+    "search": "Dosyalarda ara",
+    "filter": "Dosya türü",
+    "filters": {
+      "all": "Tümü",
+      "image": "Görseller",
+      "doc": "Belgeler",
+      "other": "Diğer"
+    },
+    "count_one": "{{count}} dosya",
+    "count_other": "{{count}} dosya",
+    "settings": "Depo ayarları",
+    "empty": "Henüz dosya yok. Buraya bırakılan veya bir kanala gönderilen dosyalar burada listelenir.",
+    "noMatch": "Eşleşen dosya yok.",
+    "showMore": "Daha fazla göster",
+    "drop": "Depoya eklemek için bırakılabilir",
+    "dropChat": "#{{channel}} kanalına göndermek için bırakılabilir",
+    "download": "İndir: {{name}}",
+    "saved": "Kaydedildi: {{path}}",
+    "showInFolder": "Klasörde göster",
+    "copyAll": "Tamamını kopyala",
+    "toMessage": "#{{channel}} kanalındaki mesajı aç",
+    "more_one": "{{count}} satır daha",
+    "more_other": "{{count}} satır daha",
+    "less": "Daha az göster",
+    "cut": "Yalnızca baş tarafı gösteriliyor. İndirilen dosyada tamamı var.",
+    "elsewhere": "Başka bir üyenin bilgisayarında",
+    "awayWho": "{{name}} çevrimdışı. O bilgisayar açılınca dosya iner.",
+    "failed": {
+      "file_away": "Bu dosyanın bulunduğu hiçbir bilgisayar çevrimiçi değil.",
+      "file_broken": "Dosya bozuk geldi ve saklanmadı. Yeniden indirilebilir.",
+      "disk": "Dosya yazılamadı: disk dolu olabilir."
+    },
+    "remove": "Listeden kaldır",
+    "removeTitle": "{{name}} listeden kaldırılsın mı?",
+    "removeBody": "Dosya artık {{app}} üzerinden indirilemez. Diskteki kopyalar yerinde kalır.",
+    "unstage": "Çıkar: {{name}}",
+    "screenshot": "Ekran görüntüsü",
+    "tooMany": "Bir mesajda en fazla 10 dosya olur.",
+    "shared": {
+      "title": "Bu klasör kullanılsın mı?",
+      "body": "Bu klasör başka bir çalışma alanının deposu olarak seçilmiş: {{name}}. İkisinin dosyaları aynı yerde durur.",
+      "use": "Yine de kullan"
+    },
+    "storage": {
+      "of": "Çalışma alanı: {{name}}. Her çalışma alanının deposu ayrıdır.",
+      "folder": "Depo klasörü",
+      "folderHint": "Bu bilgisayardan gönderilen veya eklenen dosyalar buraya kopyalanır; diğer üyelerin dosyaları da inince burada durur. Klasör değişince eski dosyalar yerinde kalır.",
+      "open": "Klasörü aç",
+      "downloads": "İndirme konumu",
+      "sameFolder": "Depo klasörü",
+      "used": "Kullanım",
+      "usedText_one": "{{count}} dosya, {{used}}",
+      "usedText_other": "{{count}} dosya, {{used}}"
+    }
   }
 }

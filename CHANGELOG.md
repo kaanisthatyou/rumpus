@@ -6,6 +6,28 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-25
+
+### Added
+- The depot, under Overview: every file and image sent in the workspace on one page, with large previews, a search and
+  types. Files are added there without a channel. Each workspace has its own depot folder.
+- Files of any kind up to 2 GB in a message: from the + menu, dropped on the channel or pasted, on a phone too. They go
+  directly between the members' computers over Tailscale.
+- Previews in the chat: images large, videos and audio with a player, texts with their first lines and a button that
+  copies all of it, PDFs in a viewer. A download button on each; on a phone the file goes to its Downloads.
+- Full-size images can be zoomed, and a tap hides and shows the buttons.
+- Agents see the files of a message, find and fetch files in the depot, and attach files from their own folder.
+- Settings, Storage: the depot's folder, the download location and the space used.
+
+### Changed
+- A pasted image is a file of the message and no longer becomes a reference. Members on an earlier version see the
+  message's text but not its files until they update.
+
+### Fixed
+- A reference image that was not on the computer stayed grey for ever, most visibly on a phone. It is now fetched from
+  other members, and shown as missing until it arrives.
+- A phone no longer shows settings that belong to the computer.
+
 ## [0.12.0] - 2026-12-23
 
 ### Added

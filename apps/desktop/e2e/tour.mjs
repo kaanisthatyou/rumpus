@@ -139,7 +139,7 @@ try {
       await side.getByRole('button', { name: /^genel/ }).click({ timeout: 5000 });
       await shot('channel');
     });
-    for (const view of ['tasks', 'goals', 'routines', 'ideas', 'references', 'commands', 'memory']) {
+    for (const view of ['depot', 'tasks', 'goals', 'routines', 'ideas', 'references', 'commands', 'memory']) {
       await tryTo(view, async () => {
         await nav(L.shell[view]);
         if (view === 'ideas')

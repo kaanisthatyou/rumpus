@@ -3,6 +3,7 @@ import { Button, Chip, Icon, IconButton, type IconName, Segmented, Switch, TextF
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { StoragePanel } from '../files/StoragePanel';
 import {
   AccentPicker,
   AgentList,
@@ -33,6 +34,7 @@ const TABS: {
     | 'connectors'
     | 'instructions'
     | 'shortcuts'
+    | 'storage'
     | 'team'
     | 'phone'
     | 'updates'
@@ -47,6 +49,7 @@ const TABS: {
   { id: 'connectors', icon: 'plug' },
   { id: 'instructions', icon: 'layers' },
   { id: 'shortcuts', icon: 'keyboard' },
+  { id: 'storage', icon: 'cube' },
   { id: 'team', icon: 'network' },
   { id: 'phone', icon: 'monitor' },
   { id: 'updates', icon: 'download' },
@@ -54,7 +57,7 @@ const TABS: {
 ];
 type Tab = (typeof TABS)[number]['id'];
 /** Tabs about this computer itself: not offered on a phone. */
-const DESKTOP_ONLY = new Set<Tab>(['providers', 'connectors', 'phone', 'updates', 'team']);
+const DESKTOP_ONLY = new Set<Tab>(['providers', 'connectors', 'phone', 'updates', 'team', 'storage']);
 const onPhone = typeof document !== 'undefined' && document.documentElement.dataset.phone === '1';
 
 function General() {
@@ -485,6 +488,15 @@ export function SettingsDialog({ onClose, initialTab }: { onClose: () => void; i
             {tab === 'connectors' && <ConnectorsPanel />}
             {tab === 'instructions' && <InstructionsPanel />}
             {tab === 'shortcuts' && <ShortcutsPanel />}
+            {tab === 'storage' && (
+              <div className="stack">
+                <StoragePanel />
+                <section className="set">
+                  <h4>{t('settings.dataFolder')}</h4>
+                  <DataFolder />
+                </section>
+              </div>
+            )}
             {tab === 'team' && (
               <div className="stack">
                 <TailscaleRow />

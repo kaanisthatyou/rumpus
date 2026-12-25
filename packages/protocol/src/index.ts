@@ -22,6 +22,7 @@ import type {
   CardStatus,
   Channel,
   ChannelGroup,
+  FileEntry,
   FriendsState,
   GitState,
   Goal,
@@ -33,6 +34,7 @@ import type {
   MemorySection,
   MemoryState,
   Message,
+  MessageFile,
   Overview,
   ProjectInput,
   ProjectStatusInput,
@@ -137,6 +139,11 @@ const SETTINGS_FIELDS = {
    * pages they are given. https, or http on this computer, the local network and Tailscale.
    */
   webSearch: z.string().trim().max(300),
+  /** Per workspace: the folder its files are kept in, and where a download goes when not there (PLAN.md 5.32). */
+  depots: z.record(
+    z.string().max(64),
+    z.object({ folder: z.string().max(1024).optional(), downloads: z.string().max(1024).optional() }),
+  ),
 };
 
 export const SettingsSchema = z.object({
@@ -162,6 +169,7 @@ export const SettingsSchema = z.object({
   tray: SETTINGS_FIELDS.tray.default(true),
   startAtLogin: SETTINGS_FIELDS.startAtLogin.default(false),
   webSearch: SETTINGS_FIELDS.webSearch.default(''),
+  depots: SETTINGS_FIELDS.depots.default({}),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 export type Language = Settings['language'];
@@ -240,6 +248,7 @@ export function defaultSettings(language: Language = 'en'): Settings {
     tray: true,
     startAtLogin: false,
     webSearch: '',
+    depots: {},
   };
 }
 
@@ -512,9 +521,29 @@ export interface CoreMethods {
      * `cite`: the id of a report the message answers. `follow`: the job whose card the box points at; its agent goes
      * on in that job's conversation instead of a new session (PLAN.md 5.24).
      */
-    params: { channelId: string; text: string; refs?: string[]; cite?: string; follow?: string };
+    params: { channelId: string; text: string; refs?: string[]; cite?: string; follow?: string; files?: string[] };
     result: Message;
   };
+  /** Keeps a file of this computer for sending; it is posted by its hash (`messages.send`, `files.post`). */
+  'files.add': { params: { path: string }; result: MessageFile };
+  /** The same for something pasted, which has no path: a data URL. */
+  'files.addData': { params: { name: string; data: string }; result: MessageFile };
+  /** Puts kept files straight into the depot, in no channel. */
+  'files.post': { params: { files: string[] }; result: Message };
+  'files.list': { params: undefined; result: FileEntry[] };
+  /** An address that shows or saves one file for an hour; `not_here` while this computer lacks it. */
+  'files.link': { params: { message: string; hash: string }; result: { url: string } };
+  /** A text file's start (at most 2 MB); `cut` when there is more. */
+  'files.text': { params: { message: string; hash: string }; result: { text: string; cut: boolean } };
+  /** Fetches a file from another member; `file.changed` tells how it goes. */
+  'files.fetch': { params: { message: string; hash: string }; result: { here: boolean } };
+  /** Puts a file of this computer where downloads go; returns its path. */
+  'files.save': { params: { message: string; hash: string }; result: { path: string } };
+  /** Takes a file off its message and the list, for everyone. Nothing is deleted from a disk. */
+  'files.remove': { params: { message: string; hash: string }; result: { ok: true } };
+  'files.depot': { params: undefined; result: DepotState };
+  /** `folder_shared`: another workspace keeps its files there; `force` takes it anyway. Empty means the default. */
+  'files.setDepot': { params: { folder?: string; downloads?: string; force?: boolean }; result: DepotState };
   /** One of a message's images as a data URL (on the computer that has it). */
   'messages.image': { params: { id: string; blob: string }; result: string };
   /** A message by id, wherever it is (a report opened from a message that answers it). */
@@ -646,6 +675,17 @@ export interface CoreMethods {
   'connectors.runtimes': { params: undefined; result: { npx: boolean; uvx: boolean; docker: boolean } };
 }
 
+/** Where the open workspace's files are on this computer. */
+export interface DepotState {
+  folder: string;
+  isDefault: boolean;
+  /** Where a download goes when not into the folder; empty: the folder. */
+  downloads: string;
+  /** Files of the list that are on this computer, and their size. */
+  count: number;
+  bytes: number;
+}
+
 export interface CoreEvents {
   'settings.changed': Settings;
   'clis.changed': CliInfo[];
@@ -658,6 +698,15 @@ export interface CoreEvents {
   'blob.added': { blob: string };
   /** Report images arrived from another member's computer: the window asks again for the ones it lacked. */
   'reports.images': { ok: true };
+  /** A file is on its way, arrived or could not be had (`who`: the member whose computer has it). */
+  'file.changed': {
+    hash: string;
+    state: 'loading' | 'here' | 'failed';
+    received?: number;
+    size?: number;
+    code?: 'file_away' | 'file_broken' | 'disk';
+    who?: string;
+  };
   'friends.changed': FriendsState;
   'message.added': Message;
   'message.updated': Message;
@@ -749,6 +798,10 @@ export const ERROR_CODES = [
   'oauth_cancelled',
   'over_budget',
   'reports_only',
+  'file_too_large',
+  'file_empty',
+  'not_here',
+  'folder_shared',
   'provider_bad_url',
   'provider_bad_key',
   'provider_storage',

@@ -304,6 +304,91 @@ export interface MessageImage {
   height?: number;
 }
 
+/** A file a message carries (PLAN.md 5.32), named by the hash of its bytes; the bytes are fetched when asked for. */
+export interface MessageFile {
+  /** SHA-256, 64 hex characters. */
+  hash: string;
+  name: string;
+  size: number;
+  mime?: string;
+  width?: number;
+  height?: number;
+}
+
+export const MESSAGE_FILES_MAX = 10;
+export const FILE_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+/** Shown in the chat without being asked for, so other members' computers fetch them by themselves up to this size. */
+export const FILE_AUTO_BYTES = 10 * 1024 * 1024;
+/**
+ * Where a file put straight into the depot is posted: a message in no channel. A new event type would be refused by
+ * apps from before files, which leaves a gap in the author's sequence and stalls their sync.
+ */
+export const FILES_CHANNEL = 'files';
+
+/** A file in the depot: one that a message carries, and whether this computer has it. */
+export interface FileEntry extends MessageFile {
+  message: string;
+  channelId: string;
+  author: Author;
+  created: number;
+  here: boolean;
+  /** This computer's person sent it (or their agent): they may take it off the list. */
+  mine: boolean;
+}
+
+const FILE_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  avif: 'image/avif',
+  bmp: 'image/bmp',
+  svg: 'image/svg+xml',
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  webm: 'video/webm',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  m4a: 'audio/mp4',
+  flac: 'audio/flac',
+  pdf: 'application/pdf',
+};
+const TEXT_FILE =
+  /(^|\.)(txt|md|markdown|log|csv|tsv|json|jsonc|jsonl|ya?ml|toml|ini|cfg|conf|env|xml|html?|css|scss|less|[cm]?[jt]sx?|py|rb|php|java|kt|swift|c|h|cc|cpp|hpp|cs|go|rs|lua|luau|sh|bash|ps1|bat|cmd|sql|graphql|vue|svelte|gitignore|dockerfile|srt|vtt)$/i;
+
+export const fileExt = (name: string): string => /\.([a-z0-9]{1,10})$/i.exec(name)?.[1]?.toLowerCase() ?? '';
+
+/** What a file is, by its name. */
+export function fileMime(name: string): string | undefined {
+  return FILE_TYPES[fileExt(name)] ?? (TEXT_FILE.test(name) ? 'text/plain' : undefined);
+}
+
+export type FileKind = 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'other';
+
+/** How a file is shown. An SVG can hold scripts: it is text, never drawn. */
+export function fileKind(name: string): FileKind {
+  const mime = fileMime(name) ?? '';
+  if (mime === 'image/svg+xml' || mime.startsWith('text/')) return 'text';
+  if (mime === 'application/pdf') return 'pdf';
+  const kind = mime.split('/')[0];
+  return kind === 'image' || kind === 'video' || kind === 'audio' ? kind : 'other';
+}
+
+/** A name any system can hold: no folders, control characters or names Windows keeps for devices. */
+export function cleanFileName(raw: unknown): string {
+  const base = [...String(raw ?? '')]
+    // Direction marks can make `exe.png` out of `gnp.exe`.
+    .filter((c) => c.charCodeAt(0) >= 32 && !/[\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/.test(c))
+    .map((c) => ('\\/:*?"<>|'.includes(c) ? '-' : c))
+    .join('')
+    .replace(/^\s+|[. ]+$/g, '');
+  const ext = /\.[^.]{1,12}$/.exec(base)?.[0] ?? '';
+  const name = base.length > 150 ? base.slice(0, 150 - ext.length) + ext : base;
+  return /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name) ? `_${name}` : name || 'file';
+}
+
 /** A report a message refers to (a person answering it): enough to show it without loading its channel. */
 export interface Citation {
   /** The report's message. */
@@ -346,6 +431,8 @@ export interface Message {
   title?: string;
   /** Screenshots and diagrams the agent attached (`attach_image`, `post_report`). */
   images?: MessageImage[];
+  /** Files sent with it (PLAN.md 5.32). */
+  files?: MessageFile[];
   /** Questions the report leaves to the person (`post_report`, `ask_decision`). */
   decisions?: Decision[];
   /** The report this message answers; a job it starts gets the report. */

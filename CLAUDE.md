@@ -58,7 +58,8 @@ purpose; never change roblox-factory for it.
    `RUMPUS_NUDGE_SCALE` shortening the minutes); `e2e/advisors.mjs` (providers, advisors)
    against `e2e/fake-provider.mjs`, a stand-in OpenAI-compatible server; `e2e/team.mjs` (two apps, invite, join,
    sync) and `e2e/profiles.mjs` (two apps: a profile with a picture, a workspace's look and roles, friends, the
-   invite card) with `RUMPUS_PEER_HOST=127.0.0.1` instead of Tailscale; `e2e/phone.mjs` (pairing a narrow window as a
+   invite card) with `RUMPUS_PEER_HOST=127.0.0.1` instead of Tailscale; `e2e/files.mjs` (files sent, previewed,
+   downloaded and taken off the depot's list, on the desktop and on a phone); `e2e/phone.mjs` (pairing a narrow window as a
    phone) with `RUMPUS_PHONE_PORT=0` instead of `tailscale serve`; `e2e/cards.mjs` (cards,
    channel names, the rail's menu, the personal look); `e2e/layout.mjs` (an agent without a folder,
    character presets, the look settings, the crew strip and the hidden channel list in a 960 px window) with

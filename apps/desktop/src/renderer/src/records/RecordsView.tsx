@@ -35,13 +35,23 @@ export async function readImage(file: Blob): Promise<{ dataUrl: string; width: n
 export function RefImage({ id, className }: { id: string; className?: string }) {
   const url = useApp((s) => s.images[id]);
   const loadImage = useApp((s) => s.loadImage);
+  // The picture may still be on another member's computer: asked for again whenever pictures arrive.
+  const epoch = useApp((s) => s.imagesEpoch);
+  const [missing, setMissing] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: new pictures are a reason to ask again
   useEffect(() => {
-    if (!url) void loadImage(id);
-  }, [id, url, loadImage]);
-  return url ? (
-    <img className={className} src={url} alt="" draggable={false} />
-  ) : (
-    <span className={`${className ?? ''} is-loading`} />
+    if (url) return;
+    let live = true;
+    void loadImage(id).then((found) => live && setMissing(!found));
+    return () => {
+      live = false;
+    };
+  }, [id, url, loadImage, epoch]);
+  if (url) return <img className={className} src={url} alt="" draggable={false} />;
+  return (
+    <span className={`${className ?? ''} ${missing ? 'is-missing' : 'is-loading'}`}>
+      {missing && <Icon name="image" size={14} />}
+    </span>
   );
 }
 

@@ -18,6 +18,7 @@ const peerHost = process.env.RUMPUS_PEER_HOST;
 const core = new Core({
   appDir,
   ...(process.env.RUMPUS_DESKTOP_DIR ? { desktopDir: process.env.RUMPUS_DESKTOP_DIR } : {}),
+  ...(process.env.RUMPUS_FILES_DIR ? { filesDir: process.env.RUMPUS_FILES_DIR } : {}),
   language: locale.startsWith('tr') ? 'tr' : 'en',
   llm,
   signer,

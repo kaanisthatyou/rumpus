@@ -1,5 +1,5 @@
 import type { ProvidersState } from '@rumpus/protocol';
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { ReportToast, RumpusBridge, UpdateState } from '../shared/bridge.js';
 
 // The core's port arrives here; it is handed to the page, which talks to the core directly.
@@ -13,6 +13,8 @@ const bridge: RumpusBridge = {
     openExternal: (url) => ipcRenderer.invoke('shell:openExternal', url),
     openFile: (url) => ipcRenderer.invoke('shell:openFile', url),
     openFolder: (path) => ipcRenderer.invoke('shell:openFolder', path),
+    showInFolder: (path) => ipcRenderer.invoke('shell:showInFolder', path),
+    pathOf: (file) => webUtils.getPathForFile(file),
     copy: (text) => ipcRenderer.invoke('shell:copy', text),
     saveFile: (name, data) => ipcRenderer.invoke('shell:saveFile', name, data),
     appInfo: () => ipcRenderer.invoke('shell:appInfo'),

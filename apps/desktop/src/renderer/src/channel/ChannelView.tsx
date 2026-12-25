@@ -17,11 +17,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { remoteOwner } from '../agents/owner';
+import { MessageFiles, StagedTile } from '../files/FileView';
+import { type Staged, stage, unstage, useFiles } from '../files/state';
 import { GoalCard } from '../goals/GoalCard';
 import { AgentAvatar } from '../people/AgentAvatar';
 import { nameStyle, PersonAvatar, PersonButton, usePerson } from '../people/people';
 import { RaceCard } from '../races/RaceCard';
-import { fillCommand, RefImage, readImage } from '../records/RecordsView';
+import { fillCommand, RefImage } from '../records/RecordsView';
 import { core } from '../rpc';
 import { SearchOpener } from '../search/SearchPanel';
 import { useApp } from '../store';
@@ -29,12 +31,13 @@ import { clock, dayKey, dayLabel } from './format';
 import { InviteCard } from './InviteCard';
 import { JobCard } from './JobCard';
 import { Markdown } from './Markdown';
-import { CiteChip, MessageImages } from './Reports';
+import { CiteChip } from './Reports';
 
 const EMPTY: Message[] = [];
 const NO_ADVISORS: Advisor[] = [];
 const NO_AGENTS: Agent[] = [];
 const NO_REFS: string[] = [];
+const NO_STAGED: Staged[] = [];
 
 /** A record attached to a message or to the message being written. */
 function RefChip({ id, onRemove }: { id: string; onRemove?: () => void }) {
@@ -254,7 +257,7 @@ function MessageRow({
           <>
             {message.cite && <CiteChip cite={message.cite} />}
             {body && !onlyInvite && <Markdown text={body} />}
-            <MessageImages message={message} />
+            <MessageFiles message={message} />
             {invites.map((code) => (
               <InviteCard key={code} code={code} />
             ))}
@@ -382,7 +385,6 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
   const records = useApp((s) => s.records);
   const attach = useApp((s) => s.attach);
   const detach = useApp((s) => s.detach);
-  const saveRecord = useApp((s) => s.saveRecord);
   const inject = useApp((s) => s.inject);
   const citing = useApp((s) => s.citing[channel.id]);
   const uncite = useApp((s) => s.uncite);
@@ -395,6 +397,12 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
   const [pickQuery, setPickQuery] = useState('');
   const [text, setText] = useState(() => readDraft(channel.id));
   const [pick, setPick] = useState(0);
+  const [adding, setAdding] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const staged = useFiles((s) => s.staged[channel.id] ?? NO_STAGED);
+  // Files still on their way hold the message back; a message of files alone needs no words.
+  const ready =
+    staged.every((s) => s.file || s.error) && (text.trim() !== '' || staged.some((s) => s.file !== undefined));
   useEffect(() => writeDraft(channel.id, text), [channel.id, text]);
   const ref = useRef<HTMLTextAreaElement>(null);
   const own = channel.kind === 'agent' ? agents.find((a) => a.id === channel.agentId) : undefined;
@@ -497,20 +505,6 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
     requestAnimationFrame(() => ref.current?.focus());
   }, [inject]);
 
-  const pasteImages = async (files: File[]) => {
-    for (const file of files.filter((f) => f.type.startsWith('image/'))) {
-      const img = await readImage(file);
-      const saved = await saveRecord({
-        kind: 'reference',
-        title: `${t('records.pasted')} ${new Date().toLocaleTimeString().slice(0, 5)}`,
-        imageData: img.dataUrl,
-        width: img.width,
-        height: img.height,
-      });
-      if (saved) attach(saved.id);
-    }
-  };
-
   const pickable = records
     .filter((r) => !attached.includes(r.id))
     .filter(
@@ -541,7 +535,7 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
 
   const submit = async () => {
     const value = text.trim();
-    if (!value) return;
+    if (!ready) return;
     // A command under its Turkish or its English name, whatever the app's language is.
     const cmd = parseCommand(value);
     if (cmd?.key === 'todo' && cmd.rest) {
@@ -617,8 +611,14 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
     // The next words are a new message: others hear about the typing again at once.
     typedAt.current = 0;
     const via = goesOn?.id;
-    if (!(await send(value, via ? { follow: via } : {}))) setText((now) => now || value);
-    else if (following?.pick) follow(channel.id, { pick: undefined });
+    const files = staged.flatMap((s) => (s.file ? [s.file.hash] : []));
+    const ids = staged.map((s) => s.id);
+    if (!(await send(value, { ...(via ? { follow: via } : {}), ...(files.length ? { files } : {}) }))) {
+      setText((now) => now || value);
+      return;
+    }
+    unstage(channel.id, ids);
+    if (following?.pick) follow(channel.id, { pick: undefined });
   };
 
   const placeholder = citing
@@ -667,6 +667,41 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
             <Icon name="check" size={13} />
             {note}
           </motion.p>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {adding && (
+          <motion.div
+            className="addmenu"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+          >
+            <button
+              type="button"
+              // biome-ignore lint/a11y/noAutofocus: the menu opens on request
+              autoFocus
+              onKeyDown={(e) => e.key === 'Escape' && setAdding(false)}
+              onClick={() => {
+                setAdding(false);
+                fileInput.current?.click();
+              }}
+            >
+              <Icon name="upload" size={15} />
+              {t('files.choose')}
+            </button>
+            <button
+              type="button"
+              onKeyDown={(e) => e.key === 'Escape' && setAdding(false)}
+              onClick={() => {
+                setAdding(false);
+                setPicking(true);
+              }}
+            >
+              <Icon name="layers" size={15} />
+              {t('records.pick')}
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
       <AnimatePresence>
@@ -770,6 +805,13 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
           </button>
         </div>
       )}
+      {staged.length > 0 && (
+        <div className="staging">
+          {staged.map((s) => (
+            <StagedTile key={s.id} item={s} onRemove={() => unstage(channel.id, [s.id])} />
+          ))}
+        </div>
+      )}
       {attached.length > 0 && (
         <div className="composer__refs">
           {attached.map((id) => (
@@ -780,7 +822,27 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
       <div
         className={`composer__box${goesOn ? ' is-following' : ''}${pointed?.state === 'running' ? ' is-working' : ''}`}
       >
-        <IconButton icon="plus" label={t('records.pick')} onClick={() => setPicking((v) => !v)} />
+        <IconButton
+          icon="plus"
+          label={t('files.attach')}
+          aria-expanded={adding}
+          onClick={() => {
+            setAdding((v) => !v && !picking);
+            setPicking(false);
+          }}
+        />
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          hidden
+          aria-label={t('files.choose')}
+          onChange={(e) => {
+            void stage(channel.id, [...(e.target.files ?? [])]);
+            e.target.value = '';
+            ref.current?.focus();
+          }}
+        />
         <label className="l-sr" htmlFor="composer">
           {placeholder}
         </label>
@@ -801,9 +863,10 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
           }}
           onPaste={(e) => {
             const files = [...e.clipboardData.files];
-            if (files.some((f) => f.type.startsWith('image/'))) {
+            // Text copied from an office program comes with a picture of itself: the text is what was meant.
+            if (files.length && !e.clipboardData.getData('text/plain')) {
               e.preventDefault();
-              void pasteImages(files);
+              void stage(channel.id, files);
             }
           }}
           onKeyDown={(e) => {
@@ -831,7 +894,7 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
           type="button"
           className="composer__send"
           aria-label={t('shell.send')}
-          disabled={!text.trim()}
+          disabled={!ready}
           onClick={() => void submit()}
         >
           <Icon name="send" size={16} />
@@ -843,6 +906,7 @@ function Composer({ channel, agents }: { channel: Channel; agents: Agent[] }) {
 
 export function ChannelView({ channel }: { channel: Channel }) {
   const { t, i18n } = useTranslation();
+  const [dropping, setDropping] = useState(false);
   const agents = useApp((s) => s.workspace?.agents ?? []);
   const newest = useApp((s) => s.messages[channel.id] ?? EMPTY);
   // An older part of the channel, opened from a search result, stands in for the newest messages.
@@ -931,7 +995,22 @@ export function ChannelView({ channel }: { channel: Channel }) {
   });
 
   return (
-    <main className="chat">
+    <main
+      className={`chat ${dropping ? 'is-dropping' : ''}`}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        setDropping(true);
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDropping(false)}
+      onDrop={(e) => {
+        setDropping(false);
+        if (!e.dataTransfer.files.length) return;
+        e.preventDefault();
+        void stage(channel.id, [...e.dataTransfer.files]);
+      }}
+    >
+      {dropping && <p className="depot__drop">{t('files.dropChat', { channel: channel.name })}</p>}
       <header className="chat__head">
         <h2>
           <Icon name={own ? 'terminal' : 'hash'} size={15} />

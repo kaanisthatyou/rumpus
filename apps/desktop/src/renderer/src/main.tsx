@@ -1,3 +1,4 @@
+import './phone';
 import '@rumpus/ui/styles.css';
 import './app.css';
 import './channel/channel.css';
@@ -15,6 +16,7 @@ import './shell/layout.css';
 import './people/people.css';
 import './friends/friends.css';
 import './search/search.css';
+import './files/files.css';
 import './i18n';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

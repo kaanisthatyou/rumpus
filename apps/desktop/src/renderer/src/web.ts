@@ -110,6 +110,8 @@ function webBridge(): RumpusBridge {
       // The files are on the PC, not on the phone.
       openFile: async () => false,
       openFolder: async () => {},
+      showInFolder: async () => {},
+      pathOf: () => '',
       copy: async (text) => {
         await navigator.clipboard?.writeText(text).catch(() => {});
       },

@@ -6,7 +6,8 @@ import { existsSync, readFileSync, renameSync, statSync, writeFileSync } from 'n
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize, sep } from 'node:path';
-import type { Frame } from '@rumpus/protocol';
+import type { Readable } from 'node:stream';
+import { CoreError, type Frame, type MessageFile } from '@rumpus/protocol';
 import { type PushMessage, type PushSubscription, sendPush, Vapid } from './push.js';
 
 export const PHONE_PORT = 47620;
@@ -31,6 +32,11 @@ interface Stored extends PhoneInfo {
 export interface PhoneHost {
   answer(frame: unknown): Promise<Frame>;
   subscribe(send: (frame: Frame) => void): () => void;
+  /** Files (PLAN.md 5.32): one shown or saved by its ticket, and one the phone sends. */
+  files?: {
+    serve(id: string, url: URL, req: IncomingMessage, res: ServerResponse): void;
+    upload(from: Readable, name: string): Promise<MessageFile>;
+  };
 }
 
 const TYPES: Record<string, string> = {
@@ -143,6 +149,8 @@ export class PhoneServer {
 
   async listen(port = PHONE_PORT): Promise<number> {
     const server = createServer((req, res) => void this.serve(req, res));
+    // A large file from a slow phone takes longer than the five minutes a request gets by default.
+    server.requestTimeout = 0;
     await new Promise<void>((resolve, reject) => {
       server.once('error', reject);
       server.listen(port, '127.0.0.1', () => resolve());
@@ -217,12 +225,24 @@ export class PhoneServer {
           { 'set-cookie': `${COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000${secure}` },
         );
       }
+      // A download is the browser's own request and cannot send the phone's key: the ticket in it was given to a
+      // paired phone and opens one file.
+      const ticket = /^\/api\/file\/([\w-]+)$/.exec(url.pathname)?.[1];
+      if (ticket && this.host.files) return this.host.files.serve(ticket, url, req, res);
       if (url.pathname.startsWith('/api/')) {
         const phone = this.phoneOf(req, url);
         if (!phone) return this.json(res, 401, { error: 'not_paired' });
         if (url.pathname === '/api/frame' && req.method === 'POST') {
           if (!this.trusted(req)) return this.json(res, 403, { error: 'origin' });
           return this.json(res, 200, await this.host.answer(await this.body(req)));
+        }
+        if (url.pathname === '/api/upload' && req.method === 'POST') {
+          if (!this.trusted(req) || !this.host.files) return this.json(res, 403, { error: 'origin' });
+          try {
+            return this.json(res, 200, await this.host.files.upload(req, url.searchParams.get('name') ?? ''));
+          } catch (err) {
+            return this.json(res, 400, { error: err instanceof CoreError ? err.code : 'internal' });
+          }
         }
         if (url.pathname === '/api/push-key' && req.method === 'GET') {
           return this.json(res, 200, { key: this.vapid().publicKey });
