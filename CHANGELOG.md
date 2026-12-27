@@ -6,6 +6,15 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-27
+
+### Fixed
+- An agent starts, and its models are listed, when a hand-made `claude.cmd` stands before the real `claude.exe` on the
+  PATH.
+- A CLI installed with npm is found on Windows even when the app does not have npm's folder on its PATH, and one
+  installed while the app is open is found without a restart.
+- The model list of an agent's form says when the CLI was not found, instead of "gave no list".
+
 ## [0.13.0] - 2026-12-25
 
 ### Added

@@ -4,7 +4,7 @@ import { AGENT_TRAITS, type CliAccount, type CliKind, type CliModels, TRAITS_MAX
 import { Button, Chip, Icon, IconButton } from '@rumpus/ui';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { core } from '../rpc';
+import { core, RpcError } from '../rpc';
 import { useApp } from '../store';
 
 /** The select's value for "type a name" (model ids never start with a space). */
@@ -36,14 +36,19 @@ export function ModelField({
 }) {
   const { t } = useTranslation();
   const [list, setList] = useState<CliModels>();
+  const [failed, setFailed] = useState<string>();
   const [typing, setTyping] = useState(false);
   const [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     setList(undefined);
+    setFailed(undefined);
     void core
       .call('clis.models', { kind, ...(account ? { account } : {}), ...(round > 0 ? { refresh: true } : {}) })
-      .catch((): CliModels => ({ models: [] }))
+      .catch((e: unknown): CliModels => {
+        if (live) setFailed(e instanceof RpcError ? e.code : 'internal');
+        return { models: [] };
+      })
       .then((l) => live && setList(l));
     return () => {
       live = false;
@@ -59,7 +64,9 @@ export function ModelField({
     list === undefined
       ? t('agentForm.modelLoading')
       : models.length === 0
-        ? t('agentForm.modelNoList')
+        ? failed
+          ? t(`errors.${failed}`, t('errors.internal'))
+          : t('agentForm.modelNoList')
         : custom
           ? t('agentForm.modelTyped')
           : t('agentForm.modelHint');

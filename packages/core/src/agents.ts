@@ -3,7 +3,7 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { CliInfo, CliKind, CliState } from '@rumpus/protocol';
-import { run as defaultRun, type Runner, type RunResult, which } from './proc.js';
+import { run as defaultRun, type Runner, type RunResult, resolveLaunch, which } from './proc.js';
 
 interface AuthReading {
   state: CliState;
@@ -179,13 +179,30 @@ export interface DetectOptions {
   home?: string;
 }
 
+/** npm's global folder on Windows: an app started before Node was installed does not have it on its PATH. */
+function npmDirs({ home, env, platform }: Ctx): string[] {
+  return platform === 'win32' ? [join(env.APPDATA ?? join(home, 'AppData', 'Roaming'), 'npm')] : [];
+}
+
+/**
+ * The CLI's path. A `.cmd` that is not an npm shim (a hand-made one that only calls the real program) cannot be
+ * started without a shell, so a real `.exe` further down the PATH wins over it.
+ */
+function findBin(spec: KindSpec, ctx: Ctx): string | undefined {
+  const dirs = [...spec.extraDirs(ctx), ...npmDirs(ctx)];
+  const path = which(spec.bin, dirs, ctx.env, ctx.platform);
+  if (!path || !/\.(cmd|bat)$/i.test(path) || resolveLaunch(path).file !== path) return path;
+  const env = Object.fromEntries(Object.entries(ctx.env).filter(([k]) => k.toUpperCase() !== 'PATHEXT'));
+  return which(spec.bin, dirs, { ...env, PATHEXT: '.EXE' }, ctx.platform) ?? path;
+}
+
 async function detectOne(spec: KindSpec, ctx: Ctx, runner: Runner): Promise<CliInfo> {
   const base = {
     kind: spec.kind,
     canLogin: spec.loginArgs !== undefined,
     install: spec.install,
   };
-  const path = which(spec.bin, spec.extraDirs(ctx), ctx.env, ctx.platform);
+  const path = findBin(spec, ctx);
   if (!path) return { ...base, state: 'missing', canLogin: false };
   const [versionRun, authRun] = await Promise.all([
     runner(path, ['--version'], { timeoutMs: 8000, env: ctx.env }),

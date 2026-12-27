@@ -1331,7 +1331,9 @@ export class Core {
     const key = `${kind}:${entry?.id ?? ''}`;
     const cached = this.modelCache.get(key);
     if (cached && !refresh && Date.now() - cached.at < 30 * 60_000) return cached.list;
-    const cli = (await this.listClis(false)).find((c) => c.kind === kind);
+    let cli = (await this.listClis(refresh)).find((c) => c.kind === kind);
+    // Installed after the app last looked: look once more before saying it is missing.
+    if (!cli?.path && !refresh) cli = (await this.listClis(true)).find((c) => c.kind === kind);
     if (!cli?.path || cli.state === 'missing') throw new CoreError('not_installed', kind);
     const list = listModels(kind, (this.opts.launch ?? resolveLaunch)(cli.path), this.accounts.env(entry?.id));
     this.modelCache.set(key, { at: Date.now(), list });
