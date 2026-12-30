@@ -111,10 +111,24 @@ export class Depot {
         channelId: m.channelId,
         author: m.author,
         created: m.created,
-        here: Boolean(this.find(m.id, f.hash, m)?.path),
+        ...this.place(m, f.hash),
         mine,
       }));
     });
+  }
+
+  private place(m: Message, hash: string): { here: boolean; path?: string } {
+    const found = this.find(m.id, hash, m);
+    // A picture in the blob store has no name of its own there: its place says nothing to a person.
+    return { here: Boolean(found?.path), ...(found?.path && !found.blob ? { path: found.path } : {}) };
+  }
+
+  /** How much the depot's own folder holds: files noted at another place take no room in it. */
+  used(): { count: number; bytes: number } {
+    const kept = new Map(
+      this.list().flatMap((f) => (f.path && this.deps.files.keeps(f.path) ? [[f.hash, f.size]] : [])),
+    );
+    return { count: kept.size, bytes: [...kept.values()].reduce((a, b) => a + b, 0) };
   }
 
   private mine(message: string): boolean {
@@ -158,10 +172,14 @@ export class Depot {
     return { text: bytes.toString('utf8').replace(/^\ufeff/, ''), cut: file.size > TEXT_MAX };
   }
 
-  /** Puts a file where downloads go: the folder itself (a file already there stays), or another one as a copy. */
+  /**
+   * Puts a file where downloads go: the folder itself (a file already there stays), or another one as a copy. One that
+   * lies elsewhere on this computer is not copied; its own place is the answer.
+   */
   async save(message: unknown, hash: unknown, downloads: string): Promise<string> {
     const { file, path, blob } = this.here(message, hash);
-    if (downloads) return this.deps.files.copyTo(path, downloads, file.name);
+    if (!blob && !this.deps.files.keeps(path)) return path;
+    if (downloads) return this.deps.files.copyTo(file.hash, path, downloads, file.name);
     if (!blob) return path;
     await this.deps.files.add(path, file.name);
     return this.deps.files.path(file.hash) ?? path;

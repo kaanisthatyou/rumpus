@@ -1983,6 +1983,7 @@
     "less": "Daha az göster",
     "cut": "Yalnızca baş tarafı gösteriliyor. İndirilen dosyada tamamı var.",
     "elsewhere": "Başka bir üyenin bilgisayarında",
+    "moved": "Yeri değişmiş veya silinmiş",
     "awayWho": "{{name}} çevrimdışı. O bilgisayar açılınca dosya iner.",
     "failed": {
       "file_away": "Bu dosyanın bulunduğu hiçbir bilgisayar çevrimiçi değil.",
@@ -2003,11 +2004,11 @@
     "storage": {
       "of": "Çalışma alanı: {{name}}. Her çalışma alanının deposu ayrıdır.",
       "folder": "Depo klasörü",
-      "folderHint": "Bu bilgisayardan gönderilen veya eklenen dosyalar buraya kopyalanır; diğer üyelerin dosyaları da inince burada durur. Klasör değişince eski dosyalar yerinde kalır.",
+      "folderHint": "Bu bilgisayardaki dosyalar kopyalanmaz: bulundukları yerden listelenir, taşınınca veya değişince açılamaz. Yapıştırılan görüntüler, telefondan gelenler ve diğer üyelerin inen dosyaları bu klasörde durur. Klasör değişince eski dosyalar yerinde kalır.",
       "open": "Klasörü aç",
       "downloads": "İndirme konumu",
       "sameFolder": "Depo klasörü",
-      "used": "Kullanım",
+      "used": "Klasörün kullanımı",
       "usedText_one": "{{count}} dosya, {{used}}",
       "usedText_other": "{{count}} dosya, {{used}}"
     }

@@ -760,8 +760,11 @@ member's computer and paired phone. Spec and decisions: `docs/specs/2026-12-25-f
 - A file is always part of a message (`Message.files`); one added on the depot page is a message in `FILES_CHANNEL`, which
   no channel stands behind. There is no new event type, because apps before this version refuse events they do not know
   and their sync would stall.
-- The bytes stand in a folder the person picks, one per workspace, under the files' own names (`core/src/files.ts`), and
-  come from members in 2 MB pieces over the peer API, checked against the SHA-256 (`core/src/depot.ts`).
+- A file that already lies on this computer is not copied: its place is noted, and the message says so when it was moved
+  or changed (2026-12-30, Kaan: copies filled the disk two or three times over). Only files in the system's temporary
+  folder are copied. The depot's page is a list of names with their places.
+- Other bytes (pasted, from a phone, from members) stand in a folder the person picks, one per workspace, under the
+  files' own names (`core/src/files.ts`); they come from members in 2 MB pieces over the peer API, checked against the SHA-256 (`core/src/depot.ts`).
 - The page shows a file through a ticket: a random address for one file of one message, good for an hour, checked on
   every request. The desktop window gets it from a loopback server, a phone from the phone server.
 - Removing takes a file off the list and ends its downloads; no disk copy is ever deleted.

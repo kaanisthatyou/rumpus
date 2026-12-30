@@ -1,13 +1,12 @@
-// The depot (PLAN.md 5.32): every file and picture of the workspace on one wall, whatever it is.
+// The depot (PLAN.md 5.32): every file and picture of the workspace in one list, by name, with its place.
 import { FILES_CHANNEL, type FileEntry, fileExt, fileKind } from '@rumpus/protocol';
 import { Button, Icon, IconButton, Segmented } from '@rumpus/ui';
-import { motion } from 'motion/react';
 import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dayLabel } from '../channel/format';
 import { useApp } from '../store';
-import { CopyButton, DownloadButton, FileImage, FileStateLine, openFile, StagedTile } from './FileView';
-import { addToDepot, askRemove, loadDepot, loadFiles, onPhone, sizeText, useFile, useFiles, useText } from './state';
+import { CopyButton, DownloadButton, FileStateLine, openFile, StagedTile } from './FileView';
+import { addToDepot, askRemove, loadDepot, loadFiles, onPhone, sizeText, useFiles } from './state';
 
 const FILTERS = ['all', 'image', 'doc', 'other'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -15,52 +14,34 @@ const groupOf = (name: string): Filter => {
   const kind = fileKind(name);
   return kind === 'image' ? 'image' : kind === 'text' || kind === 'pdf' ? 'doc' : 'other';
 };
-/** Wide pictures take two columns and tall ones two rows, so the wall is not a sheet of equal squares. */
-const shapeOf = (f: FileEntry) => {
-  if (fileKind(f.name) !== 'image' || !f.width || !f.height) return undefined;
-  const r = f.width / f.height;
-  return r > 1.45 ? 'wide' : r < 0.8 ? 'tall' : undefined;
-};
-
-function Peek({ f }: { f: FileEntry }) {
-  const { url, status } = useFile(f);
-  const text = useText(f, fileKind(f.name) === 'text' && status === 'here');
-  const kind = fileKind(f.name);
-  if (kind === 'image') return <FileImage item={f} />;
-  if (kind === 'video' && url) return <video className="pic" src={url} preload="metadata" muted playsInline />;
-  if (text) return <pre className="dtile__text">{text.text.slice(0, 700)}</pre>;
-  const ext = fileExt(f.name).slice(0, 5) || '?';
-  return (
-    <span className="dtile__ext l-mono" data-long={ext.length > 4 || undefined}>
-      {ext}
-    </span>
-  );
-}
-
-function Tile({ f, onOpen }: { f: FileEntry; onOpen: () => void }) {
+function Row({ f, folder, onOpen }: { f: FileEntry; folder: string | undefined; onOpen: () => void }) {
   const { t, i18n } = useTranslation();
   const channel = useApp((s) => s.workspace?.channels.find((c) => c.id === f.channelId)?.name);
   const by = f.author.kind === 'system' ? '' : f.author.name;
   const day = dayLabel(f.created, i18n.language, t('channel.today'), t('channel.yesterday'));
+  const place = onPhone ? undefined : f.path;
+  // Noted where it lies, outside the depot's folder: there is nothing to download, only a place to show.
+  const linked = Boolean(place && folder && !place.startsWith(folder));
   return (
-    <motion.li
-      layout="position"
-      className="dtile"
-      data-kind={fileKind(f.name)}
-      data-shape={shapeOf(f)}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-    >
-      <button type="button" className="dtile__open" aria-label={f.name} onClick={onOpen}>
-        <Peek f={f} />
-        <span className="dtile__foot">
+    <li className="drow">
+      <button type="button" className="drow__open" aria-label={f.name} onClick={onOpen}>
+        <span className="drow__ext l-mono">{fileExt(f.name).slice(0, 5) || '?'}</span>
+        <span className="drow__text">
           <b>{f.name}</b>
-          <span className="l-mono">{[sizeText(f.size), by, day].filter(Boolean).join(' · ')}</span>
-          <FileStateLine item={f} />
+          {place && (
+            <span className="drow__place l-mono" title={place}>
+              {place}
+            </span>
+          )}
+          {f.here ? null : f.mine ? (
+            <span className="fstate is-bad">{t('files.moved')}</span>
+          ) : (
+            <FileStateLine item={f} />
+          )}
         </span>
+        <span className="drow__meta l-mono">{[sizeText(f.size), by, day].filter(Boolean).join(' · ')}</span>
       </button>
-      <span className="factions factions--over">
+      <span className="factions">
         {fileKind(f.name) === 'text' && (
           <span className="is-extra">
             <CopyButton item={f} />
@@ -83,9 +64,17 @@ function Tile({ f, onOpen }: { f: FileEntry; onOpen: () => void }) {
             onClick={() => askRemove(f)}
           />
         )}
-        <DownloadButton item={f} />
+        {place && (
+          <IconButton
+            size="sm"
+            icon="folder"
+            label={t('files.showInFolder')}
+            onClick={() => void window.rumpus.shell.showInFolder(place)}
+          />
+        )}
+        {!linked && <DownloadButton item={f} />}
       </span>
-    </motion.li>
+    </li>
   );
 }
 
@@ -191,13 +180,13 @@ export function DepotView() {
         )}
         {list && found.length === 0 ? (
           <section className="empty depot__empty">
-            <span className="dtile__ext l-mono">0</span>
+            <span className="depot__zero l-mono">0</span>
             <p>{t(list.length ? 'files.noMatch' : 'files.empty')}</p>
           </section>
         ) : (
-          <ul className="wall">
+          <ul className="drows">
             {found.slice(0, shown).map((f, i) => (
-              <Tile key={`${f.message}/${f.hash}`} f={f} onOpen={() => openFile(found, i)} />
+              <Row key={`${f.message}/${f.hash}`} f={f} folder={depot?.folder} onOpen={() => openFile(found, i)} />
             ))}
           </ul>
         )}

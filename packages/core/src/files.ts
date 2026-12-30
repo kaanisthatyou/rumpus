@@ -1,5 +1,5 @@
-// A workspace's files (PLAN.md 5.32): kept in a folder the person picked, under their own names, and found by the
-// hash of their bytes. What is sent through the app is here; what else lies in the folder is never looked at.
+// A workspace's files (PLAN.md 5.32), found by the hash of their bytes. One that already lies on this computer stays
+// where it is and only its place is noted; what comes from elsewhere is kept in a folder the person picked.
 import { createHash, randomBytes } from 'node:crypto';
 import {
   appendFileSync,
@@ -16,6 +16,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { tmpdir } from 'node:os';
 import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { type Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -119,6 +120,7 @@ export class FileStore {
     /** The folder now; it may change while the app runs, and files kept before stay where they are. */
     readonly folder: () => string,
     private readonly index: FileIndex,
+    private readonly temporary = tmpdir(),
   ) {}
 
   private parts(): string {
@@ -176,23 +178,35 @@ export class FileStore {
     }
   }
 
-  /** Copies a file of this computer into the folder; one that lies there already is only noted. */
+  /** Whether a file lies in the folder, rather than being noted at a place of its own. */
+  keeps(path: string): boolean {
+    return inside(this.folder(), path);
+  }
+
+  /**
+   * Notes a file of this computer where it lies, without a second copy. Only one in the system's temporary folder is
+   * copied, since it is gone soon; the newest place wins, as an older one may be a copy the person wants to delete.
+   */
   async add(path: string, name = basename(path)): Promise<MessageFile> {
     const st = statSync(path, { throwIfNoEntry: false });
     if (!st?.isFile()) throw new CoreError('not_found');
     if (st.size > FILE_MAX_BYTES) throw new CoreError('file_too_large');
     if (st.size === 0) throw new CoreError('file_empty');
-    if (inside(this.folder(), path) && !inside(join(this.folder(), PARTS), path)) {
+    const passing = inside(join(this.folder(), PARTS), path) || (!this.keeps(path) && inside(this.temporary, path));
+    if (!passing) {
       const digest = await hashOf(path);
-      if (!this.path(digest)) this.remember(digest, path);
+      this.remember(digest, path);
       return this.describe(digest, cleanFileName(name), path);
     }
     return this.addStream(createReadStream(path), name);
   }
 
-  /** Another copy of a file, into a folder of the person's choice. */
-  async copyTo(from: string, folder: string, name: string): Promise<string> {
+  /** A copy of a file in a folder of the person's choice; the one put there before is found, not made again. */
+  async copyTo(hash: string, from: string, folder: string, name: string): Promise<string> {
     mkdirSync(folder, { recursive: true });
+    const before = join(folder, cleanFileName(name));
+    const st = statSync(before, { throwIfNoEntry: false });
+    if (st?.isFile() && st.size === statSync(from).size && (await hashOf(before)) === hash) return before;
     const path = freePath(folder, cleanFileName(name));
     await pipeline(createReadStream(from), createWriteStream(path, { flags: 'wx' }));
     return path;

@@ -1983,6 +1983,7 @@
     "less": "Show less",
     "cut": "Only the beginning is shown. The download holds all of it.",
     "elsewhere": "On another member's computer",
+    "moved": "Moved, changed or deleted",
     "awayWho": "{{name}} is offline. The file comes when that computer is on.",
     "failed": {
       "file_away": "No computer with this file is online.",
@@ -2003,11 +2004,11 @@
     "storage": {
       "of": "Workspace: {{name}}. Each workspace has its own depot.",
       "folder": "Depot folder",
-      "folderHint": "Files sent or added from this computer are copied here, and files from other members are kept here once downloaded. After a change, earlier files stay where they are.",
+      "folderHint": "Files of this computer are not copied: they are listed from where they lie, and no longer open once moved or changed. Pasted pictures, files from a phone and downloads from other members are kept in this folder. After a change of folder, earlier files stay where they are.",
       "open": "Open the folder",
       "downloads": "Download location",
       "sameFolder": "Depot folder",
-      "used": "Usage",
+      "used": "Used by the folder",
       "usedText_one": "{{count}} file, {{used}}",
       "usedText_other": "{{count}} files, {{used}}"
     }

@@ -681,7 +681,7 @@ export interface DepotState {
   isDefault: boolean;
   /** Where a download goes when not into the folder; empty: the folder. */
   downloads: string;
-  /** Files of the list that are on this computer, and their size. */
+  /** Files of the list that the folder itself holds, and their size; ones noted at another place take no room. */
   count: number;
   bytes: number;
 }

@@ -3846,13 +3846,11 @@ export class Core {
   private depotState(): DepotState {
     const { id, store, depot } = this.workspace();
     const mine = this.settings.get().depots[id];
-    const here = new Map(depot.list().flatMap((f) => (f.here ? [[f.hash, f.size] as const] : [])));
     return {
       folder: this.depotFolder(id, store),
       isDefault: !mine?.folder,
       downloads: mine?.downloads ?? '',
-      count: here.size,
-      bytes: [...here.values()].reduce((a, b) => a + b, 0),
+      ...depot.used(),
     };
   }
 

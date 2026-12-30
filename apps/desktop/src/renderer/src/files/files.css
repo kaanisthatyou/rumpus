@@ -1,4 +1,4 @@
-/* Files in chats, full size, and on the depot's wall (PLAN.md 5.32). */
+/* Files in chats, full size, and in the depot's list (PLAN.md 5.32). */
 
 /* Buttons over a file: seen when the pointer is on it, always there for fingers and the keyboard. */
 .factions {
@@ -21,7 +21,7 @@
 .factions--over .l-iconbtn:hover {
   background: rgb(12 13 15 / 0.92);
 }
-:is(.ftext, .fcard, .fpics__cell, .dtile):is(:hover, :focus-within) > .factions,
+:is(.ftext, .fcard, .fpics__cell, .drow):is(:hover, :focus-within) > .factions,
 .ftext > header:hover > .factions,
 .ftext:is(:hover, :focus-within) .factions {
   opacity: 1;
@@ -30,8 +30,8 @@
   .factions {
     opacity: 1;
   }
-  /* A small tile keeps its picture free: the rest is in the full-size view. */
-  .dtile .is-extra {
+  /* A narrow row keeps room for the name: the rest is in the full-size view. */
+  .drow .is-extra {
     display: none;
   }
 }
@@ -477,98 +477,69 @@
 .depot .staging {
   padding: 14px 0 0;
 }
-.wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  grid-auto-rows: 190px;
-  grid-auto-flow: dense;
-  gap: 10px;
-  margin: 16px 0 12px;
+.drows {
+  margin: 14px 0 12px;
   padding: 0;
   list-style: none;
 }
-.dtile {
-  position: relative;
-  min-width: 0;
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-lg);
-  background: var(--card);
-  overflow: hidden;
-  transition: border-color var(--t-fast);
-}
-.dtile:is(:hover, :focus-within) {
-  border-color: var(--accent);
-}
-.dtile[data-shape='wide'] {
-  grid-column: span 2;
-}
-.dtile[data-shape='tall'] {
-  grid-row: span 2;
-}
-.dtile__open {
+.drow {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  width: 100%;
-  height: 100%;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.drow:is(:hover, :focus-within) {
+  background: var(--card);
+}
+.drow__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px;
   text-align: left;
 }
-.dtile .pic {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s ease-out;
-}
-.dtile:hover img.pic {
-  transform: scale(1.03);
-}
-.dtile__text {
-  height: 100%;
-  margin: 0;
-  padding: 14px 14px 0;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--mute);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.dtile__ext {
-  display: block;
-  padding: 10px 14px;
-  font-size: 64px;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.06em;
+.drow__ext {
+  flex: none;
+  width: 44px;
+  font-size: 11px;
+  font-weight: 700;
   text-transform: uppercase;
   color: var(--accent);
 }
-.dtile__ext[data-long] {
-  font-size: 46px;
-}
-.dtile__foot {
-  position: absolute;
-  inset: auto 0 0;
+.drow__text {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 1px;
-  padding: 9px 12px 10px;
-  background: var(--card);
-  border-top: 1px solid var(--line);
+  min-width: 0;
 }
-.dtile__foot b,
-.dtile__foot .l-mono {
+.drow__text b,
+.drow__place {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.dtile__foot b {
-  font-size: 12.5px;
+.drow__text b {
+  font-size: 13px;
 }
-.dtile__foot .l-mono {
+.drow__place,
+.drow__meta {
   font-size: 10.5px;
   color: var(--meta);
+}
+.drow__meta {
+  flex: none;
+}
+.depot__zero {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
 }
 .depot__empty {
   padding-top: 60px;
@@ -594,18 +565,18 @@
   .depot__scroll {
     padding: 12px 12px 24px;
   }
-  .wall {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 170px;
-    gap: 8px;
+  .drow__open {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .drow__text {
+    flex-basis: calc(100% - 56px);
+  }
+  .drow__meta {
+    margin-left: 56px;
   }
   .depot__search {
     order: 1;
     flex-basis: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dtile .pic {
-    transition: none;
   }
 }

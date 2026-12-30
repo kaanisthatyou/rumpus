@@ -6,6 +6,14 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 
 ## [Unreleased]
 
+### Changed
+- A file of this computer is no longer copied into the depot: it is listed from where it lies. Pasted pictures, files
+  from a phone and downloads from other members are still kept in the depot's folder. Copies made before stay.
+- The depot is a list with each file's name, place, size, sender and day, and a button that shows it in its folder.
+
+### Fixed
+- Downloading a file twice, or showing it in its folder, no longer writes another copy into the download location.
+
 ## [0.13.1] - 2026-12-27
 
 ### Fixed

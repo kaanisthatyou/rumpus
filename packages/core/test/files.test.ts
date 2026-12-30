@@ -158,6 +158,47 @@ async function team(): Promise<{ a: App; b: App; ws: WorkspaceState }> {
 const channelOf = async (x: App) =>
   (await x.call<WorkspaceState>('workspace.get')).channels.find((c) => c.kind === 'channel')?.id as string;
 
+describe('a file of this computer', () => {
+  function shelf() {
+    const known = new Map<string, LocalFile>();
+    const folder = tmp('rumpus-files-depot-');
+    const own = tmp('rumpus-files-own-');
+    const passing = tmp('rumpus-files-passing-');
+    const index = {
+      localFile: (h: string) => known.get(h),
+      saveLocalFile: (f: LocalFile) => void known.set(f.hash, f),
+    };
+    return { folder, own, passing, files: new FileStore(() => folder, index, passing) };
+  }
+
+  it('is noted where it lies, and copied only from the temporary folder', async () => {
+    const { folder, own, passing, files } = shelf();
+    const path = join(own, 'film.mp4');
+    writeFileSync(path, 'film');
+    const kept = await files.add(path);
+    expect(files.path(kept.hash)).toBe(path);
+    expect(files.keeps(path)).toBe(false);
+    expect(readdirSync(folder)).toEqual([]);
+    writeFileSync(join(passing, 'soon.txt'), 'gone soon');
+    const copied = await files.add(join(passing, 'soon.txt'));
+    expect(files.path(copied.hash)).toBe(join(folder, 'soon.txt'));
+    rmSync(path);
+    expect(files.path(kept.hash)).toBeUndefined();
+  });
+
+  it('is copied once into the download location', async () => {
+    const { own, passing, files } = shelf();
+    const path = join(own, 'film.mp4');
+    writeFileSync(path, 'film');
+    const { hash } = await files.add(path);
+    for (let i = 0; i < 2; i++) await files.copyTo(hash, path, passing, 'film.mp4');
+    expect(readdirSync(passing)).toEqual(['film.mp4']);
+    writeFileSync(join(passing, 'film.mp4'), 'mine');
+    await files.copyTo(hash, path, passing, 'film.mp4');
+    expect(readdirSync(passing).sort()).toEqual(['film (2).mp4', 'film.mp4']);
+  });
+});
+
 describe('what a file is', () => {
   it('cleans names, and never takes the kind from the sender', () => {
     expect(cleanFileName('../../etc/passwd')).toBe('..-..-etc-passwd');

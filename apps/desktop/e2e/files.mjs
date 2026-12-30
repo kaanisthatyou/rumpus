@@ -215,24 +215,23 @@ try {
   await shot('pdf');
   await bar.getByRole('button', { name: L.common.close }).click();
 
-  // The depot, right under the overview: everything on one wall, found by name and type.
+  // The depot, right under the overview: everything in one list, found by name and type.
   await desk.getByRole('button', { name: L.shell.depot, exact: true }).click();
-  await desk.locator('.dtile').nth(4).waitFor();
-  assert.equal(await desk.locator('.dtile').count(), 5);
+  await desk.locator('.drow').nth(4).waitFor();
+  assert.equal(await desk.locator('.drow').count(), 5);
   await desk.locator('.depot input[type=file]').setInputFiles([tall]);
-  await desk.locator('.dtile', { hasText: 'karakter.png' }).waitFor();
-  await desk.locator('.dtile', { hasText: 'karakter.png' }).locator('img').waitFor();
+  await desk.locator('.drow', { hasText: 'karakter.png' }).waitFor();
   await shot('depot');
   await size(960, 800);
   await shot('depot-960');
   await size(1440, 900);
   await desk.getByRole('textbox', { name: F.search }).fill('sozles');
-  await desk.locator('.dtile', { hasText: 'manzara' }).waitFor({ state: 'detached' });
-  assert.equal(await desk.locator('.dtile').count(), 1);
+  await desk.locator('.drow', { hasText: 'manzara' }).waitFor({ state: 'detached' });
+  assert.equal(await desk.locator('.drow').count(), 1);
   await desk.getByRole('textbox', { name: F.search }).fill('');
   await desk.locator('.l-seg__opt', { hasText: F.filters.image }).click();
-  await desk.locator('.dtile', { hasText: 'sozles' }).waitFor({ state: 'detached' });
-  assert.equal(await desk.locator('.dtile').count(), 3);
+  await desk.locator('.drow', { hasText: 'sozles' }).waitFor({ state: 'detached' });
+  assert.equal(await desk.locator('.drow').count(), 3);
   await desk.locator('.l-seg__opt', { hasText: F.filters.all }).click();
 
   // The settings behind the page's button: another place for downloads, then the same file twice.
@@ -247,7 +246,7 @@ try {
   await shot('settings');
   await desk.keyboard.press('Escape');
   await prefs.waitFor({ state: 'detached' });
-  const tile = desk.locator('.dtile', { hasText: 'manzara.png' });
+  const tile = desk.locator('.drow', { hasText: 'manzara.png' });
   for (let i = 0; i < 2; i++) {
     await tile.hover();
     await tile.getByRole('button', { name: /^İndir/ }).click();
@@ -258,7 +257,7 @@ try {
   for (const name of saved) assert.equal(sha(readFileSync(join(saves, name))), sha(readFileSync(wide)));
 
   // Off the list, still on the disk.
-  const gone = desk.locator('.dtile', { hasText: 'ejderha.blend' });
+  const gone = desk.locator('.drow', { hasText: 'ejderha.blend' });
   await gone.hover();
   await gone.getByRole('button', { name: F.remove }).click();
   await shot('remove');
@@ -342,7 +341,7 @@ try {
   assert.deepEqual(await loaded(sent), [700, 1100]);
   await p.getByRole('button', { name: L.shell.channels }).click();
   await p.getByRole('button', { name: L.shell.depot, exact: true }).click();
-  await p.locator('.dtile img').first().waitFor();
+  await p.locator('.drow').first().waitFor();
   await pshot('depot');
   const over = await p.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(over <= 390, `the depot fits a phone: ${over}`);

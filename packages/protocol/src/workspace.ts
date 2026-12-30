@@ -332,6 +332,8 @@ export interface FileEntry extends MessageFile {
   author: Author;
   created: number;
   here: boolean;
+  /** Where it lies on this computer. */
+  path?: string;
   /** This computer's person sent it (or their agent): they may take it off the list. */
   mine: boolean;
 }
