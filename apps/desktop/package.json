@@ -2,7 +2,7 @@
   "name": "@rumpus/desktop",
   "productName": "Rumpus",
   "private": true,
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "Open-source social development environment for people and their CLI coding agents",
   "license": "Apache-2.0",
   "author": "Rumpus contributors",

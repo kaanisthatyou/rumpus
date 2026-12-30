@@ -14,6 +14,8 @@ import {
   writeFileSync,
   writeSync,
 } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type {
@@ -29,7 +31,7 @@ import type {
 import { cleanFileName, fileKind } from '@rumpus/protocol';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { DriverEvent, OpenSession } from '../src/drivers/types.js';
-import { FileStore, imageSize, type LocalFile } from '../src/files.js';
+import { FileStore, FileTickets, imageSize, type LocalFile } from '../src/files.js';
 import { LocalSigner } from '../src/identity.js';
 import { Previews } from '../src/previews.js';
 import { which } from '../src/proc.js';
@@ -242,6 +244,31 @@ describe('previews of a video', () => {
   it('are none without ffmpeg', async () => {
     const previews = new Previews(tmp('rumpus-files-previews-'), () => undefined);
     expect(previews.wanted('film.mp4', 'a'.repeat(64), 'film.mp4', 'poster')).toBe(false);
+  });
+});
+
+describe('a download that broke off', () => {
+  it('goes on from where it stopped, and starts over when the file is another one', async () => {
+    const path = join(tmp('rumpus-files-resume-'), 'film.mp4');
+    writeFileSync(path, '0123456789');
+    const tickets = new FileTickets(() => ({ path, name: 'film.mp4' }));
+    const id = tickets.issue({ ws: 'w', message: 'm', hash: 'a'.repeat(64) });
+    const server = createServer((req, res) => tickets.serve(id, new URL(req.url ?? '/', 'http://files'), req, res));
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const get = (headers: Record<string, string>) =>
+      fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/?dl=1`, { headers });
+    try {
+      const first = await get({});
+      const etag = first.headers.get('etag') as string;
+      expect(await first.text()).toBe('0123456789');
+      const rest = await get({ range: 'bytes=4-', 'if-range': etag });
+      expect([rest.status, await rest.text()]).toEqual([206, '456789']);
+      const other = await get({ range: 'bytes=4-', 'if-range': '"other"' });
+      expect([other.status, await other.text()]).toEqual([200, '0123456789']);
+    } finally {
+      server.close();
+      server.closeAllConnections();
+    }
   });
 });
 
