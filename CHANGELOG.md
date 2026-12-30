@@ -12,6 +12,9 @@ and versions follow [Semantic Versioning](https://semver.org/). Installers are o
 - The depot is a list with each file's name, place, size, sender and day, and a button that shows it in its folder.
 
 ### Fixed
+- Videos open on a phone over a slow connection: the computer makes a small copy to watch and a still picture for the
+  list (this needs ffmpeg on the computer). The original can still be played and downloaded.
+- A download on a phone that broke off can go on from where it stopped.
 - Downloading a file twice, or showing it in its folder, no longer writes another copy into the download location.
 
 ## [0.13.1] - 2026-12-27

@@ -533,6 +533,14 @@ export interface CoreMethods {
   'files.list': { params: undefined; result: FileEntry[] };
   /** An address that shows or saves one file for an hour; `not_here` while this computer lacks it. */
   'files.link': { params: { message: string; hash: string }; result: { url: string } };
+  /**
+   * The same for a video's small copy or its still picture, for a phone on a slow line. `preparing`: it is being made,
+   * ask again. `none`: there is none (no ffmpeg here, or the video is small already) and the file itself is the one.
+   */
+  'files.preview': {
+    params: { message: string; hash: string; as: 'small' | 'poster' };
+    result: { state: 'ready'; url: string; size: number } | { state: 'preparing' | 'none' };
+  };
   /** A text file's start (at most 2 MB); `cut` when there is more. */
   'files.text': { params: { message: string; hash: string }; result: { text: string; cut: boolean } };
   /** Fetches a file from another member; `file.changed` tells how it goes. */

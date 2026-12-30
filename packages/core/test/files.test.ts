@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import {
   closeSync,
@@ -30,6 +31,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { DriverEvent, OpenSession } from '../src/drivers/types.js';
 import { FileStore, imageSize, type LocalFile } from '../src/files.js';
 import { LocalSigner } from '../src/identity.js';
+import { Previews } from '../src/previews.js';
+import { which } from '../src/proc.js';
 import { Core } from '../src/server.js';
 import { messageExtra, WorkspaceStore } from '../src/store.js';
 
@@ -196,6 +199,49 @@ describe('a file of this computer', () => {
     writeFileSync(join(passing, 'film.mp4'), 'mine');
     await files.copyTo(hash, path, passing, 'film.mp4');
     expect(readdirSync(passing).sort()).toEqual(['film (2).mp4', 'film.mp4']);
+  });
+});
+
+describe('previews of a video', () => {
+  const ffmpeg = which('ffmpeg');
+  const make = () => {
+    const path = join(tmp('rumpus-files-video-'), 'film.mp4');
+    const args = ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=s=1080x1920:r=30:d=3', '-c:v', 'libx264'];
+    execFileSync(ffmpeg as string, [...args, '-qp', '8', '-pix_fmt', 'yuv420p', path]);
+    return path;
+  };
+
+  it.skipIf(!ffmpeg)(
+    'are a still picture and a much smaller copy, kept for the next time',
+    async () => {
+      const path = make();
+      const previews = new Previews(tmp('rumpus-files-previews-'), () => ffmpeg);
+      await Promise.all([
+        previews.make(path, 'a'.repeat(64), 'film.mp4', 'small', false),
+        previews.make(path, 'a'.repeat(64), 'film.mp4', 'poster', true),
+      ]);
+      const small = previews.ready('a'.repeat(64), 'small') as string;
+      expect(readFileSync(small).length).toBeLessThan(readFileSync(path).length / 2);
+      expect(readFileSync(small).indexOf('moov')).toBeLessThan(readFileSync(small).indexOf('mdat'));
+      expect(imageSize(readFileSync(previews.ready('a'.repeat(64), 'poster') as string))).toEqual({
+        width: 360,
+        height: 640,
+      });
+      expect(previews.wanted(path, 'a'.repeat(64), 'film.mp4', 'small')).toBe(false);
+      previews.drop('a'.repeat(64));
+      expect(previews.ready('a'.repeat(64), 'small')).toBeUndefined();
+      // Not a video at all: tried once, then the file itself is the answer.
+      const fake = join(tmp('rumpus-files-video-'), 'fake.mp4');
+      writeFileSync(fake, 'nothing');
+      await previews.make(fake, 'b'.repeat(64), 'fake.mp4', 'poster', true);
+      expect(previews.wanted(fake, 'b'.repeat(64), 'fake.mp4', 'poster')).toBe(false);
+    },
+    60_000,
+  );
+
+  it('are none without ffmpeg', async () => {
+    const previews = new Previews(tmp('rumpus-files-previews-'), () => undefined);
+    expect(previews.wanted('film.mp4', 'a'.repeat(64), 'film.mp4', 'poster')).toBe(false);
   });
 });
 

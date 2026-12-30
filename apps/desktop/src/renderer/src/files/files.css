@@ -356,6 +356,110 @@
   padding-bottom: 8px;
 }
 
+/* ---------------------------------------------------------------- videos on a phone */
+.fposter {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+}
+.fposter img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fposter__play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(12 13 15 / 0.7);
+}
+.fposter__play::after {
+  content: '';
+  margin-left: 4px;
+  border: solid transparent;
+  border-width: 9px 0 9px 15px;
+  border-left-color: #fff;
+}
+.fmedia__open {
+  display: block;
+  width: 100%;
+}
+.fmedia__open .fposter {
+  height: 260px;
+}
+.fmedia__open .fposter img {
+  object-fit: contain;
+}
+.drow .fposter {
+  flex: none;
+  width: 44px;
+  height: 58px;
+  border-radius: var(--r-sm);
+}
+.drow .fposter__play {
+  width: 22px;
+  height: 22px;
+}
+.drow .fposter__play::after {
+  margin-left: 2px;
+  border-width: 4px 0 4px 7px;
+}
+.pvideo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.pvideo video,
+.pvideo__wait img {
+  display: block;
+  max-width: 100vw;
+  max-height: calc(100dvh - 190px);
+}
+.pvideo video {
+  width: 100%;
+}
+.pvideo__wait {
+  display: grid;
+  place-items: center;
+}
+.pvideo__wait > * {
+  grid-area: 1 / 1;
+}
+.pvideo__wait img {
+  opacity: 0.45;
+}
+.pvideo__wait > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgb(12 13 15 / 0.8);
+  color: #fff;
+  font-size: 13px;
+}
+.pvideo__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.pvideo__more button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font-size: 13px;
+}
+
 /* ---------------------------------------------------------------- above the message box */
 .staging {
   display: flex;

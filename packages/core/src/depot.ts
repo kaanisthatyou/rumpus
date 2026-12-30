@@ -16,13 +16,16 @@ import {
   type MessageFile,
 } from '@rumpus/protocol';
 import type { Blobs } from './blobs.js';
-import { type FileStore, pieceOf } from './files.js';
+import { type FileStore, pieceOf, type Ticket } from './files.js';
+import type { PreviewKind, Previews } from './previews.js';
 import type { WorkspaceStore } from './store.js';
 
 /** Bytes per request: as base64 this stays well under what the peer API and the phone server take. */
 export const PIECE = 2 * 1024 * 1024;
 const TEXT_MAX = 2 * 1024 * 1024;
 const PROBE_MS = 4000;
+/** How long one question about a preview waits for it; the page asks again. */
+const PREVIEW_MS = 15_000;
 
 export interface DepotDeps {
   ws: string;
@@ -30,6 +33,7 @@ export interface DepotDeps {
   store: WorkspaceStore;
   blobs: Blobs;
   files: FileStore;
+  previews: Previews;
   /** Calls another member's app; undefined in the personal workspace. */
   peer?: (device: string, path: string, body: unknown, timeoutMs: number) => Promise<unknown>;
   /** Members that can be asked now. */
@@ -57,6 +61,7 @@ export class Depot {
 
   close(): void {
     this.closed = true;
+    this.deps.previews.close();
   }
 
   // ---------------------------------------------------------------- sending
@@ -172,6 +177,33 @@ export class Depot {
     return { text: bytes.toString('utf8').replace(/^\ufeff/, ''), cut: file.size > TEXT_MAX };
   }
 
+  /** A video's small copy or still picture: made when first asked for. */
+  async preview(message: unknown, hash: unknown, kind: PreviewKind): Promise<'ready' | 'preparing' | 'none'> {
+    const { file, path } = this.here(message, hash);
+    if (fileKind(file.name) !== 'video') return 'none';
+    const { previews } = this.deps;
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise<void>((r) => {
+      timer = setTimeout(r, PREVIEW_MS);
+    });
+    await Promise.race([previews.make(path, file.hash, file.name, kind, true), late]);
+    clearTimeout(timer);
+    // Whoever sees the picture may open the video next: its small copy is begun behind everything else.
+    if (kind === 'poster') void previews.make(path, file.hash, file.name, 'small', false);
+    if (previews.ready(file.hash, kind)) return 'ready';
+    return previews.wanted(path, file.hash, file.name, kind) ? 'preparing' : 'none';
+  }
+
+  /** What a ticket stands for, asked at every request. */
+  ticketed(t: Ticket): { path: string; name: string } | undefined {
+    const found = this.find(t.message, t.hash);
+    if (!found?.path) return undefined;
+    if (!t.as) return { path: found.path, name: found.file.name };
+    const path = this.deps.previews.ready(t.hash, t.as);
+    const stem = found.file.name.replace(/\.[^.]*$/, '');
+    return path ? { path, name: t.as === 'small' ? `${stem}-small.mp4` : `${stem}.jpg` } : undefined;
+  }
+
   /**
    * Puts a file where downloads go: the folder itself (a file already there stays), or another one as a copy. One that
    * lies elsewhere on this computer is not copied; its own place is the answer.
@@ -190,6 +222,7 @@ export class Depot {
     this.must(message, hash);
     const m = this.deps.store.message(String(message)) as Message;
     if (!this.mine(m.id)) throw new CoreError('not_allowed');
+    this.deps.previews.drop(String(hash));
     const files = (m.files ?? []).filter((f) => f.hash !== hash);
     const images = (m.images ?? []).filter((i) => !i.blob.startsWith(String(hash)));
     if (!m.text && files.length === 0 && images.length === 0) {

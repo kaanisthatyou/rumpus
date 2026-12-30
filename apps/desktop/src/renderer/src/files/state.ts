@@ -88,7 +88,10 @@ core.on('message.added', (m) => (m.files?.length || m.images?.length) && again()
 core.on('message.updated', again);
 core.on('message.deleted', again);
 // A restarted core has forgotten its addresses.
-core.onConnect(() => set((s) => ({ links: {}, epoch: s.epoch + 1 })));
+core.onConnect(() => {
+  previews.clear();
+  set((s) => ({ links: {}, epoch: s.epoch + 1 }));
+});
 
 export async function loadFiles(): Promise<void> {
   const ws = useApp.getState().workspace?.id;
@@ -143,6 +146,49 @@ async function linkOf(f: FileItem): Promise<string> {
   set((s) => ({ links: { ...s.links, [key(f)]: url } }));
   return url;
 }
+
+// ---------------------------------------------------------------- videos on a phone
+
+/** What a phone shows of a video: `preparing` while the computer makes it, `none` when only the file itself is there. */
+export type Preview = { state: 'ready'; url: string; size: number } | { state: 'preparing' | 'none' };
+const previews = new Map<string, { at: number; got: Extract<Preview, { state: 'ready' }> }>();
+const PREVIEW_LIFE = 50 * 60_000;
+
+/** A video's small copy or still picture. The computer may be busy making it, so the page asks until it is there. */
+export function usePreview(f: FileItem, as: 'small' | 'poster', wanted: boolean): Preview {
+  const id = `${as}/${key(f)}`;
+  const [found, setFound] = useState<Preview>({ state: 'preparing' });
+  const epoch = useFiles((s) => s.epoch);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the file is named by its message and hash
+  useEffect(() => {
+    if (!wanted) return;
+    let live = true;
+    const ask = async () => {
+      const known = previews.get(id);
+      if (known && Date.now() - known.at < PREVIEW_LIFE) return setFound(known.got);
+      for (let misses = 0; live; ) {
+        try {
+          const got = await core.call('files.preview', { message: f.message, hash: f.hash, as });
+          if (got.state === 'ready') previews.set(id, { at: Date.now(), got });
+          if (live) setFound(got);
+          if (got.state !== 'preparing') return;
+        } catch {
+          if (++misses > 2) return void (live && setFound({ state: 'none' }));
+        }
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    };
+    setFound({ state: 'preparing' });
+    void ask();
+    return () => {
+      live = false;
+    };
+  }, [id, wanted, epoch]);
+  return found;
+}
+
+/** An address that is over: the next look asks for a new one. */
+export const dropPreview = (f: FileItem, as: 'small' | 'poster') => void previews.delete(`${as}/${key(f)}`);
 
 /** An address that stopped working (an hour is over): the next look asks for a new one. */
 export function dropLink(f: FileItem): void {
@@ -217,17 +263,21 @@ export function whyFailed(e: CoreEvents['file.changed'] | undefined): string {
   return i18n.t(`files.failed.${e?.code ?? 'file_away'}`);
 }
 
+/** The browser's own download. */
+export function saveAs(url: string, name: string): void {
+  const a = Object.assign(document.createElement('a'), { href: `${url}?dl=1`, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
 /** The download button: into the depot's folder (or the one picked) on a computer, into Downloads on a phone. */
 export async function download(f: FileItem): Promise<void> {
   try {
     await bring(f);
     if (onPhone) {
       const { url } = await core.call('files.link', { message: f.message, hash: f.hash });
-      const a = Object.assign(document.createElement('a'), { href: `${url}?dl=1`, download: f.name });
-      document.body.append(a);
-      a.click();
-      a.remove();
-      return;
+      return saveAs(url, f.name);
     }
     const { path } = await core.call('files.save', { message: f.message, hash: f.hash }, LONG);
     useApp.getState().flash(i18n.t('files.saved', { path }));

@@ -284,6 +284,8 @@ export interface Ticket {
   ws: string;
   message: string;
   hash: string;
+  /** A video's small copy or still picture instead of the file itself. */
+  as?: 'small' | 'poster';
 }
 
 /**
@@ -315,14 +317,19 @@ export class FileTickets {
     const size = statSync(file.path).size;
     const mime = fileMime(file.name) ?? '';
     const show = SHOWN.test(mime) && url.searchParams.get('dl') !== '1';
+    const etag = `"${t?.hash}${t?.as ? `-${t.as}` : ''}"`;
     const headers: Record<string, string | number> = {
       'content-type': show ? mime : 'application/octet-stream',
       'content-disposition': `${show ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(file.name).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`)}`,
       'accept-ranges': 'bytes',
-      'cache-control': 'private, no-store',
+      // A phone keeps the small copies it was given, so that looking again costs nothing.
+      'cache-control': t?.as ? 'private, max-age=3600' : 'private, no-store',
+      // With this a browser goes on with a download that broke off, rather than starting over.
+      etag,
       'x-content-type-options': 'nosniff',
     };
-    const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
+    const since = req.headers['if-range'];
+    const m = since && since !== etag ? null : /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? ''));
     let [from, to] = [0, size - 1];
     if (m && (m[1] || m[2])) {
       from = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));

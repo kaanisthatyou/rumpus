@@ -158,7 +158,8 @@ import {
   peerTarget,
 } from './peer.js';
 import { PHONE_PORT, PhoneServer } from './phone.js';
-import { killTree, type Launch, openConsole, type Runner, resolveLaunch, run } from './proc.js';
+import { Previews } from './previews.js';
+import { killTree, type Launch, openConsole, type Runner, resolveLaunch, run, which } from './proc.js';
 import { EMPTY_STATUS, ProjectGit, progressMarkdown, projectOf, projectPrompt, readProgressFile } from './projects.js';
 import { CORE_RULES, fill, rosterPrompt, systemPrompt } from './prompts.js';
 import { Races } from './races.js';
@@ -423,10 +424,7 @@ export class Core {
   private phoneStarting: Promise<void> | undefined;
   private phonePort: number | undefined;
   /** Addresses of single files for this computer's window and its phones (PLAN.md 5.32). */
-  private readonly tickets = new FileTickets((t) => {
-    const found = this.open.get(t.ws)?.depot.find(t.message, t.hash);
-    return found?.path ? { path: found.path, name: found.file.name } : undefined;
-  });
+  private readonly tickets = new FileTickets((t) => this.open.get(t.ws)?.depot.ticketed(t));
   private fileServer: Promise<{ server: Server; port: number }> | undefined;
   private readonly projectCache = new Map<string, { at: number; text: Promise<string> }>();
   private projectGitRunner: ProjectGit | undefined;
@@ -761,6 +759,19 @@ export class Core {
         ws.depot.here(p?.message, p?.hash);
         const id = this.tickets.issue({ ws: ws.id, message: p.message, hash: p.hash });
         return { url: `http://127.0.0.1:${await this.filePort()}/api/file/${id}` };
+      },
+      'files.preview': async (p) => {
+        const ws = this.workspace();
+        const as = p?.as === 'poster' ? 'poster' : 'small';
+        const state = await ws.depot.preview(p?.message, p?.hash, as);
+        if (state !== 'ready') return { state };
+        const ticket = { ws: ws.id, message: p.message, hash: p.hash, as } as const;
+        const size = statSync(ws.depot.ticketed(ticket)?.path ?? '', { throwIfNoEntry: false })?.size ?? 0;
+        return {
+          state,
+          url: `http://127.0.0.1:${await this.filePort()}/api/file/${this.tickets.issue(ticket)}`,
+          size,
+        };
       },
       'files.text': async (p) => this.workspace().depot.text(p?.message, p?.hash),
       'files.fetch': async (p) => {
@@ -1127,8 +1138,9 @@ export class Core {
     let reply: Frame = { id: frame.id, error: { code: 'internal', message: 'no answer' } };
     await this.handle({ send: (f) => (reply = f), onFrame: () => {} }, frame);
     // The phone reaches files on the server it already talks to, not on this computer's loopback.
-    if (frame.method === 'files.link' && 'result' in reply) {
-      return { id: frame.id, result: { url: new URL((reply.result as { url: string }).url).pathname } };
+    if ((frame.method === 'files.link' || frame.method === 'files.preview') && 'result' in reply) {
+      const result = reply.result as { url?: string };
+      return { id: frame.id, result: { ...result, ...(result.url ? { url: new URL(result.url).pathname } : {}) } };
     }
     return reply;
   }
@@ -1644,6 +1656,7 @@ export class Core {
       store,
       blobs,
       files: new FileStore(() => this.depotFolder(id, store), store),
+      previews: new Previews(join(dir, 'previews'), () => which('ffmpeg', [], this.opts.env ?? process.env)),
       ...(kind === 'team' && this.opts.signer
         ? {
             peer: async (device, path, body, timeoutMs) => {

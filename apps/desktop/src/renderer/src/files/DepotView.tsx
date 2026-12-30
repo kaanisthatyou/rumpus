@@ -5,7 +5,7 @@ import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dayLabel } from '../channel/format';
 import { useApp } from '../store';
-import { CopyButton, DownloadButton, FileStateLine, openFile, StagedTile } from './FileView';
+import { CopyButton, DownloadButton, FileStateLine, openFile, Poster, StagedTile } from './FileView';
 import { addToDepot, askRemove, loadDepot, loadFiles, onPhone, sizeText, useFiles } from './state';
 
 const FILTERS = ['all', 'image', 'doc', 'other'] as const;
@@ -25,7 +25,11 @@ function Row({ f, folder, onOpen }: { f: FileEntry; folder: string | undefined; 
   return (
     <li className="drow">
       <button type="button" className="drow__open" aria-label={f.name} onClick={onOpen}>
-        <span className="drow__ext l-mono">{fileExt(f.name).slice(0, 5) || '?'}</span>
+        {onPhone && f.here && fileKind(f.name) === 'video' ? (
+          <Poster item={f} />
+        ) : (
+          <span className="drow__ext l-mono">{fileExt(f.name).slice(0, 5) || '?'}</span>
+        )}
         <span className="drow__text">
           <b>{f.name}</b>
           {place && (

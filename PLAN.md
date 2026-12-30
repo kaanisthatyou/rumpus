@@ -767,6 +767,9 @@ member's computer and paired phone. Spec and decisions: `docs/specs/2026-12-25-f
   files' own names (`core/src/files.ts`); they come from members in 2 MB pieces over the peer API, checked against the SHA-256 (`core/src/depot.ts`).
 - The page shows a file through a ticket: a random address for one file of one message, good for an hour, checked on
   every request. The desktop window gets it from a loopback server, a phone from the phone server.
+- A phone watches a video's small copy (540 pixels, about 1 Mbit/s) and sees a still picture of it (2026-12-30, Kaan): a
+  phone behind a Tailscale relay cannot stream an editor's 20 Mbit/s. ffmpeg makes both when the computer has it
+  (`core/src/previews.ts`), one at a time, kept in the workspace's `previews` up to 500 MB; without it the file is sent.
 - Removing takes a file off the list and ends its downloads; no disk copy is ever deleted.
 - Not yet: a preview of Office and 3D files, and deleting old copies from the folder in the app.
 

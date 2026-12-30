@@ -11,12 +11,15 @@ import {
   copyText,
   download,
   dropLink,
+  dropPreview,
   type FileItem,
   itemsOf,
   onPhone,
+  saveAs,
   showInFolder,
   sizeText,
   useFile,
+  usePreview,
   useText,
   whyFailed,
 } from './state';
@@ -162,6 +165,95 @@ function FileCard({ item, onOpen }: { item: FileItem; onOpen?: () => void }) {
   );
 }
 
+/** A video's still picture on a phone, asked for once it is about to be seen. */
+export function Poster({ item }: { item: FileItem }) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!box.current) return;
+    const eye = new IntersectionObserver((all) => all.some((e) => e.isIntersecting) && setSeen(true), {
+      rootMargin: '200px',
+    });
+    eye.observe(box.current);
+    return () => eye.disconnect();
+  }, []);
+  const still = usePreview(item, 'poster', seen);
+  return (
+    <span ref={box} className="fposter">
+      {still.state === 'ready' && (
+        <img src={still.url} alt="" draggable={false} onError={() => dropPreview(item, 'poster')} />
+      )}
+      <span className="fposter__play" />
+    </span>
+  );
+}
+
+/** A video in a phone's chat: its picture only, so that a chat full of videos loads none of them. */
+function VideoTile({ item, onOpen }: { item: FileItem; onOpen: () => void }) {
+  const { status } = useFile(item);
+  if (status === 'elsewhere' || status === 'loading' || status === 'failed')
+    return <FileCard item={item} onOpen={onOpen} />;
+  return (
+    <div className="fmedia fmedia--video">
+      <button type="button" className="fmedia__open" aria-label={item.name} onClick={onOpen}>
+        <Poster item={item} />
+      </button>
+      <footer>
+        <b>{item.name}</b>
+        <span className="l-mono">{sizeText(item.size)}</span>
+        <DownloadButton item={item} />
+      </footer>
+    </div>
+  );
+}
+
+/** A video opened on a phone: its small copy, and the file itself when there is none or the person asks for it. */
+function PhoneVideo({ item, url }: { item: FileItem; url: string }) {
+  const { t } = useTranslation();
+  const still = usePreview(item, 'poster', true);
+  const small = usePreview(item, 'small', true);
+  const [whole, setWhole] = useState(false);
+  const original = whole || small.state === 'none';
+  const src = original ? url : small.state === 'ready' ? small.url : undefined;
+  const poster = still.state === 'ready' ? still.url : undefined;
+  return (
+    <div className="pvideo">
+      {src ? (
+        // biome-ignore lint/a11y/useMediaCaption: a file someone sent has no caption track
+        <video
+          key={src}
+          src={src}
+          poster={poster}
+          controls
+          autoPlay
+          playsInline
+          preload="metadata"
+          onError={() => (original ? dropLink(item) : (dropPreview(item, 'small'), setWhole(true)))}
+        />
+      ) : (
+        <span className="pvideo__wait" role="status">
+          {poster && <img src={poster} alt="" draggable={false} />}
+          <span>
+            <Spinner /> {t('files.preparing')}
+          </span>
+        </span>
+      )}
+      {!original && (
+        <span className="pvideo__more">
+          {small.state === 'ready' && (
+            <button type="button" onClick={() => saveAs(small.url, item.name.replace(/\.[^.]*$/, '-small.mp4'))}>
+              {t('files.downloadSmall', { amount: sizeText(small.size) })}
+            </button>
+          )}
+          <button type="button" onClick={() => setWhole(true)}>
+            {t('files.playOriginal', { amount: sizeText(item.size) })}
+          </button>
+        </span>
+      )}
+    </div>
+  );
+}
+
 function Media({ item }: { item: FileItem }) {
   const { url } = useFile(item);
   if (!url) return <FileCard item={item} />;
@@ -231,6 +323,8 @@ export function MessageFiles({ message }: { message: Message }) {
         const kind = fileKind(f.name);
         return kind === 'text' ? (
           <TextFile key={f.hash} item={f} onOpen={() => open(f)} />
+        ) : kind === 'video' && onPhone ? (
+          <VideoTile key={f.hash} item={f} onOpen={() => open(f)} />
         ) : kind === 'video' || kind === 'audio' ? (
           <Media key={f.hash} item={f} />
         ) : (
@@ -304,6 +398,7 @@ function Body({ item, onTap }: { item: FileItem; onTap: () => void }) {
         {text.cut && `\n\n${t('files.cut')}`}
       </pre>
     );
+  if (url && kind === 'video' && onPhone) return <PhoneVideo key={item.hash} item={item} url={url} />;
   if (url && (kind === 'video' || kind === 'audio')) return <Media item={item} />;
   // The browser engine's own PDF viewer; a phone's browser opens the file itself.
   if (url && kind === 'pdf' && !onPhone)
